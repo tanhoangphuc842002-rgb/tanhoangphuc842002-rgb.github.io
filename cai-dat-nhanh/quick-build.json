@@ -1,9 +1,9 @@
 {
-  "version": "1.2.0",
-  "upstream": "0cb3aab59247986c94fdebcb5e65069948bb1328",
-  "webRelease": "62.54",
-  "maxSupportedFirmware": 300,
+  "version": "1.3.0",
+  "upstream": "1fdcae4e441a001ed619521bc28af1f8b6fe3fab",
+  "webRelease": "62.56",
+  "maxSupportedFirmware": 321,
   "source": "https://github.com/tanhoangphuc842002-rgb/tanhoangphuc842002-rgb.github.io",
-  "built": "2026-11-27T02:29:47.405Z",
-  "firmwareUpdatesIncluded": false
+  "built": "2026-11-28T17:29:54.451597+00:00",
+  "firmwareUpdatesIncluded": true
 }
