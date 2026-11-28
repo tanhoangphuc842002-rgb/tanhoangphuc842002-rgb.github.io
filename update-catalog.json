@@ -3,42 +3,42 @@
   "products": [
     {
       "id": "ce213",
-      "label": "CE 2.13 v20.43",
+      "label": "CE 2.13 v20.44",
       "model": 529,
-      "version": 297,
-      "release": "v20.43",
-      "url": "updates/DH_CE_213_v20.43_CALENDAR3_EVENT_DATE_OTA297_encrypted.zip",
-      "sha256": "7075c177075e049fb92c7cb4e2ea5e6e642f2c0246407d3ab8b341b9af7d6456",
+      "version": 318,
+      "release": "v20.44",
+      "url": "updates/DH_CE_213_v20.44_FULL_MONTH_BOOT_OTA318_encrypted.zip",
+      "sha256": "bb8df2dc7939af31c987625e3eee655769b814bc1d20960f48aee7f74c482f74",
       "resource_profile": 33
     },
     {
       "id": "noce213",
-      "label": "no CE 2.13 v19.27",
+      "label": "no CE 2.13 v19.28",
       "model": 530,
-      "version": 298,
-      "release": "v19.27",
-      "url": "updates/DH_no_CE_213_v19.27_CALENDAR3_EVENT_DATE_OTA298_encrypted.zip",
-      "sha256": "752f963f67b71c218ec52b52d02d0d2f76edcef79b64eb24d40697594da46e5c",
+      "version": 319,
+      "release": "v19.28",
+      "url": "updates/DH_no_CE_213_v19.28_FULL_MONTH_BOOT_OTA319_encrypted.zip",
+      "sha256": "6b28e82de0af1209e93ea64e1a37b608c5f6dbadfe06c80a94264402f072bf64",
       "resource_profile": 33
     },
     {
       "id": "ce290",
-      "label": "CE 2.9 v19.26",
+      "label": "CE 2.9 v19.27",
       "model": 657,
-      "version": 299,
-      "release": "v19.26",
-      "url": "updates/DH_290_CE_v19.26_CALENDAR3_EVENT_DATE_OTA299_encrypted.zip",
-      "sha256": "678871792e23d99e3bca3d12e60f95da254d3b480ae20ecab906f4dc9b92563b",
+      "version": 320,
+      "release": "v19.27",
+      "url": "updates/DH_290_CE_v19.27_FULL_MONTH_BOOT_OTA320_encrypted.zip",
+      "sha256": "be5b109ac145c6fb3424495935b0e56f164385779b18e4409796bd4b0b3d0316",
       "resource_profile": 41
     },
     {
       "id": "noce290",
-      "label": "no CE 2.9 v7.27",
+      "label": "no CE 2.9 v7.28",
       "model": 658,
-      "version": 300,
-      "release": "v7.27",
-      "url": "updates/DH_290_no_CE_v7.27_CALENDAR3_EVENT_DATE_OTA300_encrypted.zip",
-      "sha256": "8694a832154ed2617e6b17dca55cdb026bbacd64d0fb1b28440b07bacd1b1e75",
+      "version": 321,
+      "release": "v7.28",
+      "url": "updates/DH_290_no_CE_v7.28_FULL_MONTH_BOOT_OTA321_encrypted.zip",
+      "sha256": "84bef19acd0b65b9474054af9d4c9cc14fdd29984f7687bef4ae9a8b7d339627",
       "resource_profile": 41
     }
   ]
