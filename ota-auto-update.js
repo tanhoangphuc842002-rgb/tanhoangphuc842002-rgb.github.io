@@ -21,7 +21,7 @@ if(typeof deviceProtocol==='undefined'||deviceProtocol!==PROTOCOL_NRF52||!gattSe
   }
   if([256,257,258,259,260,261,262,263,264,266,268,270,272,274,276,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292].includes(nrf52FirmwareVersion))id=nrf52PanelProfile===33?([256,258,260,262,264,266,268,270,272,274,276,278,280,282,283,285,287,289,291].includes(nrf52FirmwareVersion)?'ce213':'noce213'):nrf52PanelProfile===41?([256,258,260,262,264,266,268,270,272,274,276,278,280,282,283,285,287,289,291].includes(nrf52FirmwareVersion)?'ce290':'noce290'):null;
   if([279,280,281,282,283,284,285,286,287,288,289,290,291,292].includes(nrf52FirmwareVersion))id=nrf52PanelProfile===33?({279:'noce213',286:'noce213',282:'ce213',285:'ce213'}[nrf52FirmwareVersion]||null):nrf52PanelProfile===41?({280:'ce290',281:'noce290',283:'ce290',287:'ce290',284:'noce290',288:'noce290'}[nrf52FirmwareVersion]||null):null;
-  if(nrf52FirmwareVersion>=289&&nrf52FirmwareVersion<=335){const fresh={289:['ce213',33],290:['noce213',33],291:['ce290',41],292:['noce290',41],293:['ce213',33],294:['noce213',33],295:['ce290',41],296:['noce290',41],297:['ce213',33],298:['noce213',33],299:['ce290',41],300:['noce290',41],318:['ce213',33],319:['noce213',33],320:['ce290',41],321:['noce290',41],332:['ce213',33],333:['noce213',33],334:['ce290',41],335:['noce290',41]}[nrf52FirmwareVersion];id=fresh&&nrf52PanelProfile===fresh[1]?fresh[0]:null;}
+  if(nrf52FirmwareVersion>=289&&nrf52FirmwareVersion<=339){const fresh={289:['ce213',33],290:['noce213',33],291:['ce290',41],292:['noce290',41],293:['ce213',33],294:['noce213',33],295:['ce290',41],296:['noce290',41],297:['ce213',33],298:['noce213',33],299:['ce290',41],300:['noce290',41],318:['ce213',33],319:['noce213',33],320:['ce290',41],321:['noce290',41],332:['ce213',33],333:['noce213',33],334:['ce290',41],335:['noce290',41],336:['ce213',33],337:['noce213',33],338:['ce290',41],339:['noce290',41]}[nrf52FirmwareVersion];id=fresh&&nrf52PanelProfile===fresh[1]?fresh[0]:null;}
   return id?{id,profile:nrf52PanelProfile,device:bleDevice?.id,version:nrf52FirmwareVersion}:null;
  }
  const say=s=>{note.textContent=s;};
@@ -64,7 +64,7 @@ if(typeof deviceProtocol==='undefined'||deviceProtocol!==PROTOCOL_NRF52||!gattSe
  check.addEventListener('click',prepare);
  window.addEventListener('dh-ota-reset',()=>{pending=null;});
  window.addEventListener('dh-ota-sent',e=>{
-  if(pending&&e.detail?.model===pending.model&&e.detail?.version===pending.target){pending.sent=true;say([318,319,320,321,332,333,334,335].includes(pending.target)?'Đã gửi phần mềm. Khi đồng hồ khởi động lại, kết nối rồi bấm Cài đặt đồng hồ để nhận bộ số đậm của Lịch tháng.':'Đã gửi phần mềm. Chờ đồng hồ khởi động rồi kết nối lại. Dữ liệu tiếng Việt đã có sẽ được giữ; chỉ cần cài nếu màn hiện NO DATA.');}
+  if(pending&&e.detail?.model===pending.model&&e.detail?.version===pending.target){pending.sent=true;say([318,319,320,321,332,333,334,335,336,337,338,339].includes(pending.target)?'Đã gửi phần mềm. Khi đồng hồ khởi động lại, kết nối rồi bấm Cài đặt đồng hồ để nhận bộ số đậm của Lịch tháng.':'Đã gửi phần mềm. Chờ đồng hồ khởi động rồi kết nối lại. Dữ liệu tiếng Việt đã có sẽ được giữ; chỉ cần cài nếu màn hiện NO DATA.');}
  });
  setInterval(()=>{
   if(!pending?.sent||busy)return;const c=current();if(!c)return;
