@@ -11,11 +11,11 @@ const rows=[
 let busy=false,versionKey='';
 function device(){
  if(typeof deviceProtocol==='undefined'||deviceProtocol!==PROTOCOL_NRF52||!gattServer?.connected||!nrf52ModelDetected||nrf52ModelId!==2||!epdCharacteristic)return null;
- const id=nrf52FirmwareVersion>=254?(nrf52PanelProfile===0x29?([254,256,258,260,262,264,266,268,270,272,274,276,278,280,282,283,285,287,289,291,293,295,297,299,318,320].includes(nrf52FirmwareVersion)?'ce290':'noce290'):([254,256,258,260,262,264,266,268,270,272,274,276,278,280,282,283,285,287,289,291,293,295,297,299,318,320].includes(nrf52FirmwareVersion)?'ce213-up3':'noce213-up3')):({213:'ce213',214:'noce213',215:'ce290',216:'noce290',217:'ce213-up3',218:'noce213-up3',219:'ce213-up3',220:'noce213-up3',221:'ce290',222:'noce290',223:'ce213-up3',224:'noce213-up3',229:'noce213-up3',233:'noce213-up3',237:'noce213-up3',243:'noce213-up3',247:'noce213-up3',251:'noce213-up3',225:'ce290',230:'ce290',234:'ce290',238:'ce290',244:'ce290',248:'ce290',252:'ce290',226:'noce290',231:'noce290',235:'noce290',239:'noce290',241:'noce290',245:'noce290',249:'noce290',253:'noce290',227:'ce213-up3',228:'ce213-up3',232:'ce213-up3',236:'ce213-up3',242:'ce213-up3',246:'ce213-up3',250:'ce213-up3'})[nrf52FirmwareVersion],big=nrf52PanelProfile===0x29;
+ const id=nrf52FirmwareVersion>=254?(nrf52PanelProfile===0x29?([254,256,258,260,262,264,266,268,270,272,274,276,278,280,282,283,285,287,289,291,293,295,297,299,318,320,332,334].includes(nrf52FirmwareVersion)?'ce290':'noce290'):([254,256,258,260,262,264,266,268,270,272,274,276,278,280,282,283,285,287,289,291,293,295,297,299,318,320,332,334].includes(nrf52FirmwareVersion)?'ce213-up3':'noce213-up3')):({213:'ce213',214:'noce213',215:'ce290',216:'noce290',217:'ce213-up3',218:'noce213-up3',219:'ce213-up3',220:'noce213-up3',221:'ce290',222:'noce290',223:'ce213-up3',224:'noce213-up3',229:'noce213-up3',233:'noce213-up3',237:'noce213-up3',243:'noce213-up3',247:'noce213-up3',251:'noce213-up3',225:'ce290',230:'ce290',234:'ce290',238:'ce290',244:'ce290',248:'ce290',252:'ce290',226:'noce290',231:'noce290',235:'noce290',239:'noce290',241:'noce290',245:'noce290',249:'noce290',253:'noce290',227:'ce213-up3',228:'ce213-up3',232:'ce213-up3',236:'ce213-up3',242:'ce213-up3',246:'ce213-up3',250:'ce213-up3'})[nrf52FirmwareVersion],big=nrf52PanelProfile===0x29;
  const supported=big
-  ?[215,216,221,222,225,226,230,231,234,235,238,239,244,241,245,248,249,252,253,254,255,256,257,258,259,260,261,262,263,280,281,283,284,287,288,291,292,295,296,299,300,320,321]
+  ?[215,216,221,222,225,226,230,231,234,235,238,239,244,241,245,248,249,252,253,254,255,256,257,258,259,260,261,262,263,280,281,283,284,287,288,291,292,295,296,299,300,320,321,334,335]
   :nrf52PanelProfile===0x21
-   ?[213,214,217,218,219,220,223,224,227,228,229,232,233,236,237,242,243,246,247,250,251,254,255,256,257,258,259,260,261,262,263,264,266,268,270,272,274,276,278,279,282,285,286,289,290,293,294,297,298,318,319]
+   ?[213,214,217,218,219,220,223,224,227,228,229,232,233,236,237,242,243,246,247,250,251,254,255,256,257,258,259,260,261,262,263,264,266,268,270,272,274,276,278,279,282,285,286,289,290,293,294,297,298,318,319,332,333]
    :[];
  if(!id||!supported.includes(nrf52FirmwareVersion))return null;
  return{key:[bleDevice?.id,nrf52PanelProfile,nrf52FirmwareVersion].join('|'),id,big,ch:epdCharacteristic};
@@ -23,7 +23,7 @@ function device(){
 function blocked(){return !!(window.VNDataBusy?.()||window.EpdDfuBusy?.()||window.EpdAutoUpdate?.busy?.()||window.countdownOperationBusy||(typeof clockImageUploadBusy!=='undefined'&&clockImageUploadBusy));}
 function usesFullMonth(i){
  return i===0&&(typeof nrf52FirmwareVersion==='undefined'||!gattServer?.connected||
-   [318,319,320,321].includes(nrf52FirmwareVersion));
+   [318,319,320,321,332,333,334,335].includes(nrf52FirmwareVersion));
 }
 function displayName(i){return usesFullMonth(i)?'Lịch tháng toàn màn':rows[i].name;}
 function preview(){const n=Number($('calendar-face-select').value),row=rows[n];if(!row)return;const dir=window.EpdWebsiteI18n?.current()==='en'?'en/':'';const path=usesFullMonth(n)?'full-month-'+(typeof nrf52PanelProfile!=='undefined'&&nrf52PanelProfile===41?'290':'213')+'.png':'calendar-'+(n+1)+'.png';const url=new URL(dir+path,previewBase);url.searchParams.set('v','6255');$('calendar-face-preview-status').textContent='';$('calendar-face-preview').src=url.href;$('calendar-face-preview').alt=displayName(n)+' — hình minh họa';$('calendar-face-description').textContent=usesFullMonth(n)?'Lịch tháng toàn màn với bộ số đậm, âm lịch, Can Chi và pin.':row.description;}
