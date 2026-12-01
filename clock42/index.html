@@ -29,6 +29,7 @@
     <button type="button" data-section="tasks" aria-pressed="false">Việc cần làm</button>
     <button type="button" data-section="quotes" aria-pressed="false">Danh ngôn</button>
     <button type="button" data-section="photos" aria-pressed="false">Tải ảnh</button>
+    <button type="button" data-section="sleep" aria-pressed="false">Hẹn giờ ngủ</button>
     <button type="button" data-section="settings" aria-pressed="false">Cài đặt</button>
   </nav>
 
@@ -310,7 +311,7 @@
     </section>
   </div>
 
-  <div id="settings" class="panel" hidden>
+  <div id="sleep" class="panel" hidden>
     <section aria-labelledby="sleepTitle">
       <h2 id="sleepTitle">Hẹn giờ ngủ</h2>
       <p class="hint">Trong giờ nghỉ, màn giữ nguyên hình. Đồng hồ vẫn chạy, Bluetooth vẫn kết nối được và màn tự cập nhật khi đến giờ thức.</p>
@@ -324,8 +325,11 @@
         <button id="sleepRead" class="secondary" disabled>Đọc hẹn giờ</button>
       </div>
       <p id="sleepStatus" class="status" role="status">Kết nối đồng hồ để đọc hẹn giờ đã lưu.</p>
-      <p class="hint">Sau khi tháo pin, bấm Đồng bộ giờ trong mục Mặt đồng hồ để lịch ngủ chạy đúng giờ.</p>
+      <p class="hint">Sau khi tháo pin, bấm <strong>Đồng bộ giờ</strong> trong mục Mặt đồng hồ để lịch ngủ chạy đúng giờ.</p>
     </section>
+  </div>
+
+  <div id="settings" class="panel" hidden>
     <section>
       <h2>Cài chữ và mặt đồng hồ</h2>
       <p class="hint">Cài bộ chữ tiếng Việt và dữ liệu mặt đồng hồ nếu thiết bị chưa có.</p>
@@ -380,7 +384,7 @@
 <script src="photo-marks.js?v=62.46"></script>
 <script src="album.js?v=62.49"></script>
 <script src="../daily-quotes-data.js"></script>
-<script src="daily.js?v=62.46"></script>
+<script src="daily.js?v=62.75"></script>
 <script src="personal-quotes.js?v=62.46"></script>
 <script src="../jszip.min.js"></script>
 <script src="ota-package.js?v=62.46"></script>

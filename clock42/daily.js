@@ -1,25 +1,30 @@
 'use strict';
 
 const sleepIds = ['sleepStart','sleepEnd','sleepSave','sleepDisable','sleepRead'];
+let sleepReadSession;
 
 function dailyControls() {
     const connected = !!gatt?.connected && !!cap;
     const supported = connected && firmware >= 0xb3;
-    for (const id of sleepIds) $(id).disabled = !supported || !cap.present || !cap.safe || busy;
+    const available = supported && cap.present && cap.safe;
+    for (const id of sleepIds) $(id).disabled = !available || busy;
     $('quoteClock').disabled = !supported || !cap.ready || cap.crc !== Font420Bundle.crc32 || busy;
     window.personalQuoteControls?.();
     if (!connected) $('sleepStatus').textContent = 'Kết nối đồng hồ để đọc hẹn giờ đã lưu.';
     else if (!supported) $('sleepStatus').textContent = 'Cập nhật phần mềm để dùng hẹn giờ ngủ.';
     else if (!cap.present || !cap.safe) $('sleepStatus').textContent = 'Chưa nhận được bộ nhớ để lưu hẹn giờ.';
-    else if ($('sleepStatus').textContent.startsWith('Kết nối') || $('sleepStatus').textContent.startsWith('Cập nhật'))
+    else if (sleepReadSession !== session && $('sleep')?.hidden === false && !busy && !pending) {
+        sleepReadSession = session;
+        readSleepIntoForm();
+    } else if ($('sleepStatus').textContent.startsWith('Kết nối') || $('sleepStatus').textContent.startsWith('Cập nhật'))
         $('sleepStatus').textContent = 'Bấm Đọc hẹn giờ để xem thiết lập đang lưu.';
 }
 
 function sleepMinutes(id) {
-    const [hours, minutes] = $(id).value.split(':').map(Number);
-    if (!Number.isInteger(hours) || !Number.isInteger(minutes) || hours > 23 || minutes > 59)
+    const match = /^(\d{2}):(\d{2})$/.exec($(id).value);
+    if (!match || +match[1] > 23 || +match[2] > 59)
         throw Error('Nhập đủ giờ ngủ và giờ thức.');
-    return hours * 60 + minutes;
+    return +match[1] * 60 + +match[2];
 }
 
 function sleepTime(minutes) {
@@ -30,15 +35,23 @@ async function readSleep() {
     const reply = await request(40);
     if (reply.length !== 9) throw Error('Phản hồi hẹn giờ chưa hợp lệ.');
     const word = value32(reply, 5);
-    if ((word & 0x7fff) >= 1440 || word >>> 16 >= 1440) throw Error('Giờ đã lưu chưa hợp lệ.');
+    const start = word & 0x7fff, end = word >>> 16;
+    if (start >= 1440 || end >= 1440 || ((word & 0x8000) && start === end))
+        throw Error('Giờ đã lưu chưa hợp lệ.');
     return word;
 }
 
+function sleepInterval(start, end) {
+    return sleepTime(start) + ' đến ' + sleepTime(end) + (end < start ? ' hôm sau' : '');
+}
+
 function showSleep(word) {
-    const start = sleepTime(word & 0x7fff), end = sleepTime(word >>> 16);
-    $('sleepStart').value = start;
-    $('sleepEnd').value = end;
-    $('sleepStatus').textContent = word & 0x8000 ? 'Đang bật hằng ngày từ ' + start + ' đến ' + end + '.' : 'Hẹn giờ ngủ đang tắt.';
+    const start = word & 0x7fff, end = word >>> 16;
+    $('sleepStart').value = sleepTime(start);
+    $('sleepEnd').value = sleepTime(end);
+    $('sleepStatus').textContent = word & 0x8000
+        ? 'Đang bật hằng ngày từ ' + sleepInterval(start, end) + '.'
+        : 'Hẹn giờ ngủ đang tắt.';
 }
 
 function sleepAction(fn) {
@@ -51,7 +64,15 @@ function sleepAction(fn) {
     });
 }
 
-$('sleepRead').onclick = () => sleepAction(async () => showSleep(await readSleep()));
+function readSleepIntoForm() {
+    return sleepAction(async () => {
+        $('sleepStatus').textContent = 'Đang đọc hẹn giờ đã lưu…';
+        showSleep(await readSleep());
+    });
+}
+
+$('sleepRead').onclick = readSleepIntoForm;
+document.querySelector('[data-section="sleep"]')?.addEventListener('click', dailyControls);
 
 function saveSleep(enable) {
     return sleepAction(async () => {
@@ -59,7 +80,8 @@ function saveSleep(enable) {
         if (enable) {
             const start = sleepMinutes('sleepStart'), end = sleepMinutes('sleepEnd');
             if (start === end) throw Error('Giờ ngủ và giờ thức phải khác nhau.');
-            if (!window.confirm('Cho màn hình nghỉ từ ' + sleepTime(start) + ' đến ' + sleepTime(end) + ' hằng ngày?')) return;
+            if (!window.confirm('Cho màn hình nghỉ hằng ngày từ ' + sleepInterval(start, end) +
+                '? Đồng hồ giữ nguyên hình và tự cập nhật khi đến giờ thức.')) return;
             word = (end << 16) | 0x8000 | start;
         } else {
             if (!window.confirm('Tắt hẹn giờ ngủ hằng ngày?')) return;
