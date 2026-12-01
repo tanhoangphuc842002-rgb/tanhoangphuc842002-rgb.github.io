@@ -5,8 +5,13 @@
     const bootPacket = '8ec90002-f315-4f60-9fb8-838830daea50';
     const buttonless = '8ec90003-f315-4f60-9fb8-838830daea50';
     const fileInput = $('ota420-zip');
+    const useBuiltin = $('ota420-use-builtin');
+    const embeddedData = $('ota420-embedded');
+    const metadata = embeddedData ? JSON.parse(embeddedData.textContent) : undefined;
+    const builtin = metadata?.data ? metadata : undefined;
     const progress = $('ota420-progress');
-    let update, target, awaitingVersion, retry, reading = false, switching = false;
+    let update, preset, target, awaitingVersion, retry, reading = false, switching = false;
+    let selection = 0;
 
     class DfuLinkError extends Error {}
 
@@ -20,18 +25,47 @@
         log('Cập nhật phần mềm: ' + message);
     }
 
+    function presetStatus() {
+        if (!preset || !update || !gatt?.connected) return '';
+        if (firmware === update.appVersion)
+            return 'Đồng hồ đã có bản '+preset.version+'.';
+        if (firmware > update.appVersion)
+            return 'Đồng hồ đang dùng phần mềm mới hơn bản '+preset.version+' có sẵn.';
+        return '';
+    }
+
+    function readyStatus() {
+        if (!preset) {
+            report(gatt?.connected
+                ? 'Đã kiểm tra tệp. Bấm Bắt đầu cập nhật.'
+                : 'Đã kiểm tra tệp. Kết nối đồng hồ để bắt đầu. Nếu đồng hồ đang ở chế độ cập nhật, bấm Tiếp tục cập nhật.');
+            return;
+        }
+        const label = 'Bản '+preset.version+' đã sẵn sàng. ';
+        report(presetStatus() || label+(gatt?.connected
+            ? 'Bấm Bắt đầu cập nhật.'
+            : 'Kết nối đồng hồ để bắt đầu. Nếu đồng hồ đang ở chế độ cập nhật, bấm Tiếp tục cập nhật.'));
+    }
+
     window.ota42Controls = () => {
         const ready = !!update && !busy && !reading;
         fileInput.disabled = busy;
-        $('ota420-start').disabled = !ready || !cap || !gatt?.connected;
+        if (useBuiltin) {
+            useBuiltin.hidden = !builtin || !!preset;
+            useBuiltin.disabled = busy;
+        }
+        $('ota420-start').disabled = !ready || !cap || !gatt?.connected || !!presetStatus();
         $('ota420-pick').disabled = !ready || !!gatt?.connected;
         $('ota420-device-hint').hidden = !update || reading || !!gatt?.connected || awaitingVersion !== undefined;
         $('ota420-retry').hidden = !retry;
-        $('ota420-retry').disabled = !ready;
+        $('ota420-retry').disabled = !ready || !!presetStatus();
     };
     window.ota42Switching = () => switching;
     window.ota42ApplicationReady = version => {
-        if (awaitingVersion === undefined) return;
+        if (awaitingVersion === undefined) {
+            if (preset && update) readyStatus();
+            return;
+        }
         if (awaitingVersion === version) {
             report('Đã cập nhật thành công. Đồng hồ đang chạy phiên bản vừa cài.');
         } else {
@@ -42,34 +76,48 @@
         controls();
     };
 
-    fileInput.onchange = async () => {
-        const file = fileInput.files[0];
+    async function selectPackage(file, builtin) {
+        const request = ++selection;
         update = target = awaitingVersion = retry = undefined;
+        preset = builtin;
         progress.value = 0;
-        if (!file) {
-            reading = false;
+        reading = !!(file || builtin);
+        controls();
+        if (!reading) {
             report('Chọn tệp cập nhật để bắt đầu.');
-            controls();
             return;
         }
-        reading = true;
-        controls();
         report('Đang kiểm tra tệp cập nhật…');
         try {
+            if (builtin) {
+                const bytes = Uint8Array.from(atob(builtin.data), ch => ch.charCodeAt(0));
+                file = new File([bytes], builtin.file, {type: 'application/zip'});
+            }
             const candidate = await readOta420Package(file);
-            if (file !== fileInput.files[0]) return;
+            if (request !== selection) return;
+            if (builtin && candidate.appVersion !== builtin.appVersion)
+                throw Error('Bản cập nhật có sẵn không khớp. Hãy tải lại trang rồi thử lại.');
             update = candidate;
-            report(gatt?.connected
-                ? 'Đã kiểm tra tệp. Bấm Bắt đầu cập nhật.'
-                : 'Đã kiểm tra tệp. Kết nối đồng hồ để bắt đầu. Nếu đồng hồ đang ở chế độ cập nhật, bấm Tiếp tục cập nhật.');
+            readyStatus();
         } catch (error) {
-            if (file === fileInput.files[0]) report(customerError(error));
+            if (request === selection) report(customerError(error));
         } finally {
-            if (file === fileInput.files[0]) {
+            if (request === selection) {
                 reading = false;
                 controls();
             }
         }
+    }
+
+    function selectBuiltin() {
+        fileInput.value = '';
+        return selectPackage(undefined, builtin);
+    }
+
+    if (useBuiltin) useBuiltin.onclick = selectBuiltin;
+    fileInput.onchange = () => {
+        if (fileInput.files[0]) return selectPackage(fileInput.files[0]);
+        return selectBuiltin();
     };
 
     // Keep writes and replies paired, including when a notification arrives before
@@ -136,7 +184,10 @@
         if (!gatt?.connected) return target ? upload() : pick();
         return attempt(async () => {
             if (firmware > update.appVersion) throw Error('Tệp đã chọn cũ hơn phần mềm trên đồng hồ. Hãy chọn bản mới hơn.');
-            if (!window.confirm('Bắt đầu cập nhật phần mềm cho đồng hồ? Giữ nguyên pin cho tới khi hoàn tất.')) return;
+            const confirmation = preset
+                ? 'Cập nhật đồng hồ 4.2 lên '+preset.version+'? Giữ nguyên pin cho tới khi hoàn tất.'
+                : 'Bắt đầu cập nhật phần mềm cho đồng hồ? Giữ nguyên pin cho tới khi hoàn tất.';
+            if (!window.confirm(confirmation)) return;
             switching = true;
             controls();
             const peer = device;
@@ -323,5 +374,6 @@
     $('ota420-start').onclick = start;
     $('ota420-pick').onclick = pick;
     $('ota420-retry').onclick = () => retry?.();
-    controls();
+    if (builtin) selectBuiltin();
+    else controls();
 })();
