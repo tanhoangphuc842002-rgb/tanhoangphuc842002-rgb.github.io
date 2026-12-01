@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const $=id=>document.getElementById(id), enc=new TextEncoder(), dec=new TextDecoder('utf-8',{fatal:true});
-let defaultBytes=Uint8Array.from(atob(window.VNFontBase64),c=>c.charCodeAt(0)),fontProfile=0;
+let defaultBytes=Uint8Array.from(atob(window.VNFontBase64),c=>c.charCodeAt(0)),fontProfile=0,fullMonthFont=false;
 let packetSeq=0, pending=null, work=false, cap=null, bound=null, backupDevice=null, backup=null, setupWork=false, progressCallback=null;
 const fonts=[];
 let boundDevice=null,resourceLanguage=0,languageOverride=null,languageTask=false,languagePhase='';
@@ -36,11 +36,33 @@ function noDataSetup(){return ([135,136,145,146,147,148,157,158,167,168,170,171,
 function titleWidth(){return resourceProfile()===0x29?228:184;}
 function u32(n){const b=new Uint8Array(4);new DataView(b.buffer).setUint32(0,n,true);return b;}
 function crc32(b){let c=0xffffffff;for(const v of b){c^=v;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return (c^0xffffffff)>>>0;}
+function usesFullMonthFonts(){return [318,319,320,321,332,333,334,335,336,337,338,339].includes(nrf52FirmwareVersion);}
+function fullMonthBundle(profile,language){
+ const bundle=window.FullMonthFontBundles?.[profile]?.[language];
+ if(!bundle)throw Error('Thiếu bộ chữ Lịch tháng. Hãy tải lại trang.');
+ return bundle;
+}
+function inputFontEnd(bytes){
+ const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ let at=512;
+ for(let slot=0;slot<2;slot++){
+  if(at+16>bytes.length||bytes[at]!==slot)throw Error('Thiếu dữ liệu font nhập liệu.');
+  const size=v.getUint32(at+4,true),count=v.getUint16(at+2,true);
+  if(!count||size<16+count*12||at+size>bytes.length)throw Error('Dữ liệu font nhập liệu chưa hợp lệ.');
+  at+=size;
+ }
+ return at;
+}
 function selectFont(){
- const profile=resourceProfile()===0x29?0x29:0x21;
- if(profile===fontProfile)return;
- defaultBytes=Uint8Array.from(atob(profile===0x29?window.VNFont290Base64:window.VNFontBase64),c=>c.charCodeAt(0));
- fonts.length=0;fontProfile=profile;
+ const detectedProfile=resourceProfile(),profile=detectedProfile||0x21;
+ const fullMonth=!!detectedProfile&&usesFullMonthFonts();
+ if(profile===fontProfile&&fullMonth===fullMonthFont)return;
+ if(fullMonth){
+  // Both languages share input font slots 0 and 1, independently of calendar slots.
+  const bundle=fullMonthBundle(profile,0);
+  defaultBytes=bundle.slice(0,inputFontEnd(bundle));
+ }else defaultBytes=Uint8Array.from(atob(profile===0x29?window.VNFont290Base64:window.VNFontBase64),c=>c.charCodeAt(0));
+ fonts.length=0;fontProfile=profile;fullMonthFont=fullMonth;
  for(let p=512,slot=0;slot<2;slot++) {
  const v=new DataView(defaultBytes.buffer,p), count=v.getUint16(2,true), size=v.getUint32(4,true), map=new Map();
  for(let i=0;i<count;i++){const q=p+16+i*12,g=new DataView(defaultBytes.buffer,q,12);map.set(g.getUint16(0,true),{w:g.getUint8(2),h:g.getUint8(3),x:g.getInt8(4),y:g.getInt8(5),a:g.getUint8(6),off:p+g.getUint32(8,true)});}
@@ -198,12 +220,23 @@ async function uploadBytes(bytes) {
 }
 async function fontMatches(){
  if(!cap[7])return false;
+ if(fullMonthFont){
+  if(cap[8])return false;
+  const base=bankAddress(),header=await read(base,16),v=new DataView(header.buffer);
+  const size=v.getUint32(8,true);
+  if(v.getUint32(0,true)!==0x31544e56||size<defaultBytes.length||size>65520)return false;
+  // Verify precisely the input font range; the legacy CRC opcode can use a fixed size.
+  const bytes=defaultBytes.subarray(512),n=bytes.length,address=base+528;
+  if(cap[6]>=3){const r=await request(8,[...u32(address),n&255,n>>8]);return r.length===10&&new DataView(r.buffer,r.byteOffset).getUint32(6,true)===crc32(bytes);}
+  return crc32(await read(address,n))===crc32(bytes);
+ }
  if(cap[6]>=2){const r=await request(9);return r.length===10&&new DataView(r.buffer,r.byteOffset).getUint32(6,true)===crc32(defaultBytes.subarray(512));}
  const base=new DataView(cap.buffer,cap.byteOffset).getUint32(10,true),h=await read(base,16);
  if(new DataView(h.buffer).getUint32(8,true)!==defaultBytes.length)return false;
  return crc32(await read(base+16+512,defaultBytes.length-512))===crc32(defaultBytes.subarray(512));
 }
 async function uploadConfig(bytes,deferRedraw=false,preserveCalendar=true){
+ if(fullMonthFont&&cap[6]<2)throw Error('Đồng hồ chưa hỗ trợ lưu riêng cấu hình. Chưa ghi thay đổi.');
  if(!await fontMatches())throw Error('Cần cài đặt đồng hồ ở mục Cập nhật phần mềm trước.');
  if(preserveCalendar&&[139,140,141,142,143,144,149,150,151,152,153,154,155,156,159,160,161,162,163,164,165,166,174,175,178,179,180,181,182,185,186,189,190,193,194,197,198,199,200,203,204,205,206,209,210,213,214,217,218,219,220,223,224,227,228,229,232,233,236,237,242,243,246,247,250,251,254,255,256,257,258,259,260,261,262,263,264,266,268,270,272,274,276,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,333,334,335,336,337,338,339].includes(nrf52FirmwareVersion)&&(resourceProfile()===0x21||fullTodoSupported())){
   const base=new DataView(cap.buffer,cap.byteOffset).getUint32(10,true);
@@ -382,11 +415,7 @@ window.startVNCountdown=async(date,title)=>{
 };
 function eventSupport(){const p=resourceProfile();return (p===0x21&&[151,152,153,154,155,156,159,160,161,162,163,164,165,166,174,175,178,179,180,181,182,185,186,189,190,193,194,197,198,199,200,203,204,205,206,209,210,213,214,217,218,219,220,223,224,227,228,229,232,233,236,237,242,243,246,247,250,251,254,255,256,257,258,259,260,261,262,263,264,266,268,270,272,274,276,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,333,334,335,336,337,338,339].includes(nrf52FirmwareVersion))||(p===0x29&&[157,158,167,168,170,171,172,173,176,177,183,184,187,188,191,192,195,196,207,208,211,212,215,216,221,222,225,226,230,231,234,235,238,239,244,241,245,248,249,252,253,254,255,256,257,258,259,260,261,262,263,264,266,268,270,272,274,276,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,333,334,335,336,337,338,339].includes(nrf52FirmwareVersion));}
 function clockBundle(){
- if([318,319,320,321,332,333,334,335,336,337,338,339].includes(nrf52FirmwareVersion)){
-  const bundle=window.FullMonthFontBundles?.[resourceProfile()]?.[resourceLanguage];
-  if(!bundle)throw Error('Thiếu bộ chữ Lịch tháng. Hãy tải lại trang.');
-  return DailyQuotes.defaults(bundle);
- }
+ if(usesFullMonthFonts())return DailyQuotes.defaults(fullMonthBundle(resourceProfile(),resourceLanguage));
 
  if([285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,333,334,335,336,337,338,339].includes(nrf52FirmwareVersion))return DailyQuotes.defaults(window.BoldPortraitBundles[resourceProfile()][resourceLanguage]);
  if([283,284,287,288,291,292,295,296,299,300,320,321,334,335,338,339].includes(nrf52FirmwareVersion))return DailyQuotes.defaults(window.Portrait290WideBundles[resourceLanguage]);
