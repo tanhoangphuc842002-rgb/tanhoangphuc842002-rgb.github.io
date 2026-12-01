@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "model": "original-vi-75",
-  "label": "Đồng hồ 7.5 v5.40",
-  "application_version": 50,
-  "app_abi": 109,
+  "label": "Đồng hồ 7.5 v5.44",
+  "application_version": 54,
+  "app_abi": 110,
   "encrypted": true,
   "model_id": 1874,
-  "url": "updates75/EPD75-original-VI-v5.40-encrypted-ota.zip",
-  "sha256": "b28b1f95805ee82a5a2eb976e4f70e0ccf88c1ad8df613870853fc926b950a2e"
+  "url": "updates75/EPD75-original-VI-v5.44-encrypted-ota.zip",
+  "sha256": "56cf1e1264945eacb3586dd33bcc6b9c5b6a819da9aa6d434cab594564d32e5b"
 }
