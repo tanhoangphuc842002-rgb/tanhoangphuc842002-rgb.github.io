@@ -3,42 +3,42 @@
   "products": [
     {
       "id": "ce213",
-      "label": "CE 2.13 v20.46",
+      "label": "CE 2.13 v20.47",
       "model": 529,
-      "version": 336,
-      "release": "v20.46",
-      "url": "updates/DH_CE_213_v20.46_INFO_CALENDAR_OTA336_encrypted.zip",
-      "sha256": "e1579d8ac6c38056cbb50cdd76257821e376b23d6de0c82fa469cec54a9861d2",
+      "version": 354,
+      "release": "v20.47",
+      "url": "updates/DH_CE_213_v20.47_COMPACT_BATTERY_OTA354_encrypted.zip",
+      "sha256": "dd8f1fc1449f838f943e3ec16f9e946930a160580eecda447e88cf7bf9d899dc",
       "resource_profile": 33
     },
     {
       "id": "noce213",
-      "label": "no CE 2.13 v19.30",
+      "label": "no CE 2.13 v19.31",
       "model": 530,
-      "version": 337,
-      "release": "v19.30",
-      "url": "updates/DH_no_CE_213_v19.30_INFO_CALENDAR_OTA337_encrypted.zip",
-      "sha256": "23513af42346c7a53f9c8fd67f2791ec88d04a157702fbba6d4354f783032ec5",
+      "version": 355,
+      "release": "v19.31",
+      "url": "updates/DH_no_CE_213_v19.31_COMPACT_BATTERY_OTA355_encrypted.zip",
+      "sha256": "f17a5e9d3a8af04600a25fe15f752cf620318dc593445bd6d7b9bec851a9da4f",
       "resource_profile": 33
     },
     {
       "id": "ce290",
-      "label": "CE 2.9 v19.29",
+      "label": "CE 2.9 v19.30",
       "model": 657,
-      "version": 338,
-      "release": "v19.29",
-      "url": "updates/DH_290_CE_v19.29_INFO_CALENDAR_OTA338_encrypted.zip",
-      "sha256": "428bc9cfb04de478c23732f5ba046e2ad5724eb483725725c6483d1e25e0172f",
+      "version": 356,
+      "release": "v19.30",
+      "url": "updates/DH_290_CE_v19.30_COMPACT_BATTERY_OTA356_encrypted.zip",
+      "sha256": "547d32e910e57362b348de51dc819b9b62aabc2ffcbcfffd025abe0af6e964cc",
       "resource_profile": 41
     },
     {
       "id": "noce290",
-      "label": "no CE 2.9 v7.30",
+      "label": "no CE 2.9 v7.31",
       "model": 658,
-      "version": 339,
-      "release": "v7.30",
-      "url": "updates/DH_290_no_CE_v7.30_INFO_CALENDAR_OTA339_encrypted.zip",
-      "sha256": "32a80769c3e9fd17dd04b687761abe7667757b63f17e3e15745765d2b69750da",
+      "version": 357,
+      "release": "v7.31",
+      "url": "updates/DH_290_no_CE_v7.31_COMPACT_BATTERY_OTA357_encrypted.zip",
+      "sha256": "78bd1588810f2edf1e6636e4f1137d3cb732782c9c710c2d395ac897763e53ce",
       "resource_profile": 41
     }
   ]
