@@ -8,7 +8,18 @@
     const useBuiltin = $('ota420-use-builtin');
     const embeddedData = $('ota420-embedded');
     const metadata = embeddedData ? JSON.parse(embeddedData.textContent) : undefined;
-    const builtin = metadata?.data ? metadata : undefined;
+    const branches = metadata?.branches || [];
+    const branchFor = version => branches.find(branch => branch.sourceVersions.includes(version));
+    function connectedBuiltin() {
+        if (!gatt?.connected) return undefined;
+        return branchFor(firmware) ?? (firmware < 206 && metadata?.data ? metadata : undefined);
+    }
+    function incompatibleBranch() {
+        if (!gatt?.connected || !update) return false;
+        const deviceBranch = branchFor(firmware);
+        const fileBranch = branches.find(branch => branch.appVersion === update.appVersion);
+        return !!(deviceBranch && fileBranch && deviceBranch !== fileBranch);
+    }
     const progress = $('ota420-progress');
     let update, preset, target, awaitingVersion, retry, reading = false, switching = false;
     let selection = 0;
@@ -26,6 +37,7 @@
     }
 
     function presetStatus() {
+        if (incompatibleBranch()) return 'Tệp cập nhật không khớp với bản CE hoặc no CE đang kết nối.';
         if (!preset || !update || !gatt?.connected) return '';
         if (firmware === update.appVersion)
             return 'Đồng hồ đã có bản '+preset.version+'.';
@@ -37,7 +49,7 @@
     function readyStatus() {
         if (!preset) {
             report(gatt?.connected
-                ? 'Đã kiểm tra tệp. Bấm Bắt đầu cập nhật.'
+                ? (presetStatus() || 'Đã kiểm tra tệp. Bấm Bắt đầu cập nhật.')
                 : 'Đã kiểm tra tệp. Kết nối đồng hồ để bắt đầu. Nếu đồng hồ đang ở chế độ cập nhật, bấm Tiếp tục cập nhật.');
             return;
         }
@@ -51,7 +63,8 @@
         const ready = !!update && !busy && !reading;
         fileInput.disabled = busy;
         if (useBuiltin) {
-            useBuiltin.hidden = !builtin || !!preset;
+            const builtin = connectedBuiltin();
+            useBuiltin.hidden = !builtin || preset === builtin;
             useBuiltin.disabled = busy;
         }
         $('ota420-start').disabled = !ready || !cap || !gatt?.connected || !!presetStatus();
@@ -63,7 +76,11 @@
     window.ota42Switching = () => switching;
     window.ota42ApplicationReady = version => {
         if (awaitingVersion === undefined) {
-            if (preset && update) readyStatus();
+            const builtin = connectedBuiltin();
+            if (preset && preset === builtin && update) readyStatus();
+            else if (builtin && (preset || !update)) selectBuiltin();
+            else if (preset) selectPackage();
+            else if (update) readyStatus();
             return;
         }
         if (awaitingVersion === version) {
@@ -110,6 +127,7 @@
     }
 
     function selectBuiltin() {
+        const builtin = connectedBuiltin();
         fileInput.value = '';
         return selectPackage(undefined, builtin);
     }
@@ -183,6 +201,7 @@
     function start() {
         if (!gatt?.connected) return target ? upload() : pick();
         return attempt(async () => {
+            if (incompatibleBranch()) throw Error('Chọn đúng bản dành cho đồng hồ đang kết nối.');
             if (firmware > update.appVersion) throw Error('Tệp đã chọn cũ hơn phần mềm trên đồng hồ. Hãy chọn bản mới hơn.');
             const confirmation = preset
                 ? 'Cập nhật đồng hồ 4.2 lên '+preset.version+'? Giữ nguyên pin cho tới khi hoàn tất.'
@@ -374,6 +393,5 @@
     $('ota420-start').onclick = start;
     $('ota420-pick').onclick = pick;
     $('ota420-retry').onclick = () => retry?.();
-    if (builtin) selectBuiltin();
-    else controls();
+    controls();
 })();

@@ -1,6 +1,12 @@
 'use strict';
 const $=id=>document.getElementById(id),svc='62750001-d828-918d-fb46-b6c11c675aec',chr='62750002-d828-918d-fb46-b6c11c675aec',ver='62750003-d828-918d-fb46-b6c11c675aec';
 let displayPending=null;
+let weekStart = null, weekStartPending = null;
+const calendarModes = new Set([1, 2, 6, 8, 11, 17]);
+const weekStartLabel = value => value === 1 ? 'Thứ 2' : 'Chủ Nhật';
+const weekStartStatus = message => $('weekStartStatus').textContent = message;
+const weekStartReplySupported = () => firmware === 0xd5 || firmware === 0xd6;
+
 let device,gatt,ch,pending,seq=0,busy=false,cap=null,session=0,currentMode=null,firmware=0,actionId=0;
 const bytes=Uint8Array.from(atob(Font420Bundle.bytes),c=>c.charCodeAt(0));
 const errors=['','Đồng hồ hoặc dữ liệu chưa sẵn sàng.','Chưa ghi được bộ nhớ. Hãy kiểm tra pin và kết nối.','Đồng hồ chưa nhận đủ dữ liệu. Hãy thử lại.','Đồng hồ chưa xác nhận dữ liệu. Hãy thử lại.','Lệnh chưa hợp lệ.','Cần cập nhật phần mềm v1.24 để lưu ảnh trên đồng hồ này.','Vùng lưu ảnh chưa sẵn sàng. Hãy mở bản web mới và gửi lại ảnh.','Chỗ lưu này đang có ảnh. Chọn chỗ trống hoặc xóa ảnh đã lưu.'];
@@ -21,6 +27,7 @@ function customerError(error) {
 }
 function status(t){$('status').textContent=t;log(t);}
 function controls(){const ok=!!gatt?.connected&&!!cap;for(const id of ['install','check','show','calendar','bigClock','sync'])$(id).disabled=!ok||busy;$('bigClock').disabled=!ok||busy||firmware<0xa4;for(const id of ['art1','artCalendar','art2','common','pictureTear','readTasks','saveTasks','openTasks','taskView'])$(id).disabled=!ok||busy||firmware<0xac||!cap?.ready||cap.crc!==Font420Bundle.crc32;for(const id of ['countdown','saveCountdown','readCountdown']) $(id).disabled=!ok||busy||firmware<0xb1||!cap.ready||cap.crc!==Font420Bundle.crc32;$('connect').disabled=busy||!!gatt?.connected;
+ $('weekStart').disabled = !ok || busy;
  $('reconnect').disabled=busy||!device;
  window.photoControls?.();
  window.dailyControls?.();
@@ -35,7 +42,17 @@ function controls(){const ok=!!gatt?.connected&&!!cap;for(const id of ['install'
   $(id).setAttribute('aria-current',String(mode===currentMode&&ok));$('stop').disabled=!gatt?.connected||window.ota42Switching?.()===true;}
 function u32(n){const b=new Uint8Array(4);new DataView(b.buffer).setUint32(0,n,true);return b;}
 function value32(b,at){return new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(at,true);}
-function notice(event){if(event.target!==ch)return;const b=new Uint8Array(event.target.value.buffer,event.target.value.byteOffset,event.target.value.byteLength);if(b.length===13&&b[7]===2&&(b[11]<=9||(b[11]>=11&&b[11]<=17))){currentMode=b[11];return;}const text=new TextDecoder().decode(b);if(text==='ink=ok'||text==='ink=timeout'){log(text==='ink=ok'?(firmware===0xad?'Đã dọn nền trắng toàn màn và tô lại đen/đỏ.':'Đã tô lại đen và đỏ, không dọn nền trắng.'):'Tô lại màu chưa hoàn tất; đồng hồ sẽ thử phục hồi ở phút tiếp theo.');return;}if(text==='partial=0'||text==='partial=1'){log(text==='partial=0'?'Đã chọn cập nhật một lượt như v1.2.':'Đã chọn thử xóa nét cũ.');return;}if(text==='display=ok'){if(displayPending)displayPending.finish();log('Đồng hồ đã hoàn tất làm mới màn hình.');return;}if(text==='display=timeout'){if(displayPending)displayPending.finish(Error('Màn hình chưa phản hồi đúng hạn. Đồng hồ sẽ thử lại ở phút tiếp theo; có thể bấm Đồng bộ giờ để thử ngay.'));status('Màn hình chưa phản hồi đúng hạn. Đồng hồ sẽ thử lại ở phút tiếp theo; bấm Đồng bộ giờ để thử ngay.');return;}if(b.length>=5&&b[0]===0xe8&&b[1]===0x42){if(pending&&b[2]===pending.op&&b[3]===pending.seq){const p=pending;p.reply=b.slice();p.complete();}return;}}
+function notice(event){if(event.target!==ch)return;const b=new Uint8Array(event.target.value.buffer,event.target.value.byteOffset,event.target.value.byteLength);if (b.length === 3 && b[0] === 0x21 && b[1] <= 2 && b[2] < 7) {
+    weekStartPending?.finish(null, b);
+    return;
+}
+if ([13, 28, 32].includes(b.length) && b[7] === 2 &&
+    (b[11] <= 9 || (b[11] >= 11 && b[11] <= 17)) && b[12] < 7) {
+    currentMode = b[11];
+    showWeekStart(b[12]);
+    return;
+}
+const text=new TextDecoder().decode(b);if(text==='ink=ok'||text==='ink=timeout'){log(text==='ink=ok'?(firmware===0xad?'Đã dọn nền trắng toàn màn và tô lại đen/đỏ.':'Đã tô lại đen và đỏ, không dọn nền trắng.'):'Tô lại màu chưa hoàn tất; đồng hồ sẽ thử phục hồi ở phút tiếp theo.');return;}if(text==='partial=0'||text==='partial=1'){log(text==='partial=0'?'Đã chọn cập nhật một lượt như v1.2.':'Đã chọn thử xóa nét cũ.');return;}if(text==='display=ok'){if(displayPending)displayPending.finish();log('Đồng hồ đã hoàn tất làm mới màn hình.');return;}if(text==='display=timeout'){if(displayPending)displayPending.finish(Error('Màn hình chưa phản hồi đúng hạn. Đồng hồ sẽ thử lại ở phút tiếp theo; có thể bấm Đồng bộ giờ để thử ngay.'));status('Màn hình chưa phản hồi đúng hạn. Đồng hồ sẽ thử lại ở phút tiếp theo; bấm Đồng bộ giờ để thử ngay.');return;}if(b.length>=5&&b[0]===0xe8&&b[1]===0x42){if(pending&&b[2]===pending.op&&b[3]===pending.seq){const p=pending;p.reply=b.slice();p.complete();}return;}}
 async function request(op,payload=new Uint8Array()){
  if(!gatt?.connected||!ch)throw Error('Đã mất kết nối. Kết nối lại rồi thử tiếp.');if(pending)throw Error('Đang chờ đồng hồ xử lý.');
  const packet=new Uint8Array(4+payload.length);packet.set([0xe8,0x42,op,++seq&255]);packet.set(payload,4);
@@ -55,7 +72,7 @@ async function request(op,payload=new Uint8Array()){
   Promise.resolve().then(()=>connection.writeValueWithResponse(packet)).then(()=>{p.written=true;p.complete();},e=>p.finish(e));
  });
 }
-function disconnected(event, preserveAction=false){if(event?.target&&event.target!==device)return;preserveAction ||= !!event && window.ota42Switching?.()===true;const wasBusy=busy;window.photoDisconnected?.();if(displayPending)displayPending.finish(Error('Kết nối đã ngắt trong lúc làm mới màn hình.'));session++;window.album42Disconnect?.();if(!preserveAction)actionId++;if(ch)ch.removeEventListener('characteristicvaluechanged',notice);device?.removeEventListener?.('gattserverdisconnected',disconnected);gatt=null;ch=null;cap=null;if(pending)pending.finish(Error('Kết nối đã ngắt.'));if(!preserveAction)busy=false;$('state').textContent='Đã ngắt kết nối';controls();log('Đã ngắt kết nối.');if(wasBusy&&!preserveAction)status('Đã dừng do mất kết nối. Bấm Kết nối lại để tiếp tục.');}
+function disconnected(event, preserveAction=false){if(event?.target&&event.target!==device)return;preserveAction ||= !!event && window.ota42Switching?.()===true;const wasBusy=busy;window.photoDisconnected?.();if(displayPending)displayPending.finish(Error('Kết nối đã ngắt trong lúc làm mới màn hình.'));session++;window.album42Disconnect?.();if(!preserveAction)actionId++;if(ch)ch.removeEventListener('characteristicvaluechanged',notice);weekStartPending?.finish(Error('Kết nối đã ngắt.'));device?.removeEventListener?.('gattserverdisconnected',disconnected);gatt=null;ch=null;cap=null;showWeekStart(null);if(pending)pending.finish(Error('Kết nối đã ngắt.'));if(!preserveAction)busy=false;$('state').textContent='Đã ngắt kết nối';controls();log('Đã ngắt kết nối.');if(wasBusy&&!preserveAction)status('Đã dừng do mất kết nối. Bấm Kết nối lại để tiếp tục.');}
 async function info(){const b=await request(0);if(b.length!==20)throw Error('Phản hồi nhận diện chưa hợp lệ.');cap={present:!!b[5],ready:!!b[6],id:Array.from(b.slice(7,10)),size:b[10]|b[11]<<8,crc:value32(b,12),voltage:(b[16]|b[17]<<8)/1000,safe:!!b[18],chunk:Math.max(1,Math.min(180,b[19]))};$('state').textContent=(device?.name||'Đồng hồ')+' · Pin '+cap.voltage.toFixed(2)+' V'+' · '+(cap.ready?'Đã cài dữ liệu mặt đồng hồ':'Chưa cài dữ liệu mặt đồng hồ');return cap;}
 async function action(fn){if(busy)return;const id=++actionId;busy=true;controls();try{await fn();}catch(e){if(id===actionId)status('Chưa hoàn tất. '+customerError(e));}finally{if(id===actionId){busy=false;controls();}}}
 async function connect420(selected){
@@ -63,7 +80,11 @@ async function connect420(selected){
  device.addEventListener('gattserverdisconnected',disconnected,{once:true});
  try {gatt=await device.gatt.connect();const service=await gatt.getPrimaryService(svc);const version=new Uint8Array((await (await service.getCharacteristic(ver)).readValue()).buffer);
  if(version.length!==4||version[0]<0xa0||version[1]!==4||version[2]!==0x32||version[3]!==1){disconnected(undefined,true);selected.gatt.disconnect();device=null;status('Thiết bị đã chọn không dùng được với trang Đồng hồ 4.2. Hãy chọn lại.');return;}
- firmware=version[0];currentMode=null;ch=await service.getCharacteristic(chr);ch.addEventListener('characteristicvaluechanged',notice);await ch.startNotifications();await request(4);await info();await diagnostics();status('Đã kết nối Đồng hồ 4.2 · Phần mềm '+(version[0]>0xc0?'#'+version[0]:version[0]===0xc0?'v1.28':version[0]===0xbf?'v1.27':version[0]===0xbe?'v1.26':version[0]===0xbd?'v1.25':version[0]===0xbc?'v1.24':version[0]===0xbb?'v1.23':version[0]===0xba?'v1.22':version[0]===0xb9?'v1.21':version[0]===0xb8?'v1.20':version[0]===0xb7?'v1.19':version[0]===0xb6?'v1.18':version[0]===0xb5?'v1.17.1':version[0]===0xb4?'v1.17':version[0]===0xb3?'v1.16':version[0]===0xb2?'v1.15':version[0]===0xb1?'v1.14':version[0]===0xb0?'v1.13':version[0]===0xaf?'v1.12':version[0]===0xae?'v1.11':version[0]===0xad?'v1.10':version[0]===0xac?'v1.9':version[0]===0xab?'v1.8.2':version[0]===0xaa?'v1.8.1':version[0]===0xa9?'v1.8':version[0]===0xa8?'v1.7':version[0]===0xa7?'v1.6':version[0]===0xa6?'v1.5.1':version[0]===0xa5?'v1.5':version[0]===0xa4?'v1.4':version[0]===0xa3?'v1.3':version[0]===0xa2?'v1.2':version[0]===0xa1?'v1.1':'v1.0')+'.');
+ firmware=version[0];currentMode=null;ch=await service.getCharacteristic(chr);ch.addEventListener('characteristicvaluechanged',notice);await ch.startNotifications();await request(4);await info();await diagnostics();if (weekStartReplySupported() && weekStart === null) {
+    try { const reply = await exchangeWeekStart(Uint8Array.of(0x21)); showWeekStart(reply[2]); }
+    catch (error) { serviceLog('Chưa đọc được ngày đầu tuần: '+customerError(error)); }
+ }
+ status('Đã kết nối Đồng hồ 4.2 · Phần mềm '+(version[0]===0xd5?'v1.42.1':version[0]===0xd6?'v1.49':version[0]>0xc0?'#'+version[0]:version[0]===0xc0?'v1.28':version[0]===0xbf?'v1.27':version[0]===0xbe?'v1.26':version[0]===0xbd?'v1.25':version[0]===0xbc?'v1.24':version[0]===0xbb?'v1.23':version[0]===0xba?'v1.22':version[0]===0xb9?'v1.21':version[0]===0xb8?'v1.20':version[0]===0xb7?'v1.19':version[0]===0xb6?'v1.18':version[0]===0xb5?'v1.17.1':version[0]===0xb4?'v1.17':version[0]===0xb3?'v1.16':version[0]===0xb2?'v1.15':version[0]===0xb1?'v1.14':version[0]===0xb0?'v1.13':version[0]===0xaf?'v1.12':version[0]===0xae?'v1.11':version[0]===0xad?'v1.10':version[0]===0xac?'v1.9':version[0]===0xab?'v1.8.2':version[0]===0xaa?'v1.8.1':version[0]===0xa9?'v1.8':version[0]===0xa8?'v1.7':version[0]===0xa7?'v1.6':version[0]===0xa6?'v1.5.1':version[0]===0xa5?'v1.5':version[0]===0xa4?'v1.4':version[0]===0xa3?'v1.3':version[0]===0xa2?'v1.2':version[0]===0xa1?'v1.1':'v1.0')+'.');
  window.ota42ApplicationReady?.(firmware);await window.album42Ready?.();
  } catch(error) {
     disconnected(undefined,true);
@@ -96,7 +117,7 @@ async function install(){
  status('Đang kiểm tra và hoàn tất…');await request(3);await info();if(!cap.ready||cap.crc!==Font420Bundle.crc32)throw Error('Chưa xác nhận được bộ cài.');currentMode=3;status('Cài đặt hoàn tất. Đồng hồ đang hiển thị ba cỡ chữ.');
 }
 $('install').onclick=()=>action(install);
-async function sync(mode=currentMode){if(mode===0&&firmware<0xb2)mode=1;if(mode===null&&firmware===0xa0)throw Error('Hãy chọn Lịch tháng hoặc Đồng hồ trước khi đồng bộ giờ ở bản v1.0.');const sec=Math.floor(Date.now()/1000),p=new Uint8Array([0x20,sec>>>24,sec>>>16&255,sec>>>8&255,sec&255,7,...(mode===null?[]:[mode])]);if(firmware>=0xa5){
+async function sync(mode=currentMode, preserveMode=false){if(mode===0&&firmware<0xb2)mode=1;if(mode===null&&firmware===0xa0)throw Error('Hãy chọn Lịch tháng hoặc Đồng hồ trước khi đồng bộ giờ ở bản v1.0.');const sec=Math.floor(Date.now()/1000),p=new Uint8Array([0x20,sec>>>24,sec>>>16&255,sec>>>8&255,sec&255,7,...(mode===null||preserveMode?[]:[mode])]);if(firmware>=0xa5){
  let job;
  const complete=new Promise((resolve,reject)=>{
   job={finish(error){if(displayPending!==job)return;displayPending=null;clearTimeout(job.timer);error?reject(error):resolve();}};
@@ -108,6 +129,72 @@ async function sync(mode=currentMode){if(mode===0&&firmware<0xb2)mode=1;if(mode=
  currentMode=mode;}
 $('bigClock').onclick=()=>action(async()=>{if(firmware<0xa4)throw Error('Cập nhật phần mềm để dùng Đồng hồ lớn.');if(!cap.ready||(firmware>=0xaf&&cap.crc!==Font420Bundle.crc32))throw Error('Vào Cài đặt, chọn Cài chữ và mặt đồng hồ trước.');await sync(4);status('Đã gửi yêu cầu mở Đồng hồ lớn.');});
 $('sync').onclick=()=>action(async()=>{await sync();status('Đã gửi ngày giờ hiện tại.');});
+
+function showWeekStart(value) {
+    weekStart = value;
+    $('weekStart').value = value === 0 || value === 1 ? String(value) : '';
+    if (value === 0 || value === 1) weekStartStatus('Đồng hồ đang dùng ' + weekStartLabel(value) + '.');
+    else weekStartStatus(gatt?.connected ? 'Chọn Thứ 2 hoặc Chủ Nhật.' : 'Kết nối đồng hồ để chọn ngày đầu tuần.');
+}
+
+async function exchangeWeekStart(packet) {
+    const connection = ch;
+    let job;
+    const received = new Promise((resolve, reject) => {
+        job = {finish(error, value) {
+            if (weekStartPending !== job) return;
+            clearTimeout(job.timer);
+            weekStartPending = null;
+            error ? reject(error) : resolve(value);
+        }};
+        job.timer = setTimeout(() => job.finish(Error('Đồng hồ chưa phản hồi.')), 3000);
+        weekStartPending = job;
+    });
+    try {
+        const [, reply] = await Promise.all([Promise.resolve().then(() => connection.writeValueWithResponse(packet)), received]);
+        return reply;
+    } catch (error) {
+        job.finish(error);
+        throw error;
+    }
+}
+
+$('weekStart').onchange = () => action(async () => {
+    const input = $('weekStart');
+    if (!gatt?.connected || !['0','1'].includes(input.value)) return;
+    const value = Number(input.value), token = session, label = weekStartLabel(value);
+    weekStartStatus('Đang gửi lựa chọn ' + label + '…');
+    try {
+        const packet = Uint8Array.of(0x21, value);
+        if (weekStartReplySupported()) {
+            const reply = await exchangeWeekStart(packet);
+            if (reply[1] !== 0 || reply[2] !== value)
+                throw Error('Đồng hồ chưa nhận được lựa chọn. Hãy thử lại.');
+        } else {
+            await ch.writeValueWithResponse(packet);
+        }
+        if (token !== session) return;
+        weekStart = value;
+    } catch (error) {
+        if (token === session) {
+            showWeekStart(weekStart);
+            weekStartStatus('Chưa đổi được ngày đầu tuần. ' + customerError(error));
+        }
+        return;
+    }
+
+    if (cap?.ready && calendarModes.has(currentMode)) {
+        weekStartStatus('Đồng hồ đã nhận ' + label + '. Đang làm mới mặt lịch…');
+        try {
+            await sync(currentMode, firmware > 0xa0);
+        } catch (error) {
+            if (token === session) weekStartStatus('Đã gửi ' + label + '. Lịch sẽ đổi ở lần làm mới tiếp theo.');
+            throw error;
+        }
+    }
+    if (token === session) weekStartStatus('Đã gửi ' + label + ' làm ngày đầu tuần.');
+});
+
 $('calendar').onclick=()=>action(async()=>{if(!cap.ready)throw Error('Vào Cài đặt, chọn Cài chữ và mặt đồng hồ trước.');await sync(1);status('Đã gửi yêu cầu mở lịch tháng.');});
 function sample(){return new TextEncoder().encode($('text').value.normalize('NFC').trim());}
 $('text').oninput=()=>{$('count').textContent=sample().length>111?'Nội dung dài quá. Hãy rút ngắn.':'Dùng câu ngắn để chữ cỡ lớn vừa một dòng.';};$('text').oninput();
