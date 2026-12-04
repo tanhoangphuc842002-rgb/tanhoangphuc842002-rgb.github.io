@@ -17,7 +17,7 @@
     function incompatibleBranch() {
         if (!gatt?.connected || !update) return false;
         const deviceBranch = branchFor(firmware);
-        const fileBranch = branches.find(branch => branch.appVersion === update.appVersion);
+        const fileBranch = branchFor(update.appVersion);
         return !!(deviceBranch && fileBranch && deviceBranch !== fileBranch);
     }
     const progress = $('ota420-progress');
@@ -232,9 +232,10 @@
     }
 
     async function pickTarget() {
-        if (!navigator.bluetooth) throw Error('Hãy mở bằng Chrome hoặc Edge có hỗ trợ Bluetooth.');
+        if (!navigator.bluetooth?.requestDevice) throw Error('Trên iPhone, mở bằng Bluefy. Trên máy tính hoặc Android, mở bằng Chrome hoặc Edge.');
         return navigator.bluetooth.requestDevice({
-            filters: [{namePrefix: 'DfuTarg'}, {services: [ota420DfuService]}],
+            filters: clock42UsesIosScan() ? [{namePrefix: 'DfuTarg'}] :
+                [{namePrefix: 'DfuTarg'}, {services: [ota420DfuService]}],
             optionalServices: [ota420DfuService],
         });
     }

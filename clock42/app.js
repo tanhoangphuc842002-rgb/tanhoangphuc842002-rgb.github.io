@@ -1,11 +1,15 @@
 'use strict';
 const $=id=>document.getElementById(id),svc='62750001-d828-918d-fb46-b6c11c675aec',chr='62750002-d828-918d-fb46-b6c11c675aec',ver='62750003-d828-918d-fb46-b6c11c675aec';
+function clock42UsesIosScan() {
+    return /iPad|iPhone|iPod|Bluefy|Bluefly/i.test(navigator.userAgent || '') ||
+        (/Mac/i.test(navigator.platform || '') && navigator.maxTouchPoints > 1);
+}
 let displayPending=null;
 let weekStart = null, weekStartPending = null;
 const calendarModes = new Set([1, 2, 6, 8, 11, 17]);
 const weekStartLabel = value => value === 1 ? 'Thứ 2' : 'Chủ Nhật';
 const weekStartStatus = message => $('weekStartStatus').textContent = message;
-const weekStartReplySupported = () => firmware === 0xd5 || firmware === 0xd6;
+const weekStartReplySupported = () => [0xd5, 0xd6, 0xd7, 0xd8].includes(firmware);
 
 let device,gatt,ch,pending,seq=0,busy=false,cap=null,session=0,currentMode=null,firmware=0,actionId=0;
 const bytes=Uint8Array.from(atob(Font420Bundle.bytes),c=>c.charCodeAt(0));
@@ -78,13 +82,13 @@ async function action(fn){if(busy)return;const id=++actionId;busy=true;controls(
 async function connect420(selected){
  device=selected;
  device.addEventListener('gattserverdisconnected',disconnected,{once:true});
- try {gatt=await device.gatt.connect();const service=await gatt.getPrimaryService(svc);const version=new Uint8Array((await (await service.getCharacteristic(ver)).readValue()).buffer);
+ try {gatt=await device.gatt.connect();const service=await gatt.getPrimaryService(svc);const identity=await (await service.getCharacteristic(ver)).readValue();const version=new Uint8Array(identity.buffer,identity.byteOffset,identity.byteLength);
  if(version.length!==4||version[0]<0xa0||version[1]!==4||version[2]!==0x32||version[3]!==1){disconnected(undefined,true);selected.gatt.disconnect();device=null;status('Thiết bị đã chọn không dùng được với trang Đồng hồ 4.2. Hãy chọn lại.');return;}
  firmware=version[0];currentMode=null;ch=await service.getCharacteristic(chr);ch.addEventListener('characteristicvaluechanged',notice);await ch.startNotifications();await request(4);await info();await diagnostics();if (weekStartReplySupported() && weekStart === null) {
     try { const reply = await exchangeWeekStart(Uint8Array.of(0x21)); showWeekStart(reply[2]); }
     catch (error) { serviceLog('Chưa đọc được ngày đầu tuần: '+customerError(error)); }
  }
- status('Đã kết nối Đồng hồ 4.2 · Phần mềm '+(version[0]===0xd5?'v1.42.1':version[0]===0xd6?'v1.49':version[0]>0xc0?'#'+version[0]:version[0]===0xc0?'v1.28':version[0]===0xbf?'v1.27':version[0]===0xbe?'v1.26':version[0]===0xbd?'v1.25':version[0]===0xbc?'v1.24':version[0]===0xbb?'v1.23':version[0]===0xba?'v1.22':version[0]===0xb9?'v1.21':version[0]===0xb8?'v1.20':version[0]===0xb7?'v1.19':version[0]===0xb6?'v1.18':version[0]===0xb5?'v1.17.1':version[0]===0xb4?'v1.17':version[0]===0xb3?'v1.16':version[0]===0xb2?'v1.15':version[0]===0xb1?'v1.14':version[0]===0xb0?'v1.13':version[0]===0xaf?'v1.12':version[0]===0xae?'v1.11':version[0]===0xad?'v1.10':version[0]===0xac?'v1.9':version[0]===0xab?'v1.8.2':version[0]===0xaa?'v1.8.1':version[0]===0xa9?'v1.8':version[0]===0xa8?'v1.7':version[0]===0xa7?'v1.6':version[0]===0xa6?'v1.5.1':version[0]===0xa5?'v1.5':version[0]===0xa4?'v1.4':version[0]===0xa3?'v1.3':version[0]===0xa2?'v1.2':version[0]===0xa1?'v1.1':'v1.0')+'.');
+ status('Đã kết nối Đồng hồ 4.2 · Phần mềm '+(version[0]===0xd7?'v1.42.2':version[0]===0xd8?'v1.50':version[0]===0xd5?'v1.42.1':version[0]===0xd6?'v1.49':version[0]>0xc0?'#'+version[0]:version[0]===0xc0?'v1.28':version[0]===0xbf?'v1.27':version[0]===0xbe?'v1.26':version[0]===0xbd?'v1.25':version[0]===0xbc?'v1.24':version[0]===0xbb?'v1.23':version[0]===0xba?'v1.22':version[0]===0xb9?'v1.21':version[0]===0xb8?'v1.20':version[0]===0xb7?'v1.19':version[0]===0xb6?'v1.18':version[0]===0xb5?'v1.17.1':version[0]===0xb4?'v1.17':version[0]===0xb3?'v1.16':version[0]===0xb2?'v1.15':version[0]===0xb1?'v1.14':version[0]===0xb0?'v1.13':version[0]===0xaf?'v1.12':version[0]===0xae?'v1.11':version[0]===0xad?'v1.10':version[0]===0xac?'v1.9':version[0]===0xab?'v1.8.2':version[0]===0xaa?'v1.8.1':version[0]===0xa9?'v1.8':version[0]===0xa8?'v1.7':version[0]===0xa7?'v1.6':version[0]===0xa6?'v1.5.1':version[0]===0xa5?'v1.5':version[0]===0xa4?'v1.4':version[0]===0xa3?'v1.3':version[0]===0xa2?'v1.2':version[0]===0xa1?'v1.1':'v1.0')+'.');
  window.ota42ApplicationReady?.(firmware);await window.album42Ready?.();
  } catch(error) {
     disconnected(undefined,true);
@@ -93,8 +97,14 @@ async function connect420(selected){
  }
 }
 $('connect').onclick=()=>action(async()=>{
- if(!navigator.bluetooth)throw Error('Hãy mở bằng Chrome hoặc Edge có hỗ trợ Bluetooth.');
- const selected=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'NRF_EPD'}],optionalServices:[svc,ota420DfuService]});
+ if (!navigator.bluetooth?.requestDevice)
+    throw Error('Trên iPhone, mở bằng Bluefy. Trên máy tính hoặc Android, mở bằng Chrome hoặc Edge.');
+ const ios = clock42UsesIosScan();
+ const optionalServices = [svc, ota420DfuService];
+ if (ios) status('Đang quét Bluetooth. Chọn đồng hồ 4.2 có tên bắt đầu bằng NRF_EPD.');
+ const selected = await navigator.bluetooth.requestDevice(ios
+    ? {acceptAllDevices: true, optionalServices}
+    : {filters: [{namePrefix: 'NRF_EPD'}], optionalServices});
  await connect420(selected);
 });
 $('reconnect').onclick=()=>action(async()=>{

@@ -1,6 +1,6 @@
 'use strict';
 
-const ota420DfuService = 0xfe59;
+const ota420DfuService = '0000fe59-0000-1000-8000-00805f9b34fb';
 
 async function readOta420Package(file) {
     const invalid = 'Hãy chọn tệp cập nhật phần mềm (.zip) dành cho Đồng hồ 4.2.';

@@ -183,6 +183,11 @@
   const serviceId = '62750001-d828-918d-fb46-b6c11c675aec';
   const commandId = '62750002-d828-918d-fb46-b6c11c675aec';
   const versionId = '62750003-d828-918d-fb46-b6c11c675aec';
+  const sensorDfuService = '0000fe59-0000-1000-8000-00805f9b34fb';
+  function sensorUsesIosScan() {
+    return /iPad|iPhone|iPod|Bluefy|Bluefly/i.test(navigator.userAgent || '') ||
+      (/Mac/i.test(navigator.platform || '') && navigator.maxTouchPoints > 1);
+  }
   const get = (id) => document.getElementById(id);
   const setStatus = (message) => { get('status').textContent = message; };
   const value = (id, text) => { get(id).textContent = text; };
@@ -352,7 +357,7 @@
       disconnectClock();
       return;
     }
-    if (!navigator.bluetooth) {
+    if (!navigator.bluetooth?.requestDevice) {
       setStatus('Dùng Chrome hoặc Edge trên máy tính, Chrome trên Android hoặc Bluefy trên iPhone.');
       return;
     }
@@ -360,11 +365,19 @@
     updateButtons();
     setStatus('Đang kết nối…');
     try {
-      device = reuse && savedDevice ? savedDevice : await navigator.bluetooth.requestDevice({
-        filters: [{ namePrefix: 'AHT213_CE_' }, { namePrefix: 'AHT290_CE_' }],
-        optionalServices: [serviceId, 0xfe59],
-      });
-      savedDevice=device;
+      const ios = sensorUsesIosScan(), optionalServices = [serviceId, sensorDfuService];
+      if (ios && !(reuse && savedDevice))
+        setStatus('Đang quét Bluetooth. Chọn thiết bị có tên bắt đầu bằng AHT213_CE_ hoặc AHT290_CE_.');
+      device = reuse && savedDevice ? savedDevice : await navigator.bluetooth.requestDevice(ios
+        ? {acceptAllDevices: true, optionalServices}
+        : {filters: [{namePrefix: 'AHT213_CE_'}, {namePrefix: 'AHT290_CE_'}], optionalServices});
+      const name = device.name || '';
+      let key = name.match(/^AHT(213|290)_CE_/i)?.[1];
+      if (name && !key) {
+        device = null;
+        setStatus('Thiết bị đã chọn không phải đồng hồ cảm biến. Chọn tên bắt đầu bằng AHT213_CE_ hoặc AHT290_CE_.');
+        return;
+      }
       device.removeEventListener('gattserverdisconnected',disconnected);
       device.addEventListener('gattserverdisconnected', disconnected);
       const count = readingCount;
@@ -378,14 +391,23 @@
         const identity = await service.getCharacteristic(versionId);
         const version = await identity.readValue();
         firmwareVersion = version.byteLength >= 4 ? version.getUint32(0, true) : null;
-        await chooseProfile(device.name?.startsWith('AHT290_CE_')?'290':'213',firmwareVersion);
+        // An iPhone may return a device without its advertised name.
+        if (!key) key = Object.keys(profiles).find(size => profiles[size].versions.includes(firmwareVersion));
+        if (!key) throw Error('Chưa nhận diện được đồng hồ cảm biến.');
+        await chooseProfile(key,firmwareVersion);
         facesSupported = profile.versions.includes(firmwareVersion);
         photosSupported = profile.photoVersions.includes(firmwareVersion);
-        value('device-name',device.name+' · Màn '+profile.label+' inch');
+        value('device-name',(name || 'Đồng hồ cảm biến')+' · Màn '+profile.label+' inch');
       } catch {
         facesSupported = false;
       }
-      if (count === readingCount) setStatus('Đã kết nối với ' + device.name + '.');
+      if (!key) {
+        device.gatt.disconnect();
+        setStatus('Chưa nhận diện được đồng hồ cảm biến. Chọn tên bắt đầu bằng AHT213_CE_ hoặc AHT290_CE_.');
+        return;
+      }
+      savedDevice = device;
+      if (count === readingCount) setStatus('Đã kết nối với ' + (name || 'đồng hồ cảm biến') + '.');
       if (facesSupported) {
         const check = await assetExchange(0);
         assetsReady = check.ready;
@@ -394,7 +416,7 @@
         if (hasLocation()) await readLocation();
       } else {
         value('asset-info', 'Bản đang dùng chưa hỗ trợ bộ dữ liệu đồng hồ này.');
-        setStatus('Đã kết nối với ' + device.name + '.');
+        setStatus('Đã kết nối với ' + (name || 'đồng hồ cảm biến') + '.');
       }
     } catch (error) {
       if (device?.gatt.connected) device.gatt.disconnect();
@@ -1164,7 +1186,7 @@ for(d=1;d<=W;d++)f[d]=g=g+c[d-1]<<1;for(e=0;e<=b;e++){var h=a[2*e+1];0!==h&&(a[2
  'use strict';
  const ids=['file','start-button','retry-button','new-device-button','clear-log-button','package-info','progress','status','log'];
  const ui=Object.fromEntries(ids.map(n=>[n,document.getElementById('dfu-'+n)]));
- const service='0000fe59-0000-1000-8000-00805f9b34fb';
+ const service=sensorDfuService;
  let busy=false,waiting=false,images=null,meta=null,info=null,phase=0,device=null,generation=0,retryable=false;
  const status=s=>{ui.status.textContent=s;},log=s=>{ui.log.value+='['+new Date().toLocaleTimeString('vi-VN')+'] '+(typeof t==='function'?t(s):s)+'\n';ui.log.scrollTop=ui.log.scrollHeight;};
  function controls(){
@@ -1292,7 +1314,7 @@ for(d=1;d<=W;d++)f[d]=g=g+c[d-1]<<1;for(e=0;e<=b;e++){var h=a[2*e+1];0!==h&&(a[2
    if(!waiting&&connected){
     device=await timeout(dfu.setDfuMode(connected));
    }else{
-    const bootloader={namePrefix:'DfuTarg',services:[service]};
+    const bootloader=sensorUsesIosScan()?{namePrefix:'DfuTarg'}:{namePrefix:'DfuTarg',services:[service]};
     device=await dfu.requestDevice(!waiting,waiting?[bootloader]:[{namePrefix:'AHT213_CE_'},{namePrefix:'AHT290_CE_'},bootloader]);
    }
    if(!device){retryable=true;waiting=true;ui['start-button'].textContent='Chọn DfuTarg và cập nhật';status('Đồng hồ đã chuyển sang chế độ cập nhật. Bấm nút lần nữa và chọn DfuTarg để nạp.');return;}
