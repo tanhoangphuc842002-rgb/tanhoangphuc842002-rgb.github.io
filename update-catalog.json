@@ -3,42 +3,42 @@
   "products": [
     {
       "id": "ce213",
-      "label": "CE 2.13 v20.49",
+      "label": "CE 2.13 v20.50",
       "model": 529,
-      "version": 362,
-      "release": "v20.49",
-      "url": "updates/DH_CE_213_v20.49_BIG_CLOCK_BLACK_COLON_OTA362_encrypted.zip",
-      "sha256": "10fe13a6ccd38f67cda4f2b2ac043ceb41ec83e60308c5d9168f38c73fde848c",
+      "version": 370,
+      "release": "v20.50",
+      "url": "updates/DH_CE_213_v20.50_LED_ALARM_OTA370_encrypted.zip",
+      "sha256": "70229744347672278d283adcbc9ac68ad59e8334e3fddcf6ff8cc0479f05210a",
       "resource_profile": 33
     },
     {
       "id": "noce213",
-      "label": "no CE 2.13 v19.33",
+      "label": "no CE 2.13 v19.34",
       "model": 530,
-      "version": 363,
-      "release": "v19.33",
-      "url": "updates/DH_no_CE_213_v19.33_BIG_CLOCK_BLACK_COLON_OTA363_encrypted.zip",
-      "sha256": "edd3b3bd5812fce778ed9e38ae551e0d603c230d0e8f21f42b827115a7ef0b82",
+      "version": 371,
+      "release": "v19.34",
+      "url": "updates/DH_no_CE_213_v19.34_LED_ALARM_OTA371_encrypted.zip",
+      "sha256": "25f392e5c112b52dc440af806c5018d1540db010dffede9bfec754521015b527",
       "resource_profile": 33
     },
     {
       "id": "ce290",
-      "label": "CE 2.9 v19.32",
+      "label": "CE 2.9 v19.33",
       "model": 657,
-      "version": 364,
-      "release": "v19.32",
-      "url": "updates/DH_290_CE_v19.32_BIG_CLOCK_BLACK_COLON_OTA364_encrypted.zip",
-      "sha256": "fbe3740d949392f9575c2fc20085587512bbb75ffd9494ef9a61dc133b79dc15",
+      "version": 372,
+      "release": "v19.33",
+      "url": "updates/DH_290_CE_v19.33_LED_ALARM_OTA372_encrypted.zip",
+      "sha256": "705d6e24e32b63e2afe46b3a7ed947767c6e45b119ba9376dec1e0f119aeb659",
       "resource_profile": 41
     },
     {
       "id": "noce290",
-      "label": "no CE 2.9 v7.33",
+      "label": "no CE 2.9 v7.34",
       "model": 658,
-      "version": 365,
-      "release": "v7.33",
-      "url": "updates/DH_290_no_CE_v7.33_BIG_CLOCK_BLACK_COLON_OTA365_encrypted.zip",
-      "sha256": "25f0930ece3596bd5d4f63af6f7523b5aa581fc28d3f1bc008f6b7ace6849943",
+      "version": 373,
+      "release": "v7.34",
+      "url": "updates/DH_290_no_CE_v7.34_LED_ALARM_OTA373_encrypted.zip",
+      "sha256": "491e05755acfedc51d9dd5b301f374194ca142fca6044fa5f666713a0f5714f7",
       "resource_profile": 41
     }
   ]
