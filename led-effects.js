@@ -301,7 +301,7 @@ const identities = {58:0x10,60:0x10,61:0x10,65:0x20,66:0x40,67:0x80,127:0x20,128
         .forEach(id => {$(id).addEventListener('change', previewCustom);});
     const alarmVersions = [370,371,372,373];
     const alarmNames = {3:'SOS', 4:'Cảnh sát đỏ / xanh', 5:'Tự chỉnh'};
-    const alarmModes = [$('led-alarm-time'), $('led-alarm-repeat'), $('led-alarm-save')];
+    const alarmModes = [$('led-alarm-hour'), $('led-alarm-minute'), $('led-alarm-repeat'), $('led-alarm-save')];
     let savedAlarm = null;
     const alarmAvailable = () => ready && alarmVersions.includes(nrf52FirmwareVersion);
     const alarmMessage = message => {$('led-alarm-status').textContent = message;};
@@ -314,7 +314,8 @@ const identities = {58:0x10,60:0x10,61:0x10,65:0x20,66:0x40,67:0x80,127:0x20,128
             alarmMessage('Chưa có lịch nháy đèn đang bật.');
             return;
         }
-        setOption('led-alarm-time', textTime(alarm.minute));
+        setOption('led-alarm-hour', Math.floor(alarm.minute / 60));
+        setOption('led-alarm-minute', alarm.minute % 60);
         setOption('led-alarm-repeat', alarm.day ? 'once' : 'daily');
         setOption('led-alarm-mode', alarm.mode);
         setOption('led-duration', alarm.seconds);
@@ -344,9 +345,14 @@ const identities = {58:0x10,60:0x10,61:0x10,65:0x20,66:0x40,67:0x80,127:0x20,128
 
     function alarmSelection() {
         const mode = Number($('led-alarm-mode').value);
-        const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec($('led-alarm-time').value);
-        if (!match) throw new Error('Chọn giờ và phút báo trên đồng hồ.');
-        const minute = Number(match[1])*60 + Number(match[2]);
+        const hourValue = $('led-alarm-hour').value;
+        const minuteValue = $('led-alarm-minute').value;
+        const hour = Number(hourValue);
+        const minuteOfHour = Number(minuteValue);
+        if (!hourValue || !minuteValue || !Number.isInteger(hour) || hour < 0 || hour > 23 ||
+            !Number.isInteger(minuteOfHour) || minuteOfHour < 0 || minuteOfHour > 59)
+            throw new Error('Chọn giờ và phút báo trên đồng hồ.');
+        const minute = hour * 60 + minuteOfHour;
         const once = $('led-alarm-repeat').value === 'once';
         const seconds = Number($('led-duration').value);
         if (!alarmNames[mode] || ![5,10,20,30].includes(seconds)) throw new Error('Kiểu nháy hoặc thời lượng chưa hợp lệ.');

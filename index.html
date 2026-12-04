@@ -174,16 +174,24 @@
             gap: 12px;
         }
 
-        .sleep-time-grid label {
+        .sleep-time-grid > div {
             display: flex;
             flex-direction: column;
             gap: 4px;
             font-weight: 600;
         }
 
-        .sleep-time-grid input[type="time"],
-        .sleep-time-grid select {
+        .clock-time24 {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .clock-time24 select {
+            width: auto;
+            min-width: 3.6rem;
             margin: 0;
+            font-variant-numeric: tabular-nums;
         }
 
         .sleep-capability-note {
@@ -1414,16 +1422,12 @@
             <p>The clock keeps running, but the display stops refreshing during this period.</p>
             <p>Example: 23:00 to 07:00 pauses the display overnight, every day.</p>
             <div class="sleep-time-grid">
-                <label id="sleep-start-label" for="sleep-start-time">
-                    <span>Sleep from</span>
-                    <input type="time" id="sleep-start-time" value="23:00" step="60">
-                    <select id="sleep-start-hour" hidden disabled></select>
-                </label>
-                <label id="sleep-end-label" for="sleep-end-time">
-                    <span>Wake at</span>
-                    <input type="time" id="sleep-end-time" value="07:00" step="60">
-                    <select id="sleep-end-hour" hidden disabled></select>
-                </label>
+                <div><strong id="sleep-start-label">Sleep from</strong>
+                    <div class="clock-time24" role="group" aria-labelledby="sleep-start-label"><select id="sleep-start-hour" aria-label="Giờ bắt đầu ngủ"><option value="0">00</option><option value="1">01</option><option value="2">02</option><option value="3">03</option><option value="4">04</option><option value="5">05</option><option value="6">06</option><option value="7">07</option><option value="8">08</option><option value="9">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23" selected>23</option></select><span aria-hidden="true">:</span><select id="sleep-start-minute" aria-label="Phút bắt đầu ngủ"><option value="0" selected>00</option><option value="1">01</option><option value="2">02</option><option value="3">03</option><option value="4">04</option><option value="5">05</option><option value="6">06</option><option value="7">07</option><option value="8">08</option><option value="9">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option><option value="32">32</option><option value="33">33</option><option value="34">34</option><option value="35">35</option><option value="36">36</option><option value="37">37</option><option value="38">38</option><option value="39">39</option><option value="40">40</option><option value="41">41</option><option value="42">42</option><option value="43">43</option><option value="44">44</option><option value="45">45</option><option value="46">46</option><option value="47">47</option><option value="48">48</option><option value="49">49</option><option value="50">50</option><option value="51">51</option><option value="52">52</option><option value="53">53</option><option value="54">54</option><option value="55">55</option><option value="56">56</option><option value="57">57</option><option value="58">58</option><option value="59">59</option></select></div>
+                </div>
+                <div><strong id="sleep-end-label">Wake at</strong>
+                    <div class="clock-time24" role="group" aria-labelledby="sleep-end-label"><select id="sleep-end-hour" aria-label="Giờ thức dậy"><option value="0">00</option><option value="1">01</option><option value="2">02</option><option value="3">03</option><option value="4">04</option><option value="5">05</option><option value="6">06</option><option value="7" selected>07</option><option value="8">08</option><option value="9">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option></select><span aria-hidden="true">:</span><select id="sleep-end-minute" aria-label="Phút thức dậy"><option value="0" selected>00</option><option value="1">01</option><option value="2">02</option><option value="3">03</option><option value="4">04</option><option value="5">05</option><option value="6">06</option><option value="7">07</option><option value="8">08</option><option value="9">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option><option value="32">32</option><option value="33">33</option><option value="34">34</option><option value="35">35</option><option value="36">36</option><option value="37">37</option><option value="38">38</option><option value="39">39</option><option value="40">40</option><option value="41">41</option><option value="42">42</option><option value="43">43</option><option value="44">44</option><option value="45">45</option><option value="46">46</option><option value="47">47</option><option value="48">48</option><option value="49">49</option><option value="50">50</option><option value="51">51</option><option value="52">52</option><option value="53">53</option><option value="54">54</option><option value="55">55</option><option value="56">56</option><option value="57">57</option><option value="58">58</option><option value="59">59</option></select></div>
+                </div>
             </div>
             <p id="sleep-schedule-capability-note" class="sleep-capability-note" role="note" hidden>This DA14585 device supports whole-hour schedules only. Minutes are fixed at :00.</p>
             <div class="sleep-actions">
@@ -2416,7 +2420,9 @@
             <h3>Hẹn giờ đồng hồ</h3>
             <p>Đồng hồ tự nháy đèn đúng giờ đã lưu, kể cả khi đã ngắt Bluetooth. Sau khi thay pin, đồng bộ lại giờ.</p>
             <div class="led-fields">
-                <label>Giờ báo <input id="led-alarm-time" type="time" value="07:00" required disabled></label>
+                <div><strong id="led-alarm-label">Giờ báo</strong>
+                    <div class="clock-time24" role="group" aria-labelledby="led-alarm-label"><select id="led-alarm-hour" aria-label="Giờ báo" disabled><option value="0">00</option><option value="1">01</option><option value="2">02</option><option value="3">03</option><option value="4">04</option><option value="5">05</option><option value="6">06</option><option value="7" selected>07</option><option value="8">08</option><option value="9">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option></select><span aria-hidden="true">:</span><select id="led-alarm-minute" aria-label="Phút báo" disabled><option value="0" selected>00</option><option value="1">01</option><option value="2">02</option><option value="3">03</option><option value="4">04</option><option value="5">05</option><option value="6">06</option><option value="7">07</option><option value="8">08</option><option value="9">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option><option value="32">32</option><option value="33">33</option><option value="34">34</option><option value="35">35</option><option value="36">36</option><option value="37">37</option><option value="38">38</option><option value="39">39</option><option value="40">40</option><option value="41">41</option><option value="42">42</option><option value="43">43</option><option value="44">44</option><option value="45">45</option><option value="46">46</option><option value="47">47</option><option value="48">48</option><option value="49">49</option><option value="50">50</option><option value="51">51</option><option value="52">52</option><option value="53">53</option><option value="54">54</option><option value="55">55</option><option value="56">56</option><option value="57">57</option><option value="58">58</option><option value="59">59</option></select></div>
+                </div>
                 <label>Lặp lại <select id="led-alarm-repeat" disabled><option value="once">Một lần gần nhất</option><option value="daily">Hằng ngày</option></select></label>
             </div>
             <div class="led-fields">
@@ -4957,18 +4963,11 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
             if (state) status.classList.add(state);
         }
 
-        function parseSleepTime(inputId) {
-            if (deviceProtocol === PROTOCOL_DA14585) {
-                const hourSelectId = inputId === 'sleep-start-time' ? 'sleep-start-hour' : 'sleep-end-hour';
-                const hourSelect = document.getElementById(hourSelectId);
-                const hour = Number(hourSelect && hourSelect.value);
-                if (!Number.isInteger(hour) || hour < 0 || hour > 23) return null;
-                return { hour, minute: 0 };
-            }
-            const input = document.getElementById(inputId);
-            const parts = input && input.value ? input.value.split(':') : [];
-            const hour = Number(parts[0]);
-            const minute = Number(parts[1]);
+        function parseSleepTime(side) {
+            const hourValue = document.getElementById('sleep-' + side + '-hour').value;
+            const minuteValue = document.getElementById('sleep-' + side + '-minute').value;
+            const hour = hourValue === '' ? NaN : Number(hourValue);
+            const minute = deviceProtocol === PROTOCOL_DA14585 ? 0 : minuteValue === '' ? NaN : Number(minuteValue);
             if (!Number.isInteger(hour) || hour < 0 || hour > 23 ||
                 !Number.isInteger(minute) || minute < 0 || minute > 59) {
                 return null;
@@ -4977,60 +4976,20 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
         }
 
         function setSleepTimeInputs(startHour, startMinute, endHour, endMinute) {
-            const pad = value => String(value).padStart(2, '0');
-            const start = document.getElementById('sleep-start-time');
-            const end = document.getElementById('sleep-end-time');
-            const startHourSelect = document.getElementById('sleep-start-hour');
-            const endHourSelect = document.getElementById('sleep-end-hour');
-            if (start) start.value = `${pad(startHour)}:${pad(startMinute)}`;
-            if (end) end.value = `${pad(endHour)}:${pad(endMinute)}`;
-            if (startHourSelect) startHourSelect.value = String(startHour);
-            if (endHourSelect) endHourSelect.value = String(endHour);
-        }
-
-        function ensureSleepHourOptions(select) {
-            if (!select || select.options.length) return;
-            for (let hour = 0; hour < 24; hour++) {
-                const option = document.createElement('option');
-                option.value = String(hour);
-                option.textContent = `${String(hour).padStart(2, '0')}:00`;
-                select.appendChild(option);
-            }
+            document.getElementById('sleep-start-hour').value = String(startHour);
+            document.getElementById('sleep-end-hour').value = String(endHour);
+            document.getElementById('sleep-start-minute').value = String(startMinute);
+            document.getElementById('sleep-end-minute').value = String(endMinute);
         }
 
         function updateSleepScheduleInputMode() {
             const hourOnly = deviceProtocol === PROTOCOL_DA14585;
-            const controls = [
-                { timeId: 'sleep-start-time', hourId: 'sleep-start-hour', labelId: 'sleep-start-label' },
-                { timeId: 'sleep-end-time', hourId: 'sleep-end-hour', labelId: 'sleep-end-label' }
-            ];
-
-            controls.forEach(({ timeId, hourId, labelId }) => {
-                const timeInput = document.getElementById(timeId);
-                const hourSelect = document.getElementById(hourId);
-                const label = document.getElementById(labelId);
-                if (!timeInput || !hourSelect) return;
-
-                ensureSleepHourOptions(hourSelect);
-                if (hourOnly) {
-                    const parsedHour = Number((timeInput.value || '00:00').split(':')[0]);
-                    const safeHour = Number.isInteger(parsedHour) && parsedHour >= 0 && parsedHour < 24 ? parsedHour : 0;
-                    hourSelect.value = String(safeHour);
-                    timeInput.value = `${String(safeHour).padStart(2, '0')}:00`;
-                } else if (hourSelect.value !== '') {
-                    const currentMinute = (timeInput.value || '00:00').split(':')[1] || '00';
-                    timeInput.value = `${String(Number(hourSelect.value)).padStart(2, '0')}:${currentMinute}`;
-                }
-
-                timeInput.hidden = hourOnly;
-                timeInput.disabled = hourOnly;
-                hourSelect.hidden = !hourOnly;
-                hourSelect.disabled = !hourOnly;
-                if (label) label.htmlFor = hourOnly ? hourId : timeId;
-            });
-
-            const note = document.getElementById('sleep-schedule-capability-note');
-            if (note) note.hidden = !hourOnly;
+            for (const side of ['start', 'end']) {
+                const minute = document.getElementById('sleep-' + side + '-minute');
+                if (hourOnly) minute.value = '0';
+                minute.disabled = hourOnly;
+            }
+            document.getElementById('sleep-schedule-capability-note').hidden = !hourOnly;
         }
 
         async function exchangeSleepSchedule(packet, timeoutMs = 3000, characteristic = epdCharacteristic) {
@@ -5134,8 +5093,8 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
                 return;
             }
 
-            const start = parseSleepTime('sleep-start-time');
-            const end = parseSleepTime('sleep-end-time');
+            const start = parseSleepTime('start');
+            const end = parseSleepTime('end');
             if (!start || !end) {
                 updateSleepScheduleStatus(t('Enter both sleep and wake times.'), 'error');
                 return;
@@ -7216,7 +7175,7 @@ function toggleSwitch(e) {
 <script src="ota-auto-update.js?v=v62.85"></script>
 <script src="countdown-nrf52.js?v=v62.24"></script>
 <script src="countdown-da14585.js?v=v62.24"></script>
-<script src="led-effects.js?v=v62.85"></script>
+<script src="led-effects.js?v=v62.86"></script>
 <script src="ble-write-queue.js?v=v62.24"></script>
 <script src="vn-font-data.js?v=v62.24"></script>
 <script src="face5-font-data.js?v=v62.24"></script>
