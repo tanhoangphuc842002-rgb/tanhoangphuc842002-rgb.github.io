@@ -22,6 +22,8 @@
     dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 12px; margin: 20px 0; }
     dl div { padding: 10px; background: #f1f5f4; border-radius: 6px; }
     dd { margin: 0; font-weight: 700; font-size: 1.25rem; }
+    #asset-install-status { margin: -8px 0 18px; }
+    #asset-progress { width: 100%; accent-color: #345e55; }
     #asset-info { margin: 0; font-size: .93rem; }
     #status { min-height: 3em; margin-bottom: 0; }
     .update-panel { margin-top: 14px; padding-top: 14px; border-top: 1px solid #d2dedb; }
@@ -58,7 +60,11 @@
     <button id="reconnect">Kết nối lại</button>
     <button id="sync" disabled>Đồng bộ giờ</button>
     <button id="read" disabled>Đọc cảm biến</button>
-    <button id="install-assets" disabled>Cài đặt đồng hồ</button>
+    <button id="install-assets" aria-describedby="asset-info" disabled>Cài đặt đồng hồ</button>
+  </div>
+  <div id="asset-install-status">
+    <progress id="asset-progress" max="100" aria-label="Tiến độ cài đặt đồng hồ" hidden></progress>
+    <p id="asset-info" role="status">Dữ liệu đồng hồ được kiểm tra khi kết nối.</p>
   </div>
   <div class="face-controls">
     <label for="face">Mặt đồng hồ</label>
@@ -139,7 +145,6 @@
       </div>
       <p id="location-status" role="status">Kết nối đồng hồ để lưu vị trí.</p>
     </details>
-    <p id="asset-info">Dữ liệu đồng hồ được kiểm tra khi kết nối.</p>
   </div>
   <dl>
     <div><dt>Nhiệt độ</dt><dd id="temperature">—</dd></div>
@@ -318,6 +323,7 @@
   let pendingReply = null;
   let assetsReady = false;
   let assetRequest = null;
+  let assetInstall = null;
 
 
   const clockLocked = () => busy || !!window.EpdDfuBusy?.();
@@ -391,7 +397,12 @@
     value('device-name', 'Chưa kết nối với đồng hồ.');
     finishRequest();
     for (const id of ['temperature', 'humidity', 'voltage']) value(id, '—');
-    value('asset-info', 'Dữ liệu đồng hồ được kiểm tra khi kết nối.');
+    const interrupted = assetInstall !== null;
+    assetInstall = null;
+    get('asset-progress').hidden = true;
+    value('asset-info', interrupted
+      ? 'Đã ngắt kết nối khi cài dữ liệu. Kết nối lại rồi bấm Cài đặt đồng hồ.'
+      : 'Dữ liệu đồng hồ được kiểm tra khi kết nối.');
     setStatus('Đã ngắt kết nối.');
   }
 
@@ -564,18 +575,23 @@
     const packet = new Uint8Array(length + 2);
     packet.set([0x25, op]);
     packet.set(data, 2);
-    let timer;
+    let timer, request;
     const reply = new Promise((resolve, reject) => {
-      assetRequest = { op, resolve, reject };
-      timer = setTimeout(() => reject(new Error('Chưa nhận phản hồi từ thiết bị.')), 25000);
+      request = assetRequest = { op, resolve, reject };
+    });
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error('Đồng hồ chưa xác nhận dữ liệu.')), 25000);
     });
     try {
-      const [, result] = await Promise.all([characteristic.writeValueWithResponse(packet), reply]);
+      const [, result] = await Promise.race([
+        Promise.all([characteristic.writeValueWithResponse(packet), reply]),
+        timeout,
+      ]);
       if (characteristic !== command) throw new Error('Đã ngắt kết nối.');
       return result;
     } finally {
       clearTimeout(timer);
-      assetRequest = null;
+      if (assetRequest === request) assetRequest = null;
     }
   }
 
@@ -596,28 +612,32 @@
       }
       sent += part.length;
     }
+    if (characteristic !== command) throw new Error('Đã ngắt kết nối.');
     return assetExchange(4, [offset & 255, offset >> 8, length]);
   }
 
   async function installAssets() {
     if (clockLocked() || !command || !facesSupported || assetsReady) return;
+    const install = assetInstall = {};
+    const progress = get('asset-progress');
+    progress.hidden = false;
+    progress.removeAttribute('value');
+    value('asset-info', 'Đang chuẩn bị cài dữ liệu đồng hồ… Giữ kết nối Bluetooth.');
     busy = true;
     updateButtons();
-    let finished = false;
     try {
       const bytes = Uint8Array.from(atob(assetBase64), ch => ch.charCodeAt(0));
       const manifest = new DataView(new ArrayBuffer(6));
       manifest.setUint16(0, bytes.length, true);
       manifest.setUint32(2, Number.parseInt(assetHexCrc, 16), true);
-      setStatus('Đang chuẩn bị cài dữ liệu đồng hồ… Giữ kết nối Bluetooth.');
       let result = await assetExchange(1, new Uint8Array(manifest.buffer));
       if (result.status || result.ready) {
-        assetsReady = result.ready;
-        finished = true;
+        assetsReady = result.ready && !result.status;
         assetMessage(result.status);
         return;
       }
-      let progress = -1;
+      progress.value = 0;
+      value('asset-info', 'Đang gửi dữ liệu đồng hồ · 0%');
       let fastUpload = typeof command.writeValueWithoutResponse === 'function' &&
         command.properties?.writeWithoutResponse !== false;
       for (let offset = 0; offset < bytes.length;) {
@@ -637,27 +657,31 @@
           next = offset + part.length;
         }
         if (result.status || result.received !== next) {
-          finished = true;
           assetMessage(result.status || 5);
           return;
         }
         offset = result.received;
-        const percent = Math.floor(offset * 100 / bytes.length);
-        if (percent !== progress) {
-          progress = percent;
-          setStatus('Đang cài dữ liệu đồng hồ ' + percent + '%. Giữ kết nối Bluetooth.');
+        const percent = Math.min(99, Math.floor(offset * 100 / bytes.length));
+        if (percent !== progress.value) {
+          progress.value = percent;
+          value('asset-info', 'Đang gửi dữ liệu đồng hồ · ' + percent + '%');
         }
       }
-      setStatus('Đang kiểm tra dữ liệu đã cài…');
+      progress.removeAttribute('value');
+      value('asset-info', 'Đã gửi đủ dữ liệu. Đang chờ đồng hồ kiểm tra và xác nhận…');
       result = await assetExchange(3);
-      assetsReady = result.ready;
-      finished = true;
-      assetMessage(result.status);
+      assetsReady = !result.status && result.ready;
+      assetMessage(assetsReady ? 0 : result.status || 4);
     } catch (error) {
-      setStatus(command ? error.message + ' Bấm Cài đặt đồng hồ để thử lại.' : 'Đã ngắt kết nối. Kết nối lại để cài dữ liệu đồng hồ.');
+      if (assetInstall === install)
+        value('asset-info', error.message + ' Bấm Cài đặt đồng hồ để thử lại.');
     } finally {
-      if (finished) setStatus(assetsReady ? 'Cài đặt hoàn tất.' : 'Cài đặt chưa hoàn tất.');
-      finishRequest();
+      if (assetInstall === install) {
+        assetInstall = null;
+        if (assetsReady) progress.value = 100;
+        else progress.hidden = true;
+        finishRequest();
+      }
     }
   }
 
