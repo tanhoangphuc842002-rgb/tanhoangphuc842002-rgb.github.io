@@ -27,6 +27,7 @@
     .update-panel { margin-top: 14px; padding-top: 14px; border-top: 1px solid #d2dedb; }
     .update-panel summary { cursor: pointer; font-weight: 700; }
     #dfu-package-info { overflow-wrap: anywhere; }
+    #dfu-reinstall420[hidden], #dfu-current420[hidden] { display: none; }
     #dfu-file, #dfu-progress, #dfu-log { box-sizing: border-box; width: 100%; }
     #dfu-progress { accent-color: #264b43; }
     #dfu-log { display: block; min-height: 95px; margin-block: 8px; resize: vertical; }
@@ -172,10 +173,13 @@
     <summary>Cập nhật phần mềm</summary>
     <p>Khi đang kết nối, trang tự chọn đúng bản cập nhật. Nếu thiết bị chỉ hiện DfuTarg, chọn kích thước màn hình để thử cập nhật lại.</p><label>Màn hình<select id="update-size"><option value="213">2.13 inch</option><option value="290">2.9 inch</option><option value="420">4.2 inch</option></select></label><label id="update-420-label" hidden>Loại màn 4.2
       <select id="update-420"><option value="">Chọn loại màn</option><option value="CE">CE</option><option value="NO-CE">No CE</option></select>
-    </label><p id="dfu-package-info">Đang kiểm tra bản cập nhật có sẵn…</p>
+    </label>
+    <p id="dfu-current420" hidden></p>
+    <p id="dfu-package-info">Đang kiểm tra bản cập nhật có sẵn…</p>
     <div class="actions">
       <button id="dfu-start-button" disabled>Bắt đầu cập nhật</button>
       <button id="dfu-retry-button" disabled>Thử lại cập nhật</button>
+      <button id="dfu-reinstall420" type="button" hidden>Cài lại v1.2.2</button>
       <button id="dfu-new-device-button" disabled>Chọn thiết bị khác</button>
     </div>
     <progress id="dfu-progress" max="100" value="0" aria-label="Tiến độ cập nhật"></progress>
@@ -1415,17 +1419,28 @@ for(d=1;d<=W;d++)f[d]=g=g+c[d-1]<<1;for(e=0;e<=b;e++){var h=a[2*e+1];0!==h&&(a[2
  const ids=['file','start-button','retry-button','new-device-button','clear-log-button','package-info','progress','status','log'];
  const ui=Object.fromEntries(ids.map(n=>[n,document.getElementById('dfu-'+n)]));
  const service=sensorDfuService;
+ const current420=document.getElementById('dfu-current420');
+ const reinstall420=document.getElementById('dfu-reinstall420');
+ const versions420={217:'v1.0',218:'v1.1',219:'v1.2',220:'v1.2.1',221:'v1.2.2'};
+ const label420=version=>versions420[version] || ('mã '+version);
  let busy=false,waiting=false,images=null,meta=null,info=null,phase=0,device=null,generation=0,retryable=false;
  const status=s=>{ui.status.textContent=s;},log=s=>{ui.log.value+='['+new Date().toLocaleTimeString('vi-VN')+'] '+(typeof t==='function'?t(s):s)+'\n';ui.log.scrollTop=ui.log.scrollHeight;};
  function controls(){
   const appBusy=window.AhtClock.busy(), version=window.AhtClock.getVersion();
   const upToDate=!!info&&version!==null&&version>=info.version&&!waiting;
+  const connected420=window.AhtClock.updateModel()===0x420 && !!window.AhtClock.getDevice() && version!==null;
+  current420.hidden=!connected420;
+  current420.textContent=connected420?'Phiên bản đồng hồ báo qua Bluetooth · '+label420(version)+' (mã '+version+')':'';
+  reinstall420.hidden=!(connected420 && images && info?.signed420 && version===info.version && !waiting);
+  reinstall420.disabled=busy||appBusy;
   ui.file.disabled=busy||appBusy||(waiting&&!!info?.signed420);
   ui['start-button'].disabled=busy||appBusy||!images||upToDate;
   ui['new-device-button'].disabled=busy||appBusy||!images;
   ui['clear-log-button'].disabled=busy;
   ui['retry-button'].disabled=busy||appBusy||!images||!retryable||upToDate;
-  if(upToDate&&!busy)status('Đồng hồ đã có bản này hoặc bản mới hơn.');
+  if(upToDate&&!busy&&!retryable)status(info.signed420 && version===info.version
+    ? 'Đồng hồ báo cùng phiên bản với gói. Nếu cần, có thể chọn Cài lại v1.2.2.'
+    : 'Đồng hồ đã có bản này hoặc bản mới hơn.');
   window.AhtClock.updateButtons();
  }
  const message=e=>e?.message||String(e);
@@ -1534,8 +1549,9 @@ for(d=1;d<=W;d++)f[d]=g=g+c[d-1]<<1;for(e=0;e<=b;e++){var h=a[2*e+1];0!==h&&(a[2
   if(caps.byteLength!==12||caps.getUint32(0,true)!==0x31454844)throw Error('Không xác định được loại cập nhật của thiết bị. Đã dừng trước khi ghi.');
   return {model:caps.getUint32(4,true)&65535,keyId:caps.getUint32(4,true)>>>16,version:caps.getUint32(8,true)};
  }
- async function start(){
+ async function start(reinstall=false){
   if(busy||!images)return;
+  if (reinstall && reinstall420.hidden) return;
   if(window.AhtClock.busy()){status('Chờ thao tác hiện tại hoàn tất rồi cập nhật.');return;}
   if(info.signed420 && !waiting) {
    const current=window.AhtClock.getDevice(), panel=window.AhtClock.detected420Panel();
@@ -1546,7 +1562,7 @@ for(d=1;d<=W;d++)f[d]=g=g+c[d-1]<<1;for(e=0;e<=b;e++){var h=a[2*e+1];0!==h&&(a[2
    if(!panel && !window.confirm('Anh xác nhận đồng hồ đang kết nối dùng màn 4.2 '+(info.panel==='CE'?'CE':'no CE')+'?'))return;
   }
   const currentVersion=window.AhtClock.getVersion();
-  if(!waiting&&currentVersion!==null&&currentVersion>=info.version){
+  if(!waiting&&currentVersion!==null&&(currentVersion>info.version||(!reinstall&&currentVersion===info.version))){
    status('Đồng hồ đã có bản này hoặc bản mới hơn.');return;
   }
   if(window.VNDataBusy?.()||window.EpdAutoUpdate?.busy()||window.countdownOperationBusy||(typeof clockImageUploadBusy!=='undefined'&&clockImageUploadBusy)){status('Chờ thao tác hiện tại hoàn tất rồi cập nhật.');return;}
@@ -1556,6 +1572,13 @@ for(d=1;d<=W;d++)f[d]=g=g+c[d-1]<<1;for(e=0;e<=b;e++){var h=a[2*e+1];0!==h&&(a[2
    const dfu=createDfu();
    const connected=window.AhtClock.getDevice();
    if(!waiting&&connected){
+    if(reinstall) {
+     const target=await timeout(readSensorIdentity(await timeout(connected.gatt.connect())));
+     if(target.size!=='420'||target.panel!==info.panel||target.version>info.version||
+        window.AhtClock.getDevice()!==connected)
+      throw Error('Gói cài lại chưa khớp đồng hồ đang kết nối.');
+     if(!window.confirm('Đồng hồ báo '+label420(target.version)+'. Cài gói v1.2.2 cho màn 4.2 '+(target.panel==='CE'?'CE':'no CE')+'?')) return;
+    }
     device=await timeout(dfu.setDfuMode(connected));
    }else{
     const bootloader=sensorUsesIosScan()?{namePrefix:'DfuTarg'}:{namePrefix:'DfuTarg',services:[service]};
@@ -1595,7 +1618,9 @@ for(d=1;d<=W;d++)f[d]=g=g+c[d-1]<<1;for(e=0;e<=b;e++){var h=a[2*e+1];0!==h&&(a[2
  }
  ui.file.addEventListener('change',async e=>{const f=e.target.files[0];if(f&&!busy&&!window.EpdAutoUpdate?.busy()){window.dispatchEvent?.(new CustomEvent('dh-ota-reset'));await load(f,f.name);}});
  ui['retry-button'].addEventListener('click',()=>{if(retryable)start();});
- ui['start-button'].addEventListener('click',start);ui['new-device-button'].addEventListener('click',()=>reset(true));
+ ui['start-button'].addEventListener('click',()=>start());
+ reinstall420.addEventListener('click',()=>start(true));
+ ui['new-device-button'].addEventListener('click',()=>reset(true));
  ui['clear-log-button'].addEventListener('click',()=>{if(!busy)ui.log.value='';});
  window.EpdDfuBusy=()=>busy;window.EpdDfu={load,start,reset,refresh:controls,unload(){if(busy)return;images=null;meta=null;info=null;waiting=false;retryable=false;phase=0;controls();},busy:()=>busy,inProgress:()=>waiting&&!!info?.signed420,info:()=>info};controls();
 })();
