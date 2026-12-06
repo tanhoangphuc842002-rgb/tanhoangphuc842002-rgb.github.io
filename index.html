@@ -1400,67 +1400,19 @@
     </div>
 
    
-    <details id="fw-update-guide">
-        <summary>Hướng dẫn cập nhật phần mềm</summary>
-        <div class="fw-guide-body">
-            <p class="fw-guide-note"><strong>Không cập nhật được bằng Bluefy trên iPhone.</strong>
-                <span>Hãy dùng Google Chrome trên máy tính có Bluetooth. Bluefy trên iPhone vẫn dùng được để kết nối và điều khiển đồng hồ.</span></p>
-            <ol class="fw-guide-steps">
-                <li><strong>Kết nối đồng hồ bằng tên thường ngày</strong>
-                    <p>Bấm Quét thiết bị, chọn đúng tên đồng hồ, ví dụ NRF_EPD_5AEF, rồi bấm Kết nối. Nếu đồng hồ đã kết nối, chuyển sang bước 2.</p>
-                </li>
-                <li><strong>Kiểm tra bản cập nhật theo loại đồng hồ</strong>
-                    <ul>
-                        <li><strong>2.13 và 2.9 thường</strong> · <span>Vào Cài đặt, tìm Cập nhật đồng hồ rồi bấm Kiểm tra bản cập nhật.</span></li>
-                        <li><a class="fw-guide-link" href="dong-ho-cam-bien/index.html?v=62.62#update">Đồng hồ cảm biến</a> · <span>Vào Cập nhật và chờ trang chọn bản phù hợp với đồng hồ đã kết nối.</span></li>
-                        <li><a class="fw-guide-link" href="clock42/index.html?v=62.51#ota420-title">Đồng hồ 4.2</a> · <span>Đến phần Cập nhật phần mềm. Nếu thấy Dùng bản cập nhật có sẵn, bấm nút đó.</span></li>
-                        <li><a class="fw-guide-link" href="clock75/html/index.html?v=5.44#externalResources">Đồng hồ 7.5</a> · <span>Đến phần Cập nhật phần mềm rồi bấm Kiểm tra bản cập nhật.</span></li>
-                    </ul>
-                    <p>Nếu web báo đồng hồ đã có bản mới nhất, anh/chị có thể dừng ở đây.</p>
-                </li>
-                <li><strong>Bắt đầu cập nhật và chọn lại DfuTarg</strong>
-                    <p>Bấm Bắt đầu cập nhật. Nếu hộp Bluetooth mở để chọn đồng hồ trước khi chuyển chế độ, hãy chọn tên thường ngày của đồng hồ.</p>
-                    <p>Đồng hồ sẽ tạm ngắt kết nối và đổi tên Bluetooth thành DfuTarg. Khi web báo chọn lại thiết bị, bấm nút đang hiện, ví dụ Chọn DfuTarg và cập nhật hoặc Tiếp tục cập nhật.</p>
-                    <p><strong>Trong danh sách Bluetooth lần này, chọn DfuTarg rồi bấm Kết nối. Đó vẫn là chiếc đồng hồ anh/chị vừa chọn ở bước 1.</strong></p>
-                </li>
-                <li><strong>Chờ hoàn tất và kiểm tra lại phiên bản</strong>
-                    <p>Giữ trang mở, để đồng hồ gần máy tính và giữ nguồn cho đồng hồ. Nếu web yêu cầu chọn DfuTarg thêm lần nữa, chọn lại để gửi phần còn lại. Khi web báo hoàn tất và đồng hồ khởi động lại, kết nối bằng tên thường ngày rồi kiểm tra phiên bản.</p>
-                </li>
-            </ol>
-            <details class="fw-guide-extra">
-                <summary>Màn hình hiện NO DATA</summary>
-                <p>Kết nối lại bằng tên thường ngày của đồng hồ. Vào thẻ tương ứng, bấm Cài đặt đồng hồ để cài dữ liệu hiển thị rồi chờ thông báo hoàn tất. Riêng trang Đồng hồ 4.2, vào Cài chữ và mặt đồng hồ rồi bấm Cài vào đồng hồ.</p>
-            </details>
-            <details class="fw-guide-extra">
-                <summary>Cập nhật bị gián đoạn hoặc chỉ thấy DfuTarg</summary>
-                <p>Giữ trang đang cập nhật. Bấm Thử lại cập nhật, Chọn DfuTarg và thử lại hoặc nút tiếp tục đang hiện, rồi chọn lại DfuTarg trong danh sách Bluetooth. Nếu web yêu cầu chọn loại đồng hồ, hãy chọn đúng kích thước màn và đúng CE hoặc no CE nếu có lựa chọn đó.</p>
-            </details>
-            <details class="fw-guide-extra">
-                <summary>Cập nhật bằng tệp .zip được cung cấp</summary>
-                <p>Nếu trang không có bản cập nhật tự động, dùng tệp .zip dành đúng cho đồng hồ của anh/chị. Chọn tệp ở phần cập nhật trên trang tương ứng rồi làm theo bước 3 và 4.</p>
-            </details>
-        </div>
-    </details>
-
     <script>
         (() => {
-            const guide = document.getElementById('fw-update-guide');
-            const summary = guide.querySelector('summary');
-            document.addEventListener('click', event => {
-                const link = event.target.closest('[data-open-fw-guide]');
-                if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-                event.preventDefault();
-                if (location.hash !== '#fw-update-guide') history.pushState(history.state, '', '#fw-update-guide');
-                openFromHash();
-                summary.focus({ preventScroll: true });
-            });
             function openFromHash() {
                 if (location.hash !== '#fw-update-guide') return;
+                const settings = document.getElementById('tab-dfu');
+                if (!settings.classList.contains('active')) document.getElementById('dfu-tab-button').click();
+                if (!settings.classList.contains('active')) return;
+                const guide = document.getElementById('fw-update-guide');
                 guide.open = true;
                 guide.scrollIntoView();
             }
             window.addEventListener('hashchange', openFromHash);
-            if (location.hash === '#fw-update-guide') requestAnimationFrame(openFromHash);
+            document.addEventListener('DOMContentLoaded', () => requestAnimationFrame(openFromHash), { once: true });
         })();
     </script>
 
@@ -1471,7 +1423,6 @@
         <div class="button-group">
             <button id="connectbutton" type="button" onclick="preConnect();">Scan Devices</button>
             <button id="reconnectbutton" type="button" onclick="reConnect();">Reconnect</button>
-            <a class="fw-guide-link" href="#fw-update-guide" data-open-fw-guide>Hướng dẫn cập nhật phần mềm</a>
             <label for="ble-scan-filter">Bộ lọc:</label>
             <select id="ble-scan-filter" style="width:auto; margin:0; max-width:100%;">
                 <option value="supported">Đồng hồ hỗ trợ</option>
@@ -2052,8 +2003,48 @@
             <h3>Cập nhật đồng hồ</h3>
             <p>Kết nối đồng hồ rồi kiểm tra bản cập nhật. Trang sẽ chọn gói phù hợp cho các đồng hồ được hỗ trợ.</p>
             <button id="auto-update-check" type="button">Kiểm tra bản cập nhật</button>
-            <a class="fw-guide-link" href="#fw-update-guide" data-open-fw-guide>Hướng dẫn cập nhật phần mềm</a>
             <p id="auto-update-status" role="status" aria-live="polite">Web tự chọn bản cập nhật cho đồng hồ tương thích. Nếu không có bản tự động, hãy dùng file được cung cấp ở bên dưới.</p>
+            <details id="fw-update-guide">
+                <summary>Hướng dẫn cập nhật phần mềm</summary>
+                <div class="fw-guide-body">
+                    <p class="fw-guide-note"><strong>Không cập nhật được bằng Bluefy trên iPhone.</strong>
+                        <span>Hãy dùng Google Chrome trên máy tính có Bluetooth. Bluefy trên iPhone vẫn dùng được để kết nối và điều khiển đồng hồ.</span></p>
+                    <ol class="fw-guide-steps">
+                        <li><strong>Kết nối đồng hồ bằng tên thường ngày</strong>
+                            <p>Bấm Quét thiết bị, chọn đúng tên đồng hồ, ví dụ NRF_EPD_5AEF, rồi bấm Kết nối. Nếu đồng hồ đã kết nối, chuyển sang bước 2.</p>
+                        </li>
+                        <li><strong>Kiểm tra bản cập nhật theo loại đồng hồ</strong>
+                            <ul>
+                                <li><strong>2.13 và 2.9 thường</strong> · <span>Vào Cài đặt, tìm Cập nhật đồng hồ rồi bấm Kiểm tra bản cập nhật.</span></li>
+                                <li><a class="fw-guide-link" href="dong-ho-cam-bien/index.html?v=62.62#update">Đồng hồ cảm biến</a> · <span>Vào Cập nhật và chờ trang chọn bản phù hợp với đồng hồ đã kết nối.</span></li>
+                                <li><a class="fw-guide-link" href="clock42/index.html?v=62.51#ota420-title">Đồng hồ 4.2</a> · <span>Đến phần Cập nhật phần mềm. Nếu thấy Dùng bản cập nhật có sẵn, bấm nút đó.</span></li>
+                                <li><a class="fw-guide-link" href="clock75/html/index.html?v=5.44#externalResources">Đồng hồ 7.5</a> · <span>Đến phần Cập nhật phần mềm rồi bấm Kiểm tra bản cập nhật.</span></li>
+                            </ul>
+                            <p>Nếu web báo đồng hồ đã có bản mới nhất, anh/chị có thể dừng ở đây.</p>
+                        </li>
+                        <li><strong>Bắt đầu cập nhật và chọn lại DfuTarg</strong>
+                            <p>Bấm Bắt đầu cập nhật. Nếu hộp Bluetooth mở để chọn đồng hồ trước khi chuyển chế độ, hãy chọn tên thường ngày của đồng hồ.</p>
+                            <p>Đồng hồ sẽ tạm ngắt kết nối và đổi tên Bluetooth thành DfuTarg. Khi web báo chọn lại thiết bị, bấm nút đang hiện, ví dụ Chọn DfuTarg và cập nhật hoặc Tiếp tục cập nhật.</p>
+                            <p><strong>Trong danh sách Bluetooth lần này, chọn DfuTarg rồi bấm Kết nối. Đó vẫn là chiếc đồng hồ anh/chị vừa chọn ở bước 1.</strong></p>
+                        </li>
+                        <li><strong>Chờ hoàn tất và kiểm tra lại phiên bản</strong>
+                            <p>Giữ trang mở, để đồng hồ gần máy tính và giữ nguồn cho đồng hồ. Nếu web yêu cầu chọn DfuTarg thêm lần nữa, chọn lại để gửi phần còn lại. Khi web báo hoàn tất và đồng hồ khởi động lại, kết nối bằng tên thường ngày rồi kiểm tra phiên bản.</p>
+                        </li>
+                    </ol>
+                    <details class="fw-guide-extra">
+                        <summary>Màn hình hiện NO DATA</summary>
+                        <p>Kết nối lại bằng tên thường ngày của đồng hồ. Vào thẻ tương ứng, bấm Cài đặt đồng hồ để cài dữ liệu hiển thị rồi chờ thông báo hoàn tất. Riêng trang Đồng hồ 4.2, vào Cài chữ và mặt đồng hồ rồi bấm Cài vào đồng hồ.</p>
+                    </details>
+                    <details class="fw-guide-extra">
+                        <summary>Cập nhật bị gián đoạn hoặc chỉ thấy DfuTarg</summary>
+                        <p>Giữ trang đang cập nhật. Bấm Thử lại cập nhật, Chọn DfuTarg và thử lại hoặc nút tiếp tục đang hiện, rồi chọn lại DfuTarg trong danh sách Bluetooth. Nếu web yêu cầu chọn loại đồng hồ, hãy chọn đúng kích thước màn và đúng CE hoặc no CE nếu có lựa chọn đó.</p>
+                    </details>
+                    <details class="fw-guide-extra">
+                        <summary>Cập nhật bằng tệp .zip được cung cấp</summary>
+                        <p>Nếu trang không có bản cập nhật tự động, dùng tệp .zip dành đúng cho đồng hồ của anh/chị. Chọn tệp ở phần cập nhật trên trang tương ứng rồi làm theo bước 3 và 4.</p>
+                    </details>
+                </div>
+            </details>
         </div>
         <section id="clock-language-panel" hidden style="border:1px solid #ddd;border-radius:8px;padding:16px;margin:16px 0">
 <h3>Ngôn ngữ đồng hồ / Clock language</h3>
