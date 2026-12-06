@@ -4,7 +4,7 @@
 const $=id=>document.getElementById(id),T=window.VNTransport;
 let busy=false,mask=0,deleting=false;
 const tr=s=>window.EpdWebsiteI18n?.translate(s)||s;
-function deleteSupported(){return supported()&&({289:33,290:33,291:41,292:41,293:33,294:33,295:41,296:41,297:33,298:33,299:41,300:41,318:33,319:33,320:41,321:41,332:33,333:33,334:41,335:41,336:33,354:33,358:33,362:33,337:33,355:33,359:33,363:33,338:41,356:41,360:41,364:41,339:41,357:41,361:41,365:41})[nrf52FirmwareVersion]===nrf52PanelProfile;}
+function deleteSupported(){return supported()&&({289:33,290:33,291:41,292:41,293:33,294:33,295:41,296:41,297:33,298:33,299:41,300:41,318:33,319:33,320:41,321:41,332:33,333:33,334:41,335:41,336:33,354:33,358:33,362:33,337:33,355:33,359:33,363:33,338:41,356:41,360:41,364:41,339:41,357:41,361:41,365:41,370:33,371:33,372:41,373:41})[nrf52FirmwareVersion]===nrf52PanelProfile;}
 function deleteControls(){
  const ready=deleteSupported(),locked=busy||!!T.busy?.()||!!window.EpdDfuBusy?.()||!!window.countdownOperationBusy;
  for(const b of document.querySelectorAll('[data-photo-delete]')){b.disabled=!ready||locked;if(b.dataset.photoDelete!=='all')b.setAttribute('aria-label',tr('Xóa ảnh trong ô')+' '+(Number(b.dataset.photoDelete)+1));}
