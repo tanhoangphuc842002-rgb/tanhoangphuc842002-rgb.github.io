@@ -147,15 +147,50 @@
   return run(()=>perform(intent,true));
  };
  root.SmallClockAlbum={controls,supported,hasRetry,hasSelection:()=>!!pending,saveAndShow:()=>start(true),loadPosition:()=>run(()=>read(true)),applyPosition:()=>run(applyPosition),discardSelection:()=>{if(!ownRunning&&!locked){pending=null;recoveryControls();}}};controls();
- root.SmallClockBattery={async read(){
-  if(!supported())return false;
+ const batteryButton=$('shared-battery-retry'),batteryStatus=$('shared-battery-read-status');
+ let readingBattery=false;
+ const batteryText=(vi,en)=>root.EpdWebsiteI18n?.current?.()==='en'?en:vi;
+ function batteryControls(){
+  batteryButton.hidden=!supported();
+  batteryButton.disabled=readingBattery;
+  if(!gattServer?.connected)batteryStatus.textContent='';
+  batteryButton.textContent=batteryText('Đọc lại điện áp pin','Read battery voltage again');
+ }
+ async function readBattery(){
+  if(!supported()||readingBattery)return false;
+  if(T.busy()||root.EpdDfuBusy?.()||clockImageUploadBusy){
+   batteryStatus.textContent=batteryText('Đồng hồ đang xử lý. Thử đọc lại sau.','The clock is busy. Try reading again shortly.');
+   return false;
+  }
   const characteristic=epdCharacteristic,device=bleDevice;
+  const current=()=>characteristic===epdCharacteristic&&device===bleDevice&&!!gattServer?.connected;
+  readingBattery=true;batteryControls();
+  batteryStatus.textContent=batteryText('Đang đọc điện áp pin…','Reading battery voltage…');
   try{return await T.run(async()=>{
-   const reply=await T.request(23);
-   if(characteristic!==epdCharacteristic||device!==bleDevice||!gattServer?.connected)return false;
-   if(reply.length!==7||reply[6]<5||reply[6]>100)throw Error('Số đo điện áp chưa hợp lệ.');
-   root.SharedBattery?.notification(new TextEncoder().encode('v='+reply[6]*100));return true;
-  });}catch(e){if(typeof addLog==='function')addLog('Chưa đọc được điện áp pin: '+e.message);return false;}
- }};
+   for(let attempt=0;attempt<3;attempt++){
+    if(!current())return false;
+    try{
+     const reply=await T.request(23,[],{replyTimeout:2000});
+     if(!current())return false;
+     if(reply.length!==7||reply[6]<5||reply[6]>100)throw Error('Số đo điện áp chưa hợp lệ.');
+     root.SharedBattery?.notification(new TextEncoder().encode('v='+reply[6]*100));
+     batteryStatus.textContent='';
+     return true;
+    }catch(error){
+     if(attempt===2||(error.deviceStatus!==5&&!error.replyTimedOut))throw error;
+     await new Promise(resolve=>setTimeout(resolve,450));
+    }
+   }
+  });}catch(error){
+   if(current()){
+    batteryStatus.textContent=batteryText('Chưa đọc được điện áp pin. Chờ đồng hồ xong rồi bấm đọc lại.','Battery voltage unavailable. Wait for the clock to finish, then try again.');
+    if(typeof addLog==='function')addLog('Chưa đọc được điện áp pin: '+error.message);
+   }
+   return false;
+  }finally{readingBattery=false;batteryControls();}
+ }
+ batteryButton.onclick=readBattery;
+ root.SmallClockBattery={read:readBattery,updateControls:batteryControls};
+ batteryControls();
  if(typeof module!=='undefined'&&module.exports)module.exports={supported};
 })(globalThis);

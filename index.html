@@ -1348,6 +1348,8 @@
             <div>Battery voltage</div>
             <strong id="shared-battery-value" role="status" aria-live="polite">Not connected</strong>
             <div id="shared-battery-hint" style="font-size:13px;color:#52637a;">Connect a clock to view its battery voltage.</div>
+            <button type="button" id="shared-battery-retry" hidden data-no-i18n>Đọc lại điện áp pin</button>
+            <div id="shared-battery-read-status" role="status" aria-live="polite" data-no-i18n></div>
         </div>
 
         
@@ -3352,7 +3354,40 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
                 [58,60,61,67,133,134,135,136].includes(nrf52FirmwareVersion)) return 0x29;
             return null;
         }
+        const reportedSmallClockBuilds = new Set([
+            289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,
+            332,333,334,335,336,337,338,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373
+        ]);
+        function needsSmallClockIdentification() {
+            return deviceProtocol === PROTOCOL_NRF52 && reportedSmallClockBuilds.has(nrf52FirmwareVersion) &&
+                (!nrf52ModelDetected || (nrf52ModelId === 2 && detectedNrf52Model2Panel() === null));
+        }
+        async function recoverSmallClockIdentification(characteristic) {
+            const current = () => characteristic === epdCharacteristic && !!gattServer?.connected;
+            if (!current() || !needsSmallClockIdentification()) return;
+            await delay(400);
+            if (!current() || !needsSmallClockIdentification()) return;
+            try {
+                // Firmware sends its display identity when notifications are enabled.
+                await characteristic.stopNotifications();
+                if (!current()) return;
+                await characteristic.startNotifications();
+                for (let remaining = 8; remaining > 0 && current() && needsSmallClockIdentification(); remaining--)
+                    await delay(150);
+            } catch (error) {
+                if (current()) addLog('Chưa nhận diện được màn hình: ' + error.message);
+            }
+            if (current() && needsSmallClockIdentification()) {
+                const message = 'Đã kết nối Bluetooth. Chưa nhận diện được màn hình. Bấm Kết nối lại rồi thử.';
+                for (const id of ['image-device-detection', 'clock-image-device-detection']) {
+                    const element = document.getElementById(id);
+                    if (element) element.textContent = t(message);
+                }
+                addLog(message);
+            }
+        }
         function updateImageDeviceDetection() {
+            window.SmallClockBattery?.updateControls();
             const text = detectedDeviceDescription();
             for (const id of ['image-device-detection', 'clock-image-device-detection']) {
                 const element = document.getElementById(id);
@@ -3382,6 +3417,8 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
             deviceProtocol = null;
             updateSleepScheduleInputMode();
             nrf52ModelDetected = false;
+            nrf52ModelId = 2;
+            nrf52DisplayMode = 1;
             nrf52FirmwareVersion = 0;
             nrf52PanelProfile = null;
             nrf52ClockImageNativeMode7 = false;
@@ -3754,6 +3791,10 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
             }
         }
         async function uploadNrf52Image(canvas) {
+            if (needsSmallClockIdentification()) {
+                addLog('Chưa nhận diện được màn hình. Bấm Kết nối lại rồi thử tải ảnh.');
+                return false;
+            }
             if (window.PhotoAlbumBeforeDirectUpload && !await window.PhotoAlbumBeforeDirectUpload()) return false;
             const screenValue = document.getElementById('screen-size').value;
             const is290 = screenValue === 'nrf52_2.9_296x128' && canvas.width === 296 && canvas.height === 128;
@@ -3762,6 +3803,11 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
             const is420Bw1619 = screenValue === 'nrf52_4.2_400x300_bw1619' && canvas.width === 400 && canvas.height === 300;
             const is750Bwr = screenValue === 'nrf52_7.5_800x480' && canvas.width === 800 && canvas.height === 480;
             const is420 = is420Bwr || is420Bw1619;
+            const detectedPanel = detectedNrf52Model2Panel();
+            if ((is213 && detectedPanel === 0x29) || (is290 && detectedPanel === 0x21)) {
+                addLog('Kích thước ảnh không khớp với màn hình đang kết nối.');
+                return false;
+            }
             if (!is290 && !is213 && !is420 && !is750Bwr) {
                 addLog('Hãy chọn đúng kích thước màn nRF52 trước khi tải ảnh. Màn 7.5" UC8179 phải là 800x480.');
                 return false;
@@ -5380,13 +5426,14 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
             return true;
         }
         function handleNrf52Notification(event) {
+            if (event.target !== epdCharacteristic) return;
             // Resource replies carry arbitrary bytes, never a model config.
             // The VN listener handles these ACKs/read blocks separately.
             const resource = new Uint8Array(event.target.value.buffer, event.target.value.byteOffset, event.target.value.byteLength);
             if (resource.length >= 3 && resource[0] === 0xEA && resource[1] === 0x56 && resource[2] === 0x4E) return;
             const value = event.target.value;
             const data = new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
-            if (event.target === epdCharacteristic && window.SharedBattery?.notification(data)) return;
+            if (window.SharedBattery?.notification(data)) return;
             if (window.EpdDesigner && window.EpdDesigner.onNotification(data)) return;
             if (window.handleCountdownNotification && window.handleCountdownNotification(data)) return;
             if (data.length === 3 && data[0] === NRF52_CMD_SET_WEEK_START &&
@@ -5581,6 +5628,7 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
             await delay(80);
             await sendPendingWeekStartAfterDetection();
             await readSleepSchedule();
+            await recoverSmallClockIdentification(epdCharacteristic);
             await window.SmallClockBattery?.read();
             addLog('> nRF52 connected; display initialized.');
         }
@@ -7186,9 +7234,9 @@ function toggleSwitch(e) {
     <script src="language-290-resources-data.js?v=v62.24"></script>
 <script src="language-resources-data.js?v=v62.24"></script>
 <script src="rounded-clock-font-data.js?v=v62.24"></script><script src="art-clock-font-data.js?v=v62.24"></script>
-<script src="vn-operation.js?v=v62.24"></script><script src="todo-schedule-codec.js?v=v62.24"></script><script src="cartoon-clock-font-data.js?v=v62.24"></script><script src="portrait-clock-font-data.js?v=v62.24"></script><script src="personal-clock-font-data.js?v=v62.24"></script><script src="reminder-portrait-font-data.js?v=v62.24"></script><script src="big-clock-portrait-font-data.js?v=v62.24"></script><script src="portrait-calendar-font-data.js?v=v62.24"></script><script src="portrait-reference-font-data.js?v=v62.24"></script><script src="portrait-inner-border-font-data.js?v=v62.24"></script><script src="four-portrait-calendar-font-data.js?v=v62.54"></script><script src="full-month-font-data.js?v=v62.55"></script><script src="vn-todo.js?v=v62.85"></script><script src="date-marks.js?v=v62.24"></script><script src="daily-quotes-data.js?v=v62.24"></script><script src="calendar-month-213-data.js?v=v62.24"></script><script src="calendar-month-290-data.js?v=v62.24"></script><script src="outline-213-data.js?v=v62.24"></script><script src="outline-290-data.js?v=v62.24"></script><script src="serif-213-data.js?v=v62.24"></script><script src="serif-290-data.js?v=v62.24"></script><script src="daily-quotes.js?v=v62.85"></script><script src="daily-quote-panel.js?v=v62.85"></script>
+<script src="vn-operation.js?v=v62.24"></script><script src="todo-schedule-codec.js?v=v62.24"></script><script src="cartoon-clock-font-data.js?v=v62.24"></script><script src="portrait-clock-font-data.js?v=v62.24"></script><script src="personal-clock-font-data.js?v=v62.24"></script><script src="reminder-portrait-font-data.js?v=v62.24"></script><script src="big-clock-portrait-font-data.js?v=v62.24"></script><script src="portrait-calendar-font-data.js?v=v62.24"></script><script src="portrait-reference-font-data.js?v=v62.24"></script><script src="portrait-inner-border-font-data.js?v=v62.24"></script><script src="four-portrait-calendar-font-data.js?v=v62.54"></script><script src="full-month-font-data.js?v=v62.55"></script><script src="vn-todo.js?v=v62.94"></script><script src="date-marks.js?v=v62.24"></script><script src="daily-quotes-data.js?v=v62.24"></script><script src="calendar-month-213-data.js?v=v62.24"></script><script src="calendar-month-290-data.js?v=v62.24"></script><script src="outline-213-data.js?v=v62.24"></script><script src="outline-290-data.js?v=v62.24"></script><script src="serif-213-data.js?v=v62.24"></script><script src="serif-290-data.js?v=v62.24"></script><script src="daily-quotes.js?v=v62.85"></script><script src="daily-quote-panel.js?v=v62.85"></script>
 <script src="photo-album.js?v=v62.93"></script>
-<script src="clock-image-album.js?v=v62.85"></script>
+<script src="clock-image-album.js?v=v62.94"></script>
 <script src="art-clock.js?v=v62.85"></script>
 <script src="art-clock-name.js?v=v62.24"></script>
 <script src="clock-face-picker.js?v=v62.85"></script>

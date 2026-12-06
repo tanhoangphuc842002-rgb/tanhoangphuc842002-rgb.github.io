@@ -150,10 +150,20 @@ async function request(op,body=[],options={}) {
   operation.guard(token);if(ch!==connection())throw Error('Kết nối đã đổi.');
   let resolve,reject;const reply=new Promise((a,b)=>{resolve=a;reject=b;});reply.catch(()=>{});
   const entry={op,seq,resolve,reject,timer:null};pending=entry;
-  try {const exchange=Promise.all([nrf52FirmwareVersion>=129&&ch.properties?.writeWithoutResponse&&ch.writeValueWithoutResponse?ch.writeValueWithoutResponse(pkt):(ch.writeValueWithResponse?ch.writeValueWithResponse(pkt):ch.writeValue(pkt)),reply]);const [,d]=await Promise.race([exchange,...(token?[token.stop]:[])]);
+  try {
+   const write=nrf52FirmwareVersion>=129&&ch.properties?.writeWithoutResponse&&ch.writeValueWithoutResponse
+    ?ch.writeValueWithoutResponse(pkt):(ch.writeValueWithResponse?ch.writeValueWithResponse(pkt):ch.writeValue(pkt));
+   const sent=Promise.resolve(write).then(()=>{
+    if(options.replyTimeout&&pending===entry)entry.timer=setTimeout(()=>{
+     const error=Error('Đồng hồ chưa trả kết quả.');
+     error.replyTimedOut=true;
+     entry.reject(error);
+    },options.replyTimeout);
+   });
+   const exchange=Promise.all([sent,reply]);const [,d]=await Promise.race([exchange,...(token?[token.stop]:[])]);
    operation.guard(token);if(ch!==connection())throw Error('Kết nối đã đổi.');
    if(d[5]){const error=Error(({1:'Chưa nhận diện được bộ nhớ đồng hồ.',2:'Bộ nhớ đang bận hoặc chưa ghi được.',3:'Nội dung gửi chưa hợp lệ.',4:'Dữ liệu chưa qua kiểm tra.',5:'Đồng hồ đang bận. Chờ làm mới màn hình xong rồi thử lại.'})[d[5]]||'Đồng hồ chưa nhận thao tác.');error.deviceStatus=d[5];error.operation=op;throw error;}return d;
-  }finally{if(pending===entry)pending=null;}
+  }finally{clearTimeout(entry.timer);if(pending===entry)pending=null;}
  });
  return operation.wait(job,token,options.timeout||15000);
 }
