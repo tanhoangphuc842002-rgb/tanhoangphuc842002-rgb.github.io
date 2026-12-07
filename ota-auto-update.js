@@ -22,7 +22,7 @@ if(typeof deviceProtocol==='undefined'||deviceProtocol!==PROTOCOL_NRF52||!gattSe
   if([256,257,258,259,260,261,262,263,264,266,268,270,272,274,276,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292].includes(nrf52FirmwareVersion))id=nrf52PanelProfile===33?([256,258,260,262,264,266,268,270,272,274,276,278,280,282,283,285,287,289,291].includes(nrf52FirmwareVersion)?'ce213':'noce213'):nrf52PanelProfile===41?([256,258,260,262,264,266,268,270,272,274,276,278,280,282,283,285,287,289,291].includes(nrf52FirmwareVersion)?'ce290':'noce290'):null;
   if([279,280,281,282,283,284,285,286,287,288,289,290,291,292].includes(nrf52FirmwareVersion))id=nrf52PanelProfile===33?({279:'noce213',286:'noce213',282:'ce213',285:'ce213'}[nrf52FirmwareVersion]||null):nrf52PanelProfile===41?({280:'ce290',281:'noce290',283:'ce290',287:'ce290',284:'noce290',288:'noce290'}[nrf52FirmwareVersion]||null):null;
   if(nrf52FirmwareVersion>=289&&nrf52FirmwareVersion<=373){const fresh={289:['ce213',33],290:['noce213',33],291:['ce290',41],292:['noce290',41],293:['ce213',33],294:['noce213',33],295:['ce290',41],296:['noce290',41],297:['ce213',33],298:['noce213',33],299:['ce290',41],300:['noce290',41],318:['ce213',33],319:['noce213',33],320:['ce290',41],321:['noce290',41],332:['ce213',33],333:['noce213',33],334:['ce290',41],335:['noce290',41],336:['ce213',33],354:['ce213',33],358:['ce213',33],362:['ce213',33],370:['ce213',33],337:['noce213',33],355:['noce213',33],359:['noce213',33],363:['noce213',33],371:['noce213',33],338:['ce290',41],356:['ce290',41],360:['ce290',41],364:['ce290',41],372:['ce290',41],339:['noce290',41],357:['noce290',41],361:['noce290',41],365:['noce290',41],373:['noce290',41]}[nrf52FirmwareVersion];id=fresh&&nrf52PanelProfile===fresh[1]?fresh[0]:null;}
-  return id?{id,profile:nrf52PanelProfile,device:bleDevice?.id,version:nrf52FirmwareVersion}:null;
+  return id?{id,profile:nrf52PanelProfile,device:bleDevice?.id,version:(typeof nrf52ReportedFirmwareVersion==='number' && nrf52ReportedFirmwareVersion) || nrf52FirmwareVersion}:null;
  }
  const say=s=>{note.textContent=s;};
  function unrecognizedMessage(){
@@ -57,7 +57,7 @@ if(typeof deviceProtocol==='undefined'||deviceProtocol!==PROTOCOL_NRF52||!gattSe
    if(!await window.EpdDfu.load(bytes,p.label))throw Error('Chưa kiểm tra được gói cập nhật.');
    const info=window.EpdDfu.info();if(!info||info.model!==p.model||info.version!==p.version){window.EpdDfu.unload();throw Error('Gói không khớp danh sách cập nhật.');}
    pending={...identity,target:p.version,model:p.model,sent:false};
-   say('Đã chọn đúng bản cho '+p.label+'. Bấm Bắt đầu cập nhật bên dưới; khi được yêu cầu, bấm lần nữa và chọn DFUTAG. Đồng hồ đời cũ hãy dùng file OTA riêng.');
+   say('Đã chọn đúng bản cho '+p.label+'. Bấm Bắt đầu cập nhật bên dưới; khi được yêu cầu, bấm tiếp và chọn DfuTarg. Đồng hồ đời cũ hãy dùng file OTA riêng.');
   }catch(e){say((location.protocol==='file:'?'Hãy mở trang GitHub để tải bản tự động, hoặc chọn file ZIP bên dưới. ':'Chưa kiểm tra được bản cập nhật. Thử lại hoặc chọn file ZIP bên dưới. ')+(e.name==='AbortError'?'Kết nối tải file quá chậm.':e.message));}
   finally{busy=false;check.disabled=false;window.EpdDfu.refresh?.();}
  }

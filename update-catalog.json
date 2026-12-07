@@ -13,13 +13,13 @@
     },
     {
       "id": "noce213",
-      "label": "no CE 2.13 v19.34",
+      "label": "2.13 no CE v19.39",
       "model": 530,
-      "version": 371,
-      "release": "v19.34",
-      "url": "updates/DH_no_CE_213_v19.34_LED_ALARM_OTA371_encrypted.zip",
-      "sha256": "25f392e5c112b52dc440af806c5018d1540db010dffede9bfec754521015b527",
-      "resource_profile": 33
+      "resource_profile": 33,
+      "version": 385,
+      "release": "v19.39",
+      "url": "updates/DH_no_CE_213_v19.39_V10_ALL_CLOCKS_OTA385_encrypted.zip",
+      "sha256": "59d20155645dbab7728bd3454330c605bb3e8c093b9a4a2d08ff339f332b6829"
     },
     {
       "id": "ce290",
@@ -33,13 +33,13 @@
     },
     {
       "id": "noce290",
-      "label": "no CE 2.9 v7.34",
+      "label": "2.9 no CE v7.37",
       "model": 658,
-      "version": 373,
-      "release": "v7.34",
-      "url": "updates/DH_290_no_CE_v7.34_LED_ALARM_OTA373_encrypted.zip",
-      "sha256": "491e05755acfedc51d9dd5b301f374194ca142fca6044fa5f666713a0f5714f7",
-      "resource_profile": 41
+      "resource_profile": 41,
+      "version": 389,
+      "release": "v7.37",
+      "url": "updates/DH_290_no_CE_v7.37_V10_EVENT_HOLD_OTA389_encrypted.zip",
+      "sha256": "51187539d971d3aa46d0d44b89820e765cae401cb5a3fb4c2ad99af1aa2ad800"
     }
   ]
 }

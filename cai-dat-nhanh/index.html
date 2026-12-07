@@ -3297,6 +3297,7 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
         let nrf52ModelId = 2;
         let nrf52ModelDetected = false;
         let nrf52FirmwareVersion = 0;
+        let nrf52ReportedFirmwareVersion = 0;
         let nrf52PanelProfile = null;
         let nrf52ClockImageNativeMode7 = false;
         let nrf52WeekStartConfirmed = null;
@@ -3382,6 +3383,7 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
             updateSleepScheduleInputMode();
             nrf52ModelDetected = false;
             nrf52FirmwareVersion = 0;
+            nrf52ReportedFirmwareVersion = 0;
             nrf52PanelProfile = null;
             nrf52ClockImageNativeMode7 = false;
             const clock290Firmware = document.getElementById('clock-image-290-firmware');
@@ -5558,10 +5560,14 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
                 const appVersionCharacteristic = await epdService.getCharacteristic(NRF52_APP_VERSION_UUID);
                 const appVersionValue = await appVersionCharacteristic.readValue();
                 if (![1,4].includes(appVersionValue.byteLength)) throw Error('Phiên bản đồng hồ không hợp lệ.');
-                nrf52FirmwareVersion = appVersionValue.byteLength===4 ? appVersionValue.getUint32(0,true) : appVersionValue.getUint8(0);
-                addLog(`> nRF52 firmware version: ${nrf52FirmwareVersion}`);
+                nrf52ReportedFirmwareVersion = appVersionValue.byteLength===4 ? appVersionValue.getUint32(0,true) : appVersionValue.getUint8(0);
+                // These releases preserve the resource and feature profiles of 371/373.
+                const compatibilityVersions = {375: 371, 377: 373, 379: 371, 381: 371, 383: 371, 385: 371, 387: 373, 389: 373};
+                nrf52FirmwareVersion = compatibilityVersions[nrf52ReportedFirmwareVersion] ?? nrf52ReportedFirmwareVersion;
+                addLog(`> nRF52 firmware version: ${nrf52ReportedFirmwareVersion}`);
             } catch (versionError) {
                 nrf52FirmwareVersion = 0;
+                nrf52ReportedFirmwareVersion = 0;
                 addLog('> Không đọc được phiên bản firmware; ẩn chức năng Đồng hồ và ảnh.');
             }
             // Register before enabling CCCD. Firmware sends its model config
