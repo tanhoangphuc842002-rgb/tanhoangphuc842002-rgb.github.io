@@ -149,6 +149,16 @@
   <button type="button" data-dashboard-photo-edit="contain" disabled>Vừa khung</button>
   <button type="button" data-dashboard-photo-edit="in" aria-label="Phóng to ảnh" disabled>＋</button>
   <button type="button" data-dashboard-photo-edit="out" aria-label="Thu nhỏ ảnh" disabled>−</button>
+  <button type="button" data-dashboard-photo-edit="rotate" disabled>Xoay 90°</button>
+  <button type="button" data-dashboard-photo-edit="reset" disabled>Đặt lại</button>
+ </div>
+ <div class="flex-group">
+  <label for="dashboardPhotoBrightness">Độ sáng <output id="dashboardPhotoBrightnessValue" for="dashboardPhotoBrightness">0</output>
+   <input id="dashboardPhotoBrightness" type="range" min="-100" max="100" value="0" data-dashboard-photo-edit disabled>
+  </label>
+  <label for="dashboardPhotoContrast">Tương phản <output id="dashboardPhotoContrastValue" for="dashboardPhotoContrast">0</output>
+   <input id="dashboardPhotoContrast" type="range" min="-100" max="100" value="0" data-dashboard-photo-edit disabled>
+  </label>
  </div>
  <div class="flex-group">
   <button id="dashboardPhotoSave" type="button" class="primary" data-dashboard-photo disabled>Lưu ảnh vào đồng hồ</button>
@@ -657,7 +667,7 @@
  <script src="js/art_upload75.js?v=540-annotation14"></script>
 <script src="resources/season-data.js?v=552-tranh-bon-mua"></script>
 <script src="js/season75.js?v=553"></script><script src="js/season_upload75.js?v=540-annotation14"></script><script src="js/annotation_layout75.js?v=540-annotation14"></script>
-<script src="js/dashboard_photo75.js?v=553"></script>
+<script src="js/dashboard_photo75.js?v=553-chinh-anh-2"></script>
 <script src="js/rounded_clock75.js?v=553"></script>
 <script src="../../jszip.min.js?v=v62.20"></script><script src="../../crc32.min.js?v=v62.20"></script><script src="../../secure-dfu.js?v=v62.20"></script><script src="../../secure-dfu-package.js?v=v62.20"></script><script src="../../ota-verifier.js?v=v62.20"></script><script src="../../ota-dual-update.js?v=v62.20"></script><script src="../../ota-original75.js?v=553"></script><script src="js/software75.js?v=553"></script></body>
 

@@ -169,6 +169,10 @@
  const $=id=>document.getElementById(id);
  const canvas=$('dashboardPhotoPreview');
  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+ const adjustments={
+  brightness:$('dashboardPhotoBrightness'),
+  contrast:$('dashboardPhotoContrast')
+ };
  const supported=()=>typeof appVersion!=='undefined'&&appVersion===0x6f&&
                      typeof gattServer!=='undefined'&&!!gattServer?.connected;
  let image=null, state=editor.defaults(), pixels=null, busy=false, preparing=false, forced=false, generation=0;
@@ -177,7 +181,7 @@
   forced=force;
   const disabled=forced||busy||preparing||!!root.DeviceOperations?.current||!supported();
   for (const button of document.querySelectorAll('[data-dashboard-photo]')) button.disabled=disabled;
-  for (const button of document.querySelectorAll('[data-dashboard-photo-edit]')) button.disabled=disabled||!image;
+  for (const control of document.querySelectorAll('[data-dashboard-photo-edit]')) control.disabled=disabled||!image;
   $('dashboardPhotoSave').disabled=disabled||!pixels;
  }
  function paint() {
@@ -185,7 +189,7 @@
   pixels=null;
   if (image) {
    const p=editor.placement(image.naturalWidth,image.naturalHeight,state,WIDTH,HEIGHT);
-   ctx.save();ctx.translate(p.x,p.y);ctx.drawImage(image,-p.width/2,-p.height/2,p.width,p.height);ctx.restore();
+   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);ctx.drawImage(image,-p.width/2,-p.height/2,p.width,p.height);ctx.restore();
    const raw=ctx.getImageData(0,0,WIDTH,HEIGHT);
    pixels=root.EpdClockImageProcessing.process(raw.data,WIDTH,HEIGHT,state,false);
    raw.data.set(pixels);ctx.putImageData(raw,0,0);
@@ -206,15 +210,24 @@
     if (token!==generation) return;
     if (!next.naturalWidth || next.naturalWidth*next.naturalHeight>32000000)
      throw Error('Chọn ảnh có kích thước dưới 32 triệu điểm ảnh.');
-    image=next;state=editor.defaults();message('Căn ảnh rồi bấm Lưu ảnh vào đồng hồ.');
+    image=next;resetEditor();message('Căn ảnh rồi bấm Lưu ảnh vào đồng hồ.');
    } finally {URL.revokeObjectURL(url);}
   } catch (error) {if (token===generation) message(error.message);}
   finally {if (token===generation) {preparing=false;paint();}}
  }
+ function resetEditor() {
+  state=editor.defaults();
+  for (const [key,input] of Object.entries(adjustments)) {
+   input.value=String(state[key]);
+   $(input.id+'Value').value=input.value;
+  }
+ }
  function edit(action) {
   if (!image || busy) return;
-  if (action==='cover'||action==='contain') {state.fit=action;state.zoom=1;state.x=state.y=0;}
-  else state.zoom=editor.clamp(state.zoom*(action==='in'?1.12:1/1.12),.2,8);
+  if (action==='reset') resetEditor();
+  else if (action==='rotate') state.rotation=(state.rotation+90)%360;
+  else if (action==='cover'||action==='contain') {state.fit=action;state.zoom=1;state.x=state.y=0;}
+  else if (action==='in'||action==='out') state.zoom=editor.clamp(state.zoom*(action==='in'?1.12:1/1.12),.2,8);
   paint();
  }
  function portable(bytes) {
@@ -272,8 +285,16 @@
  });
  for (const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(name,()=>{drag=null;});
  $('dashboardPhotoFile').addEventListener('change',choose);
- for (const button of document.querySelectorAll('[data-dashboard-photo-edit]'))
+ for (const button of document.querySelectorAll('button[data-dashboard-photo-edit]'))
   button.addEventListener('click',()=>edit(button.dataset.dashboardPhotoEdit));
+ for (const [key,input] of Object.entries(adjustments)) {
+  input.addEventListener('input',()=>{
+   if (input.disabled || !image) return;
+   state[key]=Number(input.value);
+   $(input.id+'Value').value=input.value;
+   paint();
+  });
+ }
  $('dashboardPhotoSave').addEventListener('click',()=>save());
  $('dashboardPhotoRestore').addEventListener('click',()=>save(true));
  root.DashboardPhoto75={...api,controls};
