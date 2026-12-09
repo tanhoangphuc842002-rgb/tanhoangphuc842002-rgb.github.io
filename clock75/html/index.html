@@ -138,6 +138,25 @@
 <p class="hint">Địa điểm dùng chung với Đồng hồ lịch xé và Đồng hồ tranh. Danh sách công việc được lấy từ mục Việc cần làm.</p></details>
 <p class="hint">Tranh trên Đồng hồ chung tự đổi theo giờ: bình minh 05:00–16:00, hoàng hôn 16:00–19:00, đêm 19:00–05:00. Đồng hồ vẫn tự đổi tranh khi không kết nối web.</p>
 <p id="digital75Status" class="photo-quick-status" role="status" aria-live="polite"></p>
+<details class="photo-editor-link" id="dashboardPhoto75">
+ <summary>Thay ảnh góc trên bên trái</summary>
+ <p class="field-hint">Mở trên đồng hồ dùng v5.53. Ảnh tự chọn hiển thị cố định. Ảnh mặc định đổi trời theo giờ.</p>
+ <label for="dashboardPhotoFile">Chọn ảnh</label>
+ <input id="dashboardPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" data-dashboard-photo disabled>
+ <canvas id="dashboardPhotoPreview" width="264" height="138" style="width:100%;max-width:528px;border:1px solid #ccd4df" aria-label="Ảnh góc Đồng hồ chung sau khi căn chỉnh"></canvas>
+ <div class="flex-group">
+  <button type="button" data-dashboard-photo-edit="cover" disabled>Lấp đầy</button>
+  <button type="button" data-dashboard-photo-edit="contain" disabled>Vừa khung</button>
+  <button type="button" data-dashboard-photo-edit="in" aria-label="Phóng to ảnh" disabled>＋</button>
+  <button type="button" data-dashboard-photo-edit="out" aria-label="Thu nhỏ ảnh" disabled>−</button>
+ </div>
+ <div class="flex-group">
+  <button id="dashboardPhotoSave" type="button" class="primary" data-dashboard-photo disabled>Lưu ảnh vào đồng hồ</button>
+  <button id="dashboardPhotoRestore" type="button" class="secondary" data-dashboard-photo disabled>Khôi phục ảnh mặc định</button>
+ </div>
+ <progress id="dashboardPhotoProgress" value="0" max="1" style="width:100%" aria-label="Tiến độ lưu ảnh Đồng hồ chung"></progress>
+ <p id="dashboardPhotoStatus" class="photo-quick-status" role="status" aria-live="polite"></p>
+</details>
 <p id="rounded75Status" class="photo-quick-status" role="status" aria-live="polite"></p>
 			<p id="year75Status" class="photo-quick-status" role="status" aria-live="polite"></p>
 			<a class="photo-editor-link" href="#countdownWorkspace">Đặt ngày kết thúc đếm ngược</a>
@@ -357,7 +376,7 @@
 		<section id="season75Workspace" class="section" aria-labelledby="season75Heading">
  <div class="section-heading"><div><p class="section-kicker">TRANH THEO MÙA</p><h2 id="season75Heading">Đồng hồ bốn mùa</h2></div></div>
  <p>Giờ lớn, tờ lịch nhỏ và tranh phong cảnh. Chọn một mùa yêu thích, hoặc để tranh tự đổi vào Lập Xuân, Lập Hạ, Lập Thu và Lập Đông.</p>
- <p>Cài một lần trước khi sử dụng. Bộ ảnh dùng chung bộ nhớ với album: mỗi mục Truyền ảnh và Đồng hồ+ảnh còn tối đa hai ảnh, tùy dung lượng sau khi nén. Nếu đã có ảnh, hãy kiểm tra bản sao tải về trước khi đồng ý sắp xếp lại.</p>
+ <p>Chọn mùa rồi bấm Áp dụng và xem đồng hồ. Web sẽ tự cài tranh lần đầu. Bộ ảnh dùng chung bộ nhớ với album: mỗi mục Truyền ảnh và Đồng hồ+ảnh còn tối đa hai ảnh, tùy dung lượng sau khi nén. Nếu đã có ảnh, hãy kiểm tra bản sao tải về trước khi đồng ý sắp xếp lại.</p>
  <div class="flex-container">
  <label for="season75Choice">Mùa hiển thị</label>
  <select id="season75Choice" disabled><option value="0">Tự động theo tiết khí</option><option value="1">Mùa Xuân</option><option value="2">Mùa Hạ</option><option value="3">Mùa Thu</option><option value="4">Mùa Đông</option></select>
@@ -610,35 +629,36 @@
 	<script type="text/javascript" src="js/calendar_annotations.js?v=540-annotation14"></script>
 	<script type="text/javascript" src="js/resource_store.js?v=540-annotation14"></script>
 	<script src="js/resource_archive.js?v=540-annotation14"></script>
-	<script type="text/javascript" src="js/resource_builder.js?v=540-annotation14"></script>
+	<script type="text/javascript" src="js/resource_builder.js?v=553"></script>
 	<script src="js/font_builder.js?v=540-annotation14"></script>
 <script src="js/font_compact.js?v=540-annotation14"></script>
-	<script src="js/font_sync.js?v=540-annotation14"></script>
+	<script src="js/font_sync.js?v=553"></script>
 	<script src="js/todo_sync.js?v=540-annotation14"></script>
 	<script src="resources/bundled-projects.js?v=540-annotation14"></script>
 	<script type="text/javascript" src="js/resource_installer.js?v=540-annotation14"></script>
 	<script src="js/todo_calendar.js?v=540-annotation14"></script>
 	<script type="text/javascript" src="js/resource_editor.js?v=540-annotation14"></script>
-	<script src="js/clock_setup.js?v=544-battery"></script>
+	<script src="js/clock_setup.js?v=553"></script>
 	<script src="js/countdown75.js?v=540-annotation14"></script>
 	<script src="../../clock-image-processing.js?v=v62.20"></script>
 	<script src="js/photo_editor.js?v=540-annotation14"></script>
-	<script src="js/photo_clock.js?v=544-battery"></script>
+	<script src="js/photo_clock.js?v=553"></script>
 	<script type="text/javascript" src="js/console_ui.js?v=540-annotation14"></script>
 	<script src="js/image_transfer_ui.js?v=540-annotation14"></script>
-	<script type="text/javascript" src="js/main.js?v=544-battery"></script>
+	<script type="text/javascript" src="js/main.js?v=553"></script>
 	<script src="js/image75_editor.js?v=540-annotation14"></script>
 	<script src="js/photo_codec75.js?v=540-annotation14"></script>
-	<script src="js/album75.js?v=544-battery"></script>
-	<script src="js/year_calendar75.js?v=544-battery"></script>
-<script src="js/quote75.js?v=544-battery"></script>
+	<script src="js/album75.js?v=553"></script>
+	<script src="js/year_calendar75.js?v=553"></script>
+<script src="js/quote75.js?v=553"></script>
 <script src="resources/art-landscape-data.js?v=v62.20"></script>
 <script src="resources/art-gallery-data.js?v=v62.20"></script>
-<script src="js/art_clock75.js?v=544-battery"></script>
+<script src="js/art_clock75.js?v=553"></script>
  <script src="js/art_upload75.js?v=540-annotation14"></script>
-<script src="resources/season-data.js?v=v62.20"></script>
-<script src="js/season75.js?v=544-battery"></script><script src="js/season_upload75.js?v=540-annotation14"></script><script src="js/annotation_layout75.js?v=540-annotation14"></script>
-<script src="js/rounded_clock75.js?v=544-battery"></script>
-<script src="../../jszip.min.js?v=v62.20"></script><script src="../../crc32.min.js?v=v62.20"></script><script src="../../secure-dfu.js?v=v62.20"></script><script src="../../secure-dfu-package.js?v=v62.20"></script><script src="../../ota-verifier.js?v=v62.20"></script><script src="../../ota-dual-update.js?v=v62.20"></script><script src="../../ota-original75.js?v=544-battery"></script><script src="js/software75.js?v=544-battery"></script></body>
+<script src="resources/season-data.js?v=552-tranh-bon-mua"></script>
+<script src="js/season75.js?v=553"></script><script src="js/season_upload75.js?v=540-annotation14"></script><script src="js/annotation_layout75.js?v=540-annotation14"></script>
+<script src="js/dashboard_photo75.js?v=553"></script>
+<script src="js/rounded_clock75.js?v=553"></script>
+<script src="../../jszip.min.js?v=v62.20"></script><script src="../../crc32.min.js?v=v62.20"></script><script src="../../secure-dfu.js?v=v62.20"></script><script src="../../secure-dfu-package.js?v=v62.20"></script><script src="../../ota-verifier.js?v=v62.20"></script><script src="../../ota-dual-update.js?v=v62.20"></script><script src="../../ota-original75.js?v=553"></script><script src="js/software75.js?v=553"></script></body>
 
 </html>

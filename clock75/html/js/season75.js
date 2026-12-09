@@ -50,6 +50,13 @@
   await client.upload(bytes,(n,total,durable)=>{check();progress(durable===undefined?n:durable,total);},parts);check();
   const actual=await client.inspect(p.id);check();if(actual.code||actual.length!==p.payload.length||actual.crc!==p.crc)throw Error('Chưa xác nhận được dữ liệu đã lưu. Hãy thử cài lại ảnh bốn mùa.');
  }
+ async function beginMaintenance(client,check){
+  for(let attempt=0;;attempt++){
+   check();
+   try{await client.request(6,Uint8Array.of(77,73,71,49));return;}
+   catch(e){if(e.code!==2||attempt>=59)throw e;await new Promise(resolve=>setTimeout(resolve,1000));}
+  }
+ }
  async function ensure(client,bytes,artBytes,approve,check=()=>{},write=()=>{},progress=()=>{},stage=()=>{}){
   const pack=asset(bytes);let entered=false;
   try{
@@ -61,10 +68,7 @@
    }
    // Hold scheduling only after the user has confirmed the downloaded backup.
    stage('Chuẩn bị lưu ảnh bốn mùa');
-   for(let attempt=0;;attempt++){
-    check();try{await client.request(6,Uint8Array.of(77,73,71,49));entered=true;check();break;}
-    catch(e){if(e.code!==2||attempt>=59)throw e;await new Promise(resolve=>setTimeout(resolve,1000));}
-   }
+   await beginMaintenance(client,check);entered=true;check();
    const current=await client.partitions();check();if(JSON.stringify(current)!==JSON.stringify(parts))throw Error('Dữ liệu đã thay đổi. Hãy kiểm tra lại trước khi cài.');
    const mark=()=>{entered=true;write();};
    if(proposal.migrate){
@@ -104,14 +108,21 @@
   }finally{if(entered&&!client.closed){try{await client.request(5);await client.leave();}catch(_){}}}
  }
  function unpack(bytes){const p=asset(bytes),b=p.payload.slice();b[0]=80;return codec.unpack(b,800);}
- function replacement(bytes,index,image){
-  if(!Number.isInteger(index)||index<0||index>3)throw Error('Hãy chọn mùa cần thay ảnh.');
-  const p=asset(bytes),images=unpack(bytes);if(p.revision===0xffffffff)throw Error('Phiên bản ảnh không hợp lệ.');
-  images[index]=codec.decode(image,800);const payload=codec.pack(images,800);payload[0]=83;
-  if(payload.length+32>target.size)throw Error('Ảnh có quá nhiều chi tiết để lưu cùng ba mùa còn lại. Hãy giảm chi tiết ảnh hoặc chọn ảnh khác. Chưa thay đổi ảnh trên đồng hồ.');
+ function replacementMany(bytes,changes){
+  if(!Array.isArray(changes)||!changes.length||changes.length>4)throw Error('Hãy chọn mùa cần thay ảnh.');
+  const p=asset(bytes),images=unpack(bytes),indices=new Set();
+  if(p.revision===0xffffffff)throw Error('Phiên bản ảnh không hợp lệ.');
+  for(const {index,image} of changes){
+   if(!Number.isInteger(index)||index<0||index>3||indices.has(index))throw Error('Danh sách mùa cần thay chưa hợp lệ.');
+   indices.add(index);images[index]=codec.decode(image,800);
+  }
+  const payload=codec.pack(images,800);payload[0]=83;
+  if(payload.length+32>target.size)throw Error('Bộ tranh có quá nhiều chi tiết và vượt dung lượng lưu. Chưa thay đổi ảnh trên đồng hồ.');
   const next=builder.wrap(13,payload,p.revision+1);asset(next);return next;
  }
- async function replace(client,index,image,options={}){
+ function replacement(bytes,index,image){return replacementMany(bytes,[{index,image}]);}
+ function replace(client,index,image,options){return replaceMany(client,[{index,image}],options);}
+ async function replaceMany(client,changes,options={}){
   const {check=()=>{},write=()=>{},progress=()=>{},readProgress=()=>{},snapshot=()=>{},recovery=null}=options;
   const parts=await client.partitions();check();if(!album.compact(parts))throw Error('Cài ảnh bốn mùa trước khi thay ảnh riêng.');
   const part=parts.find(p=>p.id===13);if(!part||part.offset!==target.offset||part.size!==target.size)throw Error('Vùng lưu ảnh đã thay đổi. Chưa gửi ảnh.');
@@ -120,9 +131,14 @@
   if(!info.code)old=await client.readPackage(part,(n,total)=>{check();readProgress(n,total);});
   else if(recovery&&[1,3,4].includes(info.code))old=recovery.slice();
   else throw Error('Chưa đọc được bốn ảnh đang lưu. Hãy kết nối lại.');
-  check();const previous=asset(old),next=replacement(old,index,image);snapshot(old.slice());let entered=false,written=false;
+  check();
+  const previous=asset(old);
+  const selected=typeof changes==='function'?changes(old):changes;
+  if(!selected.length&&!info.code)return old;
+  const next=selected.length?replacementMany(old,selected):old;
+  snapshot(old.slice());let entered=false,written=false;
   try{
-   await client.request(6,Uint8Array.of(77,73,71,49));entered=true;check();
+   await beginMaintenance(client,check);entered=true;check();
    const now=await client.inspect(13);check();
    if(!info.code&&(now.code||now.crc!==previous.crc||now.length!==previous.payload.length))throw Error('Ảnh đã thay đổi. Hãy đọc lại trước khi lưu.');
    await put(client,next,parts,check,()=>{written=true;write();},progress);
@@ -132,9 +148,48 @@
    throw e;
   }finally{if(entered&&!client.closed){try{await client.request(5);await client.leave();}catch(_){}}}
  }
- const api={asset,unpack,replacement,replace,layout,plan,ensure,readSelection,saveSelection};if(node){module.exports=api;return;}
+ // Detect the shipped or trial defaults by pixel data. A customer's own
+ // replacement stays in place even if its compressed length matches a default.
+ let checkedBank=null;
+ async function ensureBundled(client,bytes,artBytes,legacy,approve,options={}){
+  const {check=()=>{},write=()=>{},progress=()=>{},stage=()=>{},recovery=null}=options;
+  const pack=asset(bytes),parts=await client.partitions();check();
+  if(!album.compact(parts))return ensure(client,bytes,artBytes,approve,check,write,progress,stage);
+  const info=await client.inspect(13);check();
+  if(info?.code===4&&!recovery)return ensure(client,bytes,artBytes,approve,check,write,progress,stage);
+  if(!info)throw Error('Chưa đọc được thông tin bộ tranh.');
+  if(!info.code&&!recovery){
+   if(info.crc===pack.crc&&info.length===pack.payload.length||
+      checkedBank?.crc===info.crc&&checkedBank.length===info.length)return true;
+   if(info.length<48||info.length+32>target.size)throw Error('Bộ tranh hiện tại chưa hợp lệ.');
+   const header=await client.readRange(target.offset+32,48);check();
+   if(!codec.tag(header,'SAB1'))throw Error('Bộ tranh hiện tại chưa hợp lệ.');
+   header[0]=80;
+   const lengths=codec.directory(header,800,info.length);
+   if(![1,3].some(index=>legacy[index]?.some(entry=>entry.length===lengths[index])))return true;
+  }else if(!recovery){
+   throw Error('Chưa đọc được bộ tranh hiện tại. Hãy kết nối lại rồi thử tiếp.');
+  }
+  const defaults=unpack(bytes);
+  stage('Đang kiểm tra tranh Hạ và Đông đã lưu…');
+  const result=await replaceMany(client,current=>{
+   const stored=unpack(current);
+   const changes=[];
+   for(const index of [1,3]){
+    const crc=store.crc32(stored[index]);
+    if(legacy[index]?.some(entry=>entry.crc===crc)){
+     changes.push({index,image:defaults[index]});
+    }
+   }
+   return changes;
+  },options);
+  const checked=store.parsePackage(result);
+  checkedBank={crc:checked.crc,length:checked.payload.length};
+  return true;
+ }
+ const api={asset,unpack,replacement,replace,replaceMany,layout,plan,ensure,ensureBundled,readSelection,saveSelection};if(node){module.exports=api;return;}
  const $=id=>document.getElementById(id);let busy=false;
- const supported=()=>typeof appVersion!=='undefined'&&[0x4C,0x4D,0x4E,0x4F,0x50,0x51,0x52,0x53,0x54,0x55,0x56,0x57,0x58,0x59,0x5A,0x5B,0x5C,0x5D,0x5E,0x5F,0x60,0x61,0x62,0x63,0x64,0x65,0x66,0x67,0x68,0x69,0x6A,0x6B,0x6C,0x6D,0x6E].includes(appVersion)&&typeof gattServer!=='undefined'&&!!gattServer?.connected;
+ const supported=()=>typeof appVersion!=='undefined'&&[0x4C,0x4D,0x4E,0x4F,0x50,0x51,0x52,0x53,0x54,0x55,0x56,0x57,0x58,0x59,0x5A,0x5B,0x5C,0x5D,0x5E,0x5F,0x60,0x61,0x62,0x63,0x64,0x65,0x66,0x67,0x68,0x69,0x6A,0x6B,0x6C,0x6D,0x6E,0x6F].includes(appVersion)&&typeof gattServer!=='undefined'&&!!gattServer?.connected;
  function controls(force=false){for(const id of ['season75Mode','season75Install'])$(id).disabled=force||busy||!supported()||!!root.DeviceOperations?.current;for(const id of ['season75Choice','season75Apply','season75Read'])$(id).disabled=force||busy||!supported()||typeof appVersion==='undefined'||appVersion<0x50||!!root.DeviceOperations?.current;$('season75Stop').disabled=!busy;root.SeasonUpload75?.controls(force||busy||!!root.DeviceOperations?.current,!supported());}
  function say(text){$('season75Status').textContent=text;root.addLog?.('Đồng hồ bốn mùa: '+text);}
  function png(image,width){
@@ -150,19 +205,39 @@
   const url=URL.createObjectURL(new Blob([root.EPDResourceArchive.createZip(entries)],{type:'application/zip'})),a=document.createElement('a');a.href=url;a.download='epd75-album-backup-'+Date.now()+'.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
   return confirm('Đã yêu cầu tải bản sao album cũ. Hãy kiểm tra tệp ZIP trong thư mục tải về trước khi tiếp tục.\n\nĐể có chỗ cho bốn ảnh theo mùa, mỗi album còn tối đa hai ảnh. Sẽ giữ '+p.kept[0]+'/'+p.groups[0].length+' ảnh truyền và '+p.kept[1]+'/'+p.groups[1].length+' ảnh đồng hồ; các ảnh còn lại chỉ có trong bản sao. Tự đổi ảnh sẽ được tắt để anh/chị chọn lại.\n\nĐã có bản sao và đồng ý cài?');
  }
+ const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+ async function prepareImages(client,check,write){
+  const id=typeof bleDevice!=='undefined'?bleDevice?.id:null;
+  const key=id?'epd75_bundled_seasons_recovery_'+id:null;
+  let recovery=null;
+  if(key){
+   let saved;
+   try{saved=localStorage.getItem(key);}catch(_){}
+   if(saved){recovery=decode(saved);asset(recovery);}
+  }
+  const progress=(n,total)=>{$('season75Progress').value=n/total;};
+  const ok=await ensureBundled(client,decode(root.Season75Data),decode(root.ArtLandscapeData),
+   root.Season75LegacyDefaults||{},backupAndApprove,{
+    check,write,progress,stage:say,recovery,readProgress:progress,
+    snapshot:bytes=>{
+     if(!key)throw Error('Hãy kết nối lại đồng hồ trước khi lưu tranh.');
+     let binary='';for(const v of bytes)binary+=String.fromCharCode(v);
+     try{localStorage.setItem(key,btoa(binary));}
+     catch(_){throw Error('Trang chưa lưu được bản phục hồi. Hãy kiểm tra dung lượng trình duyệt rồi thử lại.');}
+     say('Đang lưu tranh Hạ và Đông mới…');
+    }
+   });
+  if(ok&&key){try{localStorage.removeItem(key);}catch(_){}}
+  return ok;
+ }
  async function install(openAfter=true){
   if(busy||root.DeviceOperations?.current)return;if(!supported()){say('Hãy cập nhật phần mềm đồng hồ trước.');return;}busy=true;controls();$('season75Progress').value=0;
   try{
-   const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-   const ok=await root.ExternalResourceInstaller.countdownOperation(async(client,check,write)=>{
-    const parts=await client.partitions();check();
-    if(album.compact(parts)){const i=await client.inspect(13);check();if(!i.code&&i.length>=48&&i.length+32<=target.size){const h=await client.readRange(target.offset+32,48);check();if(!codec.tag(h,'SAB1'))throw Error('Bộ ảnh đang lưu chưa hợp lệ.');h[0]=80;codec.directory(h,800,i.length);return true;}}
-    return ensure(client,decode(root.Season75Data),decode(root.ArtLandscapeData),backupAndApprove,check,write,(n,total)=>{$('season75Progress').value=n/total;},say);
-   });
-   if(!ok){say('Đã hủy. Album cũ chưa bị thay đổi.');return;}
+   const ok=await root.ExternalResourceInstaller.countdownOperation(prepareImages);
+   if(!ok){say('Đã hủy cài ảnh.');return;}
    $('season75Progress').value=1;
    if(openAfter&&!await root.sendTimeCommand(11,'Đồng hồ bốn mùa'))throw Error('Đã lưu ảnh nhưng chưa mở được đồng hồ. Hãy kết nối lại rồi chọn Đồng hồ bốn mùa.');
-   say(openAfter?'Đã mở đồng hồ bốn mùa. Ảnh riêng đã lưu được giữ nguyên. Bạn có thể tự động đổi theo tiết khí hoặc giữ một mùa yêu thích.':'Đã chuẩn bị bộ ảnh bốn mùa. Ảnh riêng đã lưu được giữ nguyên.');return true;
+   say(openAfter?'Đã mở đồng hồ bốn mùa. Chọn một mùa yêu thích hoặc để tranh đổi theo tiết khí.':'Đã chuẩn bị bộ ảnh bốn mùa.');return true;
   }catch(e){say('Chưa hoàn tất: '+e.message);root.ConsoleUI?.openLog();}
   finally{busy=false;controls();}
  }
@@ -172,8 +247,18 @@
   if(!supported()||appVersion<0x50){say('Cập nhật phần mềm đồng hồ để chọn mùa.');return;}
   busy=true;controls();
   try{
-   const value=Number($('season75Choice').value);say(save?'Đang lưu mùa đã chọn…':'Đang đọc mùa đã lưu…');
-   const actual=await root.ExternalResourceInstaller.countdownOperation((client,check,write)=>save?saveSelection(client,value,check,write):readSelection(client,check));
+   const value=Number($('season75Choice').value);
+   if(save&&(!Number.isInteger(value)||value<0||value>4))throw Error('Hãy chọn mùa trong danh sách.');
+   say(save?'Đang lưu mùa đã chọn…':'Đang đọc mùa đã lưu…');
+   const actual=await root.ExternalResourceInstaller.countdownOperation(async(client,check,write)=>{
+    if(!save)return readSelection(client,check);
+    $('season75Progress').value=0;
+    if(!await prepareImages(client,check,write))return null;
+    $('season75Progress').value=1;
+    say('Đang lưu mùa đã chọn…');
+    return saveSelection(client,value,check,write);
+   });
+   if(actual===null){say('Đã hủy cài ảnh.');return;}
    $('season75Choice').value=String(actual);
    if(save&&!await root.sendTimeCommand(11,'Đồng hồ bốn mùa'))throw Error('Đã lưu mùa. Kết nối lại rồi mở Đồng hồ bốn mùa.');
    const names=['Tự động theo tiết khí','Mùa Xuân','Mùa Hạ','Mùa Thu','Mùa Đông'];say((save?'Đã lưu: ':'Đang dùng: ')+names[actual]+'.');

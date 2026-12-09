@@ -166,7 +166,7 @@
       const first=148+view(bytes).getUint32(8,true);
       if(bytes.length>first){
         const h=bytes.subarray(first,first+8),n=h.length===8?view(h).getUint32(4,true):0;
-        if(![68,66,80,49].every((v,i)=>h[i]===v)||n<3860||bytes.length!==first+8+n||![80,72,84,50,1,0,32,3,224,1,2,0,0,0,0,0].every((v,i)=>bytes[first+8+i]===v))fail('Dữ liệu đồng hồ tổng hợp chưa đầy đủ');
+        if(![68,66,80,49].every((v,i)=>h[i]===v)||n<3860||bytes.length!==first+8+n||![80,72,84,50,1,0,32,3,224,1,2,0,0,0,0,0].every((v,i)=>bytes[first+8+i]===v||(i===5&&bytes[first+8+i]===1)))fail('Dữ liệu đồng hồ tổng hợp chưa đầy đủ');
         bytes=bytes.slice(0,first);
       }
     }

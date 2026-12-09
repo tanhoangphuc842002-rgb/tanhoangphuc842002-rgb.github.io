@@ -17,7 +17,7 @@
     if (original.revision === 0xffffffff) throw new Error('字体资源版本已用尽，请先重新安装资源');
     const sourceFonts=builder.decodeFonts(original.payload),rounded=sourceFonts.rounded;
     if(sourceFonts.annotation14&&!nextFonts.annotation14){nextFonts.annotation14=sourceFonts.annotation14;nextFonts.annotation14Length=sourceFonts.annotation14Length;}
-    if(sourceFonts.digital)nextFonts.digital=sourceFonts.digital;
+    if(sourceFonts.digital&&!nextFonts.digital)nextFonts.digital=sourceFonts.digital;
     if(rounded)nextFonts.rounded=rounded;
     const bytes = builder.wrap(PARTITION, builder.encodeFonts(nextFonts), original.revision + 1);
     store.validateTarget(store.parsePackage(bytes), partitions);
@@ -121,7 +121,14 @@
     try { installedFonts = builder.decodeFonts(installed.payload); }
     catch (_) { return { bytes: incomingBytes, added: [], repair: true }; }
     const result = fonts.mergeFonts(incomingFonts, installedFonts, { preserveCustom: options.preserveCustom !== false });
-    if (!result.added.length && !result.customPreserved) return { bytes: incomingBytes, added: [] };
+    const picture = node ? require('./dashboard_photo75') : root.DashboardPhoto75;
+    const keepPicture = picture?.hasCustom(installedFonts.digital);
+    if (keepPicture) {
+      result.fonts.digital = incomingFonts.digital
+        ? picture.replaceCrop(incomingFonts.digital, picture.readCrop(installedFonts.digital), true)
+        : installedFonts.digital;
+    }
+    if (!keepPicture && !result.added.length && !result.customPreserved) return { bytes: incomingBytes, added: [] };
     const original = { ...incoming, revision: Math.max(incoming.revision, installed.revision) };
     return { bytes: updatedPackage(original, result.fonts, partitions), added: result.added, customPreserved: result.customPreserved };
   }
