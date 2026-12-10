@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <script>window.DHQuickSetupMode=true;</script>
-<link rel="stylesheet" href="quick.css?v=1.3.0">
+<link rel="stylesheet" href="quick.css?v=1.3.2">
     <meta name="epd-web-release" content="62.56">
     <meta charset="utf-8">
     <meta http-equiv="content-type" content="text/html; charset=utf-8">
@@ -1320,8 +1320,8 @@
             <button id="clock-image-tab-button" class="tab-button" data-tab="tab-clock-image">Đồng hồ và ảnh</button>
             <button class="tab-button" data-tab="tab-vn-todo">Việc cần làm</button>
             <button class="tab-button" data-tab="tab-date-marks" style="min-width:200px">Đánh dấu ngày tháng</button>
-            <a id="clock42-button" class="tab-button clock75-direct-link" href="clock42/index.html?v=62.51">Đồng hồ 4.2</a>
-            <a id="clock75-original-button" class="tab-button clock75-direct-link" href="clock75/html/index.html?v=5.40.1">Đồng hồ 7.5</a>
+            <a id="clock42-button" class="tab-button clock75-direct-link" href="../clock42/index.html?v=62.51">Đồng hồ 4.2</a>
+            <a id="clock75-original-button" class="tab-button clock75-direct-link" href="../clock75/html/index.html?v=5.40.1">Đồng hồ 7.5</a>
             <button id="dfu-tab-button" class="tab-button" data-tab="tab-dfu">Settings</button>
             <button class="tab-button" data-tab="tab-led-effects">Đèn / hiệu ứng</button>
         </div>
@@ -3410,6 +3410,7 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
             da14585ModeSwitchBusy = false;
             const protocolLabel = document.getElementById('device-protocol');
             if (protocolLabel) protocolLabel.textContent = t('Device: not connected');
+            window.EpdDfu?.refresh();
             updateImageDeviceDetection();
             updateClockImageAvailability();
             document.getElementById("log").value = '';
@@ -5257,6 +5258,7 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
         }
         function setDetectedProtocol(protocol) {
             deviceProtocol = protocol;
+            window.EpdDfu?.refresh();
             if (protocol === PROTOCOL_NRF52) restoreVerifiedNrf52PanelProfile();
             updateSleepScheduleInputMode();
             const name = protocol === PROTOCOL_NRF52 ? 'nRF52' : 'DA14585';
@@ -5541,6 +5543,7 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
                         updateWeekStartStatus('Đã nhận diện thiết bị; đang chờ gửi lựa chọn ngày đầu tuần.');
                     }
                 }
+                window.EpdDfu?.refresh();
                 const panelLabel = nrf52PanelProfile === 0x21 ? ', panel: 2.13' :
                     nrf52PanelProfile === 0x29 ? ', panel: 2.9' : '';
                 addLog(`> nRF52 model ${nrf52ModelId}${panelLabel}, current mode: ${nrf52DisplayMode}`);
@@ -7171,10 +7174,10 @@ function toggleSwitch(e) {
 <script src="secure-dfu-package.js?v=v62.24&quick=1.3.0"></script>
 <script src="secure-dfu.js?v=v62.24&quick=1.3.0"></script>
 <script src="ota-verifier.js?v=v62.24&quick=1.3.0"></script>
-<script src="ota-dual-update.js?v=v62.24&quick=1.3.0"></script>
+<script src="../ota-dual-update.js?v=v63.05&quick=1.3.0"></script>
 <script src="update-entry.js?v=v62.24&quick=1.3.0"></script>
 <script src="ota-original75.js?v=5.40&quick=1.3.0"></script>
-<script src="../ota-auto-update.js?v=v63.04&quick=1.3.5"></script>
+<script src="../ota-auto-update.js?v=v63.05&quick=1.3.5"></script>
 <script src="countdown-nrf52.js?v=v62.24&quick=1.3.0"></script>
 <script src="countdown-da14585.js?v=v62.24&quick=1.3.0"></script>
 <script src="led-effects.js?v=v62.56&quick=1.3.0"></script>
@@ -7235,6 +7238,7 @@ function toggleSwitch(e) {
       <button id="q-reconnect" type="button" disabled title="Kết nối lại đồng hồ vừa chọn trong phiên này"><i data-lucide="rotate-cw" aria-hidden="true"></i>Kết nối lại</button>
       <button id="q-install" type="button" disabled><i data-lucide="package" aria-hidden="true"></i>Cài tài nguyên</button>
       <button id="q-sync" type="button" disabled><i data-lucide="clock-arrow-up" aria-hidden="true"></i>Đồng bộ giờ</button>
+      <a id="q-firmware-update" class="q-update-link" data-no-i18n href="../#tab-dfu"><i data-lucide="download" aria-hidden="true"></i>Cập nhật phần mềm</a>
       <button id="q-disconnect" type="button" disabled><i data-lucide="unplug" aria-hidden="true"></i>Ngắt kết nối</button>
     </div>
     <section class="q-history"><div class="q-section-title"><h2>Thiết bị vừa cài</h2><button id="q-clear" class="q-icon-button" type="button" title="Xóa danh sách phiên này" aria-label="Xóa danh sách phiên này"><i data-lucide="list-x" aria-hidden="true"></i></button></div>

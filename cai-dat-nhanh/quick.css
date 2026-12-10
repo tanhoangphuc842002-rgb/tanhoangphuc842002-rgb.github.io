@@ -7,10 +7,10 @@ html, body { margin: 0 !important; padding: 0 !important; background: #f5f7f8 !i
 #quick-app h1, #quick-app h2, #quick-app p, #quick-app ol, #quick-app ul { margin: 0; padding: 0; }
 #quick-app h1 { font-size: 23px; line-height: 1.3; font-weight: 700; color: #202829; }
 #quick-app h2 { font-size: 15px; line-height: 1.5; color: #202829; }
-#quick-app button { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: 8px; width: auto; min-height: 40px; padding: 9px 13px; margin: 0; border: 1px solid #ccd6d8; border-radius: 5px; background: #fff; color: #293538; font: 600 14px/1.4 Arial, sans-serif; cursor: pointer; box-shadow: none; transition: background .12s; white-space: normal; }
-#quick-app button:hover:not(:disabled) { background: #eff4f5; transform: none; }
+#quick-app button, #quick-app .q-update-link { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: 8px; width: auto; min-height: 40px; padding: 9px 13px; margin: 0; border: 1px solid #ccd6d8; border-radius: 5px; background: #fff; color: #293538; font: 600 14px/1.4 Arial, sans-serif; cursor: pointer; box-shadow: none; transition: background .12s; white-space: normal; }
+#quick-app button:hover:not(:disabled), #quick-app .q-update-link:hover { background: #eff4f5; transform: none; }
 #quick-app button:disabled { opacity: .45; cursor: not-allowed; }
-#quick-app button:focus-visible, #quick-app summary:focus-visible { outline: 3px solid #91c1ed; outline-offset: 3px; }
+#quick-app button:focus-visible, #quick-app .q-update-link:focus-visible, #quick-app summary:focus-visible { outline: 3px solid #91c1ed; outline-offset: 3px; }
 #quick-app svg { width: 18px; height: 18px; flex-shrink: 0; }
 #quick-app .q-header { background: #fff; border-bottom: 1px solid #dce3e5; padding: 18px max(22px, calc((100% - 960px)/2)); display: flex; gap: 16px; align-items: center; justify-content: space-between; }
 #quick-app .q-brand { display: flex; align-items: center; gap: 12px; }
@@ -50,8 +50,9 @@ html, body { margin: 0 !important; padding: 0 !important; background: #f5f7f8 !i
 #quick-app .q-primary:hover:not(:disabled) { background: #105b47; }
 #quick-app .q-danger { color: #a23b35; border-color: #d6b7b5; }
 #quick-app #q-count { margin-left: auto; font-size: 12px; color: #738287; }
+#quick-app .q-update-link { text-decoration: none; }
 #quick-app .q-manual { display: flex; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid #d7e0e2; padding-bottom: 24px; }
-#quick-app .q-manual button { font-size: 13px; min-height: 36px; padding: 7px 12px; }
+#quick-app .q-manual button, #quick-app .q-manual .q-update-link { font-size: 13px; min-height: 36px; padding: 7px 12px; }
 #quick-app .q-history { padding: 20px 0; }
 #quick-app .q-section-title { display: flex; align-items: center; justify-content: space-between; }
 #quick-app .q-icon-button { width: 32px; min-height: 32px; height: 32px; padding: 6px; background: transparent; }
@@ -77,6 +78,6 @@ html, body { margin: 0 !important; padding: 0 !important; background: #f5f7f8 !i
   #quick-app .q-primary { flex: 1; }
   #quick-app #q-count { width: 100%; margin: 0; }
   #quick-app .q-manual { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
-  #quick-app .q-manual button { min-width: 0; padding: 8px; }
+  #quick-app .q-manual button, #quick-app .q-manual .q-update-link { min-width: 0; padding: 8px; }
   #quick-app #q-disconnect { grid-column: 1 / -1; }
 }

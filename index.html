@@ -3578,6 +3578,7 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
             da14585ModeSwitchBusy = false;
             const protocolLabel = document.getElementById('device-protocol');
             if (protocolLabel) protocolLabel.textContent = t('Device: not connected');
+            window.EpdDfu?.refresh();
             updateImageDeviceDetection();
             updateClockImageAvailability();
             document.getElementById("log").value = '';
@@ -5438,6 +5439,7 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
         }
         function setDetectedProtocol(protocol) {
             deviceProtocol = protocol;
+            window.EpdDfu?.refresh();
             if (protocol === PROTOCOL_NRF52) restoreVerifiedNrf52PanelProfile();
             updateSleepScheduleInputMode();
             const name = protocol === PROTOCOL_NRF52 ? 'nRF52' : 'DA14585';
@@ -5723,6 +5725,7 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
                         updateWeekStartStatus('Đã nhận diện thiết bị; đang chờ gửi lựa chọn ngày đầu tuần.');
                     }
                 }
+                window.EpdDfu?.refresh();
                 const panelLabel = nrf52PanelProfile === 0x21 ? ', panel: 2.13' :
                     nrf52PanelProfile === 0x29 ? ', panel: 2.9' : '';
                 addLog(`> nRF52 model ${nrf52ModelId}${panelLabel}, current mode: ${nrf52DisplayMode}`);
@@ -7353,10 +7356,10 @@ function toggleSwitch(e) {
 <script src="secure-dfu-package.js?v=v62.24"></script>
 <script src="secure-dfu.js?v=v62.24"></script>
 <script src="ota-verifier.js?v=v62.24"></script>
-<script src="ota-dual-update.js?v=v62.24"></script>
+<script src="ota-dual-update.js?v=v63.05"></script>
 <script src="update-entry.js?v=v62.24"></script>
 <script src="ota-original75.js?v=5.53"></script>
-<script src="ota-auto-update.js?v=v63.04"></script>
+<script src="ota-auto-update.js?v=v63.05"></script>
 <script src="countdown-nrf52.js?v=v62.24"></script>
 <script src="countdown-da14585.js?v=v62.24"></script>
 <script src="led-effects.js?v=v62.86"></script>
