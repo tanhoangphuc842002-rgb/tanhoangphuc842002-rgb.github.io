@@ -13,13 +13,13 @@
     },
     {
       "id": "noce213",
-      "label": "2.13 no CE v19.39",
+      "label": "2.13 no CE v19.62",
       "model": 530,
       "resource_profile": 33,
-      "version": 385,
-      "release": "v19.39",
-      "url": "updates/DH_no_CE_213_v19.39_V10_ALL_CLOCKS_OTA385_encrypted.zip",
-      "sha256": "59d20155645dbab7728bd3454330c605bb3e8c093b9a4a2d08ff339f332b6829"
+      "version": 445,
+      "release": "v19.62",
+      "url": "updates/DH_no_CE_213_v19.62_DON_BONG_CAC_MAT_OTA445_encrypted.zip",
+      "sha256": "c579b14c83564528d696a8d849d31f90dabfb345f7a1d3b1977182ab2a0a9973"
     },
     {
       "id": "ce290",
@@ -33,13 +33,13 @@
     },
     {
       "id": "noce290",
-      "label": "2.9 no CE v7.37",
+      "label": "2.9 no CE v7.48",
       "model": 658,
       "resource_profile": 41,
-      "version": 389,
-      "release": "v7.37",
-      "url": "updates/DH_290_no_CE_v7.37_V10_EVENT_HOLD_OTA389_encrypted.zip",
-      "sha256": "51187539d971d3aa46d0d44b89820e765cae401cb5a3fb4c2ad99af1aa2ad800"
+      "version": 446,
+      "release": "v7.48",
+      "url": "updates/DH_290_no_CE_v7.48_DON_BONG_CAC_MAT_OTA446_encrypted.zip",
+      "sha256": "61d0e8f694a4fef1aabc69ef8a106737cd4deb2911e97a3c9139924525a1b723"
     }
   ]
 }
