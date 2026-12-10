@@ -322,7 +322,8 @@ $('vn-go-connect').onclick=()=>navigate('tab-settings');
 /* Task navigation stays in its own tab. */
 $('vn-setup-check').onclick=()=>action(async()=>{await probe();if(cap[8])throw Error('Có lần cài đặt chưa hoàn tất. Mở Trợ giúp cài đặt để thử lại.');setupStatus(!cap[7]?'Chưa cài đặt. Bấm Cài đặt đồng hồ để bắt đầu.':eventSupport()&&!await bundleMatches(clockBundle())?'Có dữ liệu mới. Bấm Cài đặt đồng hồ để cập nhật.':'Dữ liệu đã sẵn sàng. Bạn có thể sử dụng đồng hồ.');},true);
 function needsInstallRecovery(){
- return resourceProfile()===0x21&&nrf52FirmwareVersion===370;
+ return (resourceProfile()===0x21&&nrf52FirmwareVersion===370)||
+        (resourceProfile()===0x29&&nrf52FirmwareVersion===372);
 }
 async function probeForInstall(){
  const recover=needsInstallRecovery();
