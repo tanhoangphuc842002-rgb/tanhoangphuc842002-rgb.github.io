@@ -321,7 +321,25 @@ $('vn-go-setup').onclick=()=>navigate('tab-dfu');
 $('vn-go-connect').onclick=()=>navigate('tab-settings');
 /* Task navigation stays in its own tab. */
 $('vn-setup-check').onclick=()=>action(async()=>{await probe();if(cap[8])throw Error('Có lần cài đặt chưa hoàn tất. Mở Trợ giúp cài đặt để thử lại.');setupStatus(!cap[7]?'Chưa cài đặt. Bấm Cài đặt đồng hồ để bắt đầu.':eventSupport()&&!await bundleMatches(clockBundle())?'Có dữ liệu mới. Bấm Cài đặt đồng hồ để cập nhật.':'Dữ liệu đã sẵn sàng. Bạn có thể sử dụng đồng hồ.');},true);
-$('vn-install').onclick=()=>action(()=>installUnified(false),true);
+function needsInstallRecovery(){
+ return resourceProfile()===0x21&&nrf52FirmwareVersion===370;
+}
+async function probeForInstall(){
+ const recover=needsInstallRecovery();
+ try{return await probe({readiness:true,language:!recover});}
+ catch(error){
+  if(!recover||error.operation!==0||![1,2].includes(error.deviceStatus))throw error;
+  cap=null;return null;
+ }
+}
+async function installClock(){
+ return needsInstallRecovery()?recoverClock():installUnified(false);
+}
+$('vn-install').onclick=()=>action(async()=>{
+ if(needsInstallRecovery()&&(await probeForInstall())?.[8])
+  throw Error('Có lần cài đặt chưa hoàn tất. Mở Trợ giúp cài đặt → Thử lại lần cài bị ngắt.');
+ await installClock();
+},true);
 function recoverySupported(){return (resourceProfile()===0x21&&[219,220,223,224,227,228,229,232,233,236,237,242,243,246,247,250,251,254,255,256,257,258,259,260,261,262,263,264,266,268,270,272,274,276,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,333,334,335,336,337,338,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373].includes(nrf52FirmwareVersion))||(resourceProfile()===0x29&&[221,222,225,226,230,231,234,235,238,239,244,241,245,248,249,252,253,254,255,256,257,258,259,260,261,262,263,264,266,268,270,272,274,276,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,333,334,335,336,337,338,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373].includes(nrf52FirmwareVersion));}
 async function recoverClock(){
  connection();
@@ -341,7 +359,7 @@ async function recoverClock(){
   setupStatus('Đã khôi phục và mở lại đồng hồ. Không phải cài lại dữ liệu; ảnh và nội dung đã lưu được giữ nguyên. Hãy cài giờ hiện tại nếu vừa thay pin.');return;
  }
  if(r[10]&0xfc)throw Error('Bộ nhớ đang có bảo vệ ghi. Chưa thay đổi dữ liệu hoặc tự gỡ bảo vệ. Gửi nhật ký cho nơi bán.');
- setupStatus('Đã liên lạc được với bộ nhớ, nhưng tài nguyên chưa đầy đủ hoặc chưa phù hợp. Web sẽ hỏi trước khi cập nhật dữ liệu.');
+ setupStatus(needsInstallRecovery()?'Đã nhận bộ nhớ. Đang chuẩn bị kiểm tra và cài bộ dữ liệu phù hợp.':'Đã liên lạc được với bộ nhớ, nhưng tài nguyên chưa đầy đủ hoặc chưa phù hợp. Web sẽ hỏi trước khi cập nhật dữ liệu.');
  await installUnified(false);same();
 }
 $('vn-flash-recover').onclick=async()=>{
