@@ -3,22 +3,22 @@
   "products": [
     {
       "id": "ce213",
-      "label": "2.13 CE v20.51",
+      "label": "2.13 CE v20.52",
       "model": 529,
-      "version": 448,
-      "release": "v20.51",
-      "url": "updates/DH_CE_213_v20.51_7_DOAN_OTA448_encrypted.zip",
-      "sha256": "09b43fbfca8c88e484a524dab926d7bfb79e7f0b6285a70f3ba13367db52f65a",
+      "version": 452,
+      "release": "v20.52",
+      "url": "updates/DH_CE_213_v20.52_DIGITAL_OTA452_encrypted.zip",
+      "sha256": "7db02e2b6e9d7ee530ba6eedf457e2d06259ffd127ddfb0bb638916e77e65240",
       "resource_profile": 33
     },
     {
       "id": "noce213",
-      "label": "2.13 no CE v19.63",
+      "label": "2.13 no CE v19.64",
       "model": 530,
-      "version": 449,
-      "release": "v19.63",
-      "url": "updates/DH_no_CE_213_v19.63_7_DOAN_OTA449_encrypted.zip",
-      "sha256": "1dc771f884075d5efb868e8d58d47cb54192658bffc707d32c3bcbf4d555fc7b",
+      "version": 453,
+      "release": "v19.64",
+      "url": "updates/DH_no_CE_213_v19.64_DIGITAL_OTA453_encrypted.zip",
+      "sha256": "9c2470ef69e34bd9a381e4269e5ba50c201eb693fc52c7b1b27bb2a659dc0b79",
       "resource_profile": 33
     },
     {

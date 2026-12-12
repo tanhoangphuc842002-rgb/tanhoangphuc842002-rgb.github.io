@@ -27,13 +27,13 @@ function calendar3Supported(){
 }
 const bigRow={name:"Đồng hồ",description:"Giờ lớn nằm ngang và ngày tháng bên dưới.",modes:[13,7]};
 const segmentRow = {
- name: 'Đồng hồ 7 đoạn',
+ name: 'Đồng hồ digital',
  description: 'Hai số giờ màu đỏ, phút màu đen. Bốn ký tự cuối của tên thiết bị nằm cạnh mức pin.',
  modes: [19, 19]
 };
 function segmentSupported() {
  const build = typeof nrf52ReportedFirmwareVersion === 'undefined' ? 0 : nrf52ReportedFirmwareVersion;
- return nrf52PanelProfile === 0x21 && [448, 449].includes(build) ||
+ return nrf52PanelProfile === 0x21 && [448, 449, 452, 453].includes(build) ||
         nrf52PanelProfile === 0x29 && [450, 451].includes(build);
 }
 function availableRows() {
@@ -58,7 +58,7 @@ function preview(){const n=Number($('clock-face-select').value),row=availableRow
   const image = $('clock-face-preview');
   const size = device().big ? '290' : '213';
   image.style.maxWidth = '100%';
-  image.src = new URL('seven-segment-' + size + '.png?v=63.07', previewBase).href;
+  image.src = new URL('seven-segment-' + size + '.png?v=63.08', previewBase).href;
   image.alt = label(row) + ' — hình minh họa';
   $('clock-face-preview-status').textContent = '';
   $('clock-face-description').textContent = row.description;
