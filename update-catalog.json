@@ -3,43 +3,43 @@
   "products": [
     {
       "id": "ce213",
-      "label": "CE 2.13 v20.50",
+      "label": "2.13 CE v20.51",
       "model": 529,
-      "version": 370,
-      "release": "v20.50",
-      "url": "updates/DH_CE_213_v20.50_LED_ALARM_OTA370_encrypted.zip",
-      "sha256": "70229744347672278d283adcbc9ac68ad59e8334e3fddcf6ff8cc0479f05210a",
+      "version": 448,
+      "release": "v20.51",
+      "url": "updates/DH_CE_213_v20.51_7_DOAN_OTA448_encrypted.zip",
+      "sha256": "09b43fbfca8c88e484a524dab926d7bfb79e7f0b6285a70f3ba13367db52f65a",
       "resource_profile": 33
     },
     {
       "id": "noce213",
-      "label": "2.13 no CE v19.62",
+      "label": "2.13 no CE v19.63",
       "model": 530,
-      "resource_profile": 33,
-      "version": 445,
-      "release": "v19.62",
-      "url": "updates/DH_no_CE_213_v19.62_DON_BONG_CAC_MAT_OTA445_encrypted.zip",
-      "sha256": "c579b14c83564528d696a8d849d31f90dabfb345f7a1d3b1977182ab2a0a9973"
+      "version": 449,
+      "release": "v19.63",
+      "url": "updates/DH_no_CE_213_v19.63_7_DOAN_OTA449_encrypted.zip",
+      "sha256": "1dc771f884075d5efb868e8d58d47cb54192658bffc707d32c3bcbf4d555fc7b",
+      "resource_profile": 33
     },
     {
       "id": "ce290",
-      "label": "CE 2.9 v19.33",
+      "label": "2.9 CE v19.34",
       "model": 657,
-      "version": 372,
-      "release": "v19.33",
-      "url": "updates/DH_290_CE_v19.33_LED_ALARM_OTA372_encrypted.zip",
-      "sha256": "705d6e24e32b63e2afe46b3a7ed947767c6e45b119ba9376dec1e0f119aeb659",
+      "version": 450,
+      "release": "v19.34",
+      "url": "updates/DH_290_CE_v19.34_7_DOAN_OTA450_encrypted.zip",
+      "sha256": "e3de6017059e4ea8a8c2a24f1df11da2e8f3e3ac23eb85b9a49cd791128cb2cd",
       "resource_profile": 41
     },
     {
       "id": "noce290",
-      "label": "2.9 no CE v7.48",
+      "label": "2.9 no CE v7.49",
       "model": 658,
-      "resource_profile": 41,
-      "version": 446,
-      "release": "v7.48",
-      "url": "updates/DH_290_no_CE_v7.48_DON_BONG_CAC_MAT_OTA446_encrypted.zip",
-      "sha256": "61d0e8f694a4fef1aabc69ef8a106737cd4deb2911e97a3c9139924525a1b723"
+      "version": 451,
+      "release": "v7.49",
+      "url": "updates/DH_290_no_CE_v7.49_7_DOAN_OTA451_encrypted.zip",
+      "sha256": "957e1fa6cbdf2b74eb4e46c5d7407182cda37a402b65cfa7f2f6b1306312a638",
+      "resource_profile": 41
     }
   ]
 }
