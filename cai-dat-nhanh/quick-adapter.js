@@ -67,15 +67,14 @@
     async sync(expected) {
       const device = requireDevice(expected);
       if (new Date().getTimezoneOffset() % 60 !== 0) throw Error('Firmware này chỉ nhận múi giờ nguyên giờ. Chưa gửi ngày giờ.');
-      // This protocol acknowledges GATT writes, not RTC readback.
-      // Probe readiness after rendering; do not INIT again or save week_start.
       return window.VNTransport.run(async () => {
         const ready = await window.VNTransport.probeBasic();
         if (!ready[7] || ready[8]) throw Error('Hãy cài tài nguyên hoàn tất trước khi đồng bộ giờ.');
         requireDevice(device.id);
+        if (window.countdownOperationBusy) throw Error('Đang cài đếm ngược. Chưa gửi ngày giờ.');
         await setTime({skipWeekStart: true});
-        await window.VNTransport.probeBasic();
-        requireDevice(device.id);
+        // SET_TIME can start a redraw. A flash probe here is not RTC readback
+        // and a missing probe reply would force the transport to disconnect.
         return {sent: true, at: new Date().toISOString(), timezone: -new Date().getTimezoneOffset()};
       });
     },
