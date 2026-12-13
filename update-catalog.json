@@ -13,12 +13,12 @@
     },
     {
       "id": "noce213",
-      "label": "2.13 no CE v19.64",
+      "label": "2.13 no CE v19.67",
       "model": 530,
-      "version": 453,
-      "release": "v19.64",
-      "url": "updates/DH_no_CE_213_v19.64_DIGITAL_OTA453_encrypted.zip",
-      "sha256": "9c2470ef69e34bd9a381e4269e5ba50c201eb693fc52c7b1b27bb2a659dc0b79",
+      "version": 458,
+      "release": "v19.67",
+      "url": "updates/DH_no_CE_213_v19.67_DON_PHUT_CAC_MAT_OTA458_encrypted.zip",
+      "sha256": "72c81a97aaeebcc840858b8955c499b719f1604a79467a2a4f5afb3ec2092827",
       "resource_profile": 33
     },
     {
@@ -33,12 +33,12 @@
     },
     {
       "id": "noce290",
-      "label": "2.9 no CE v7.49",
+      "label": "2.9 no CE v7.54",
       "model": 658,
-      "version": 451,
-      "release": "v7.49",
-      "url": "updates/DH_290_no_CE_v7.49_7_DOAN_OTA451_encrypted.zip",
-      "sha256": "957e1fa6cbdf2b74eb4e46c5d7407182cda37a402b65cfa7f2f6b1306312a638",
+      "version": 461,
+      "release": "v7.54",
+      "url": "updates/DH_290_no_CE_v7.54_DON_PHUT_CAC_MAT_OTA461_encrypted.zip",
+      "sha256": "c35557547e52e071ee5b1d8b0a911916fff6f2af31252f5c90a38cc20b05e1ea",
       "resource_profile": 41
     }
   ]

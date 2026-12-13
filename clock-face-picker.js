@@ -33,8 +33,8 @@ const segmentRow = {
 };
 function segmentSupported() {
  const build = typeof nrf52ReportedFirmwareVersion === 'undefined' ? 0 : nrf52ReportedFirmwareVersion;
- return nrf52PanelProfile === 0x21 && [448, 449, 452, 453].includes(build) ||
-        nrf52PanelProfile === 0x29 && [450, 451].includes(build);
+ return nrf52PanelProfile === 0x21 && [448, 449, 452, 453, 454, 456, 458].includes(build) ||
+        nrf52PanelProfile === 0x29 && [450, 451, 455, 457, 459, 460, 461].includes(build);
 }
 function availableRows() {
  const faces = standardRows();
