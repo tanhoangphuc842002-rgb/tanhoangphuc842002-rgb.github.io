@@ -3,42 +3,42 @@
   "products": [
     {
       "id": "ce213",
-      "label": "2.13 CE v20.52",
+      "label": "2.13 CE v20.56",
       "model": 529,
-      "version": 452,
-      "release": "v20.52",
-      "url": "updates/DH_CE_213_v20.52_DIGITAL_OTA452_encrypted.zip",
-      "sha256": "7db02e2b6e9d7ee530ba6eedf457e2d06259ffd127ddfb0bb638916e77e65240",
+      "version": 474,
+      "release": "v20.56",
+      "url": "updates/DH_CE_213_v20.56_KIM_MAU_A_OTA474_encrypted.zip",
+      "sha256": "c881425403419cf7eea73f561064cf7e219219b944105337103c6a377f971142",
       "resource_profile": 33
     },
     {
       "id": "noce213",
-      "label": "2.13 no CE v19.67",
+      "label": "2.13 no CE v19.71",
       "model": 530,
-      "version": 458,
-      "release": "v19.67",
-      "url": "updates/DH_no_CE_213_v19.67_DON_PHUT_CAC_MAT_OTA458_encrypted.zip",
-      "sha256": "72c81a97aaeebcc840858b8955c499b719f1604a79467a2a4f5afb3ec2092827",
+      "version": 475,
+      "release": "v19.71",
+      "url": "updates/DH_no_CE_213_v19.71_KIM_MAU_A_OTA475_encrypted.zip",
+      "sha256": "f461eb6b8a96ad165d687ef8010544eebf8ffa8246b84d0dc9f2f8e5a47ef135",
       "resource_profile": 33
     },
     {
       "id": "ce290",
-      "label": "2.9 CE v19.34",
+      "label": "2.9 CE v19.38",
       "model": 657,
-      "version": 450,
-      "release": "v19.34",
-      "url": "updates/DH_290_CE_v19.34_7_DOAN_OTA450_encrypted.zip",
-      "sha256": "e3de6017059e4ea8a8c2a24f1df11da2e8f3e3ac23eb85b9a49cd791128cb2cd",
+      "version": 476,
+      "release": "v19.38",
+      "url": "updates/DH_290_CE_v19.38_KIM_MAU_A_OTA476_encrypted.zip",
+      "sha256": "b005066c4347af76eac7ff9db67e46ce9cb94ec206b5cc1f9f1a09f8d3b4aa03",
       "resource_profile": 41
     },
     {
       "id": "noce290",
-      "label": "2.9 no CE v7.54",
+      "label": "2.9 no CE v7.58",
       "model": 658,
-      "version": 461,
-      "release": "v7.54",
-      "url": "updates/DH_290_no_CE_v7.54_DON_PHUT_CAC_MAT_OTA461_encrypted.zip",
-      "sha256": "c35557547e52e071ee5b1d8b0a911916fff6f2af31252f5c90a38cc20b05e1ea",
+      "version": 477,
+      "release": "v7.58",
+      "url": "updates/DH_290_no_CE_v7.58_KIM_MAU_A_OTA477_encrypted.zip",
+      "sha256": "358f7909c1e186110985308f3ccd98510cc22fda6c0e1e2294836ef0eda669e3",
       "resource_profile": 41
     }
   ]
