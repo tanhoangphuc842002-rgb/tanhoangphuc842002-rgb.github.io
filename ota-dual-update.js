@@ -149,7 +149,7 @@
   controls();
   if(busy||!images)return;
   if(window.VNDataBusy?.()||window.EpdAutoUpdate?.busy()||window.countdownOperationBusy||(typeof clockImageUploadBusy!=='undefined'&&clockImageUploadBusy)){status('Chờ thao tác hiện tại hoàn tất rồi cập nhật.');return;}
-  if(!navigator.bluetooth?.requestDevice){status('Dùng Chrome/Edge trên máy tính, Chrome trên Android hoặc Bluefy trên iPhone.');return;}
+  if(!navigator.bluetooth?.requestDevice){status('Để cập nhật, dùng Chrome hoặc Edge trên máy tính có Bluetooth, hoặc Chrome trên Android. Bluefy trên iPhone chỉ dùng để kết nối và điều khiển đồng hồ.');return;}
   busy=true;controls();let mark=null;
   try{
    const dfu=createDfu();

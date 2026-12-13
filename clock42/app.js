@@ -9,7 +9,14 @@ let weekStart = null, weekStartPending = null;
 const calendarModes = new Set([1, 2, 6, 8, 11, 17]);
 const weekStartLabel = value => value === 1 ? 'Thứ 2' : 'Chủ Nhật';
 const weekStartStatus = message => $('weekStartStatus').textContent = message;
-const weekStartReplySupported = () => [0xd5, 0xd6, 0xd7, 0xd8].includes(firmware);
+const weekStartReplySupported = () => firmware >= 213 && firmware <= 223;
+const clockRelease = {
+    206:'v1.42 no CE',207:'v1.43 no CE',208:'v1.44 no CE',209:'v1.45 no CE',
+    210:'v1.46 no CE',211:'v1.47 no CE',212:'v1.48 no CE',213:'v1.42.1 CE',
+    214:'v1.49 no CE',215:'v1.42.2 CE',216:'v1.50 no CE',217:'v1.42.3 CE',
+    218:'v1.42.4 CE',219:'v1.42.5 CE',220:'v1.42.6 CE',221:'v1.42.7 CE',
+    222:'v1.42.8 CE',223:'v1.51 no CE'
+};
 
 let device,gatt,ch,pending,seq=0,busy=false,cap=null,session=0,currentMode=null,firmware=0,actionId=0;
 const bytes=Uint8Array.from(atob(Font420Bundle.bytes),c=>c.charCodeAt(0));
@@ -30,7 +37,7 @@ function customerError(error) {
     return 'Kiểm tra kết nối với đồng hồ rồi thử lại.';
 }
 function status(t){$('status').textContent=t;log(t);}
-function controls(){const ok=!!gatt?.connected&&!!cap;for(const id of ['install','check','show','calendar','bigClock','sync'])$(id).disabled=!ok||busy;$('bigClock').disabled=!ok||busy||firmware<0xa4;for(const id of ['art1','artCalendar','art2','common','pictureTear','readTasks','saveTasks','openTasks','taskView'])$(id).disabled=!ok||busy||firmware<0xac||!cap?.ready||cap.crc!==Font420Bundle.crc32;for(const id of ['countdown','saveCountdown','readCountdown']) $(id).disabled=!ok||busy||firmware<0xb1||!cap.ready||cap.crc!==Font420Bundle.crc32;$('connect').disabled=busy||!!gatt?.connected;
+function controls(){const ok=!!gatt?.connected&&!!cap;for(const id of ['install','check','calendar','bigClock','sync'])$(id).disabled=!ok||busy;$('bigClock').disabled=!ok||busy||firmware<0xa4;for(const id of ['art1','artCalendar','art2','common','pictureTear','readTasks','saveTasks','openTasks','taskView'])$(id).disabled=!ok||busy||firmware<0xac||!cap?.ready||cap.crc!==Font420Bundle.crc32;for(const id of ['countdown','saveCountdown','readCountdown']) $(id).disabled=!ok||busy||firmware<0xb1||!cap.ready||cap.crc!==Font420Bundle.crc32;$('connect').disabled=busy||!!gatt?.connected;
  $('weekStart').disabled = !ok || busy;
  $('reconnect').disabled=busy||!device;
  window.photoControls?.();
@@ -88,7 +95,7 @@ async function connect420(selected){
     try { const reply = await exchangeWeekStart(Uint8Array.of(0x21)); showWeekStart(reply[2]); }
     catch (error) { serviceLog('Chưa đọc được ngày đầu tuần: '+customerError(error)); }
  }
- status('Đã kết nối Đồng hồ 4.2 · Phần mềm '+(version[0]===0xd7?'v1.42.2':version[0]===0xd8?'v1.50':version[0]===0xd5?'v1.42.1':version[0]===0xd6?'v1.49':version[0]>0xc0?'#'+version[0]:version[0]===0xc0?'v1.28':version[0]===0xbf?'v1.27':version[0]===0xbe?'v1.26':version[0]===0xbd?'v1.25':version[0]===0xbc?'v1.24':version[0]===0xbb?'v1.23':version[0]===0xba?'v1.22':version[0]===0xb9?'v1.21':version[0]===0xb8?'v1.20':version[0]===0xb7?'v1.19':version[0]===0xb6?'v1.18':version[0]===0xb5?'v1.17.1':version[0]===0xb4?'v1.17':version[0]===0xb3?'v1.16':version[0]===0xb2?'v1.15':version[0]===0xb1?'v1.14':version[0]===0xb0?'v1.13':version[0]===0xaf?'v1.12':version[0]===0xae?'v1.11':version[0]===0xad?'v1.10':version[0]===0xac?'v1.9':version[0]===0xab?'v1.8.2':version[0]===0xaa?'v1.8.1':version[0]===0xa9?'v1.8':version[0]===0xa8?'v1.7':version[0]===0xa7?'v1.6':version[0]===0xa6?'v1.5.1':version[0]===0xa5?'v1.5':version[0]===0xa4?'v1.4':version[0]===0xa3?'v1.3':version[0]===0xa2?'v1.2':version[0]===0xa1?'v1.1':'v1.0')+'.');
+ status('Đã kết nối Đồng hồ 4.2 · Phần mềm '+(clockRelease[firmware] || (version[0]>0xc0?'#'+version[0]:version[0]===0xc0?'v1.28':version[0]===0xbf?'v1.27':version[0]===0xbe?'v1.26':version[0]===0xbd?'v1.25':version[0]===0xbc?'v1.24':version[0]===0xbb?'v1.23':version[0]===0xba?'v1.22':version[0]===0xb9?'v1.21':version[0]===0xb8?'v1.20':version[0]===0xb7?'v1.19':version[0]===0xb6?'v1.18':version[0]===0xb5?'v1.17.1':version[0]===0xb4?'v1.17':version[0]===0xb3?'v1.16':version[0]===0xb2?'v1.15':version[0]===0xb1?'v1.14':version[0]===0xb0?'v1.13':version[0]===0xaf?'v1.12':version[0]===0xae?'v1.11':version[0]===0xad?'v1.10':version[0]===0xac?'v1.9':version[0]===0xab?'v1.8.2':version[0]===0xaa?'v1.8.1':version[0]===0xa9?'v1.8':version[0]===0xa8?'v1.7':version[0]===0xa7?'v1.6':version[0]===0xa6?'v1.5.1':version[0]===0xa5?'v1.5':version[0]===0xa4?'v1.4':version[0]===0xa3?'v1.3':version[0]===0xa2?'v1.2':version[0]===0xa1?'v1.1':'v1.0'))+'.');
  window.ota42ApplicationReady?.(firmware);await window.album42Ready?.();
  } catch(error) {
     disconnected(undefined,true);
@@ -206,9 +213,6 @@ $('weekStart').onchange = () => action(async () => {
 });
 
 $('calendar').onclick=()=>action(async()=>{if(!cap.ready)throw Error('Vào Cài đặt, chọn Cài chữ và mặt đồng hồ trước.');await sync(1);status('Đã gửi yêu cầu mở lịch tháng.');});
-function sample(){return new TextEncoder().encode($('text').value.normalize('NFC').trim());}
-$('text').oninput=()=>{$('count').textContent=sample().length>111?'Nội dung dài quá. Hãy rút ngắn.':'Dùng câu ngắn để chữ cỡ lớn vừa một dòng.';};$('text').oninput();
-$('show').onclick=()=>action(async()=>{const b=sample();if(!b.length||b.length>111)throw Error('Nhập một câu ngắn để thử chữ.');if(b.length+4>cap.chunk+8)throw Error('Kết nối hiện tại chỉ cho phép câu ngắn hơn. Kết nối lại để thử câu dài.');await request(5,b);currentMode=3;status('Đã gửi chữ tiếng Việt. Chờ màn hình làm mới.');});
 $('saveLog').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('log').textContent, '\nThông tin hỗ trợ\n', serviceNotes.join('\n')],{type:'text/plain;charset=utf-8'}));a.download='nhat-ky-dong-ho-4.2.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
 window.Font420Test={install,info,request,disconnected,notice,crcExpected:Font420Bundle.crc32};controls();
 

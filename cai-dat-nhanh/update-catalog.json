@@ -3,42 +3,42 @@
   "products": [
     {
       "id": "ce213",
-      "label": "CE 2.13 v20.44",
+      "label": "2.13 CE v20.52",
       "model": 529,
-      "version": 318,
-      "release": "v20.44",
-      "url": "updates/DH_CE_213_v20.44_FULL_MONTH_BOOT_OTA318_encrypted.zip",
-      "sha256": "bb8df2dc7939af31c987625e3eee655769b814bc1d20960f48aee7f74c482f74",
+      "version": 452,
+      "release": "v20.52",
+      "url": "updates/DH_CE_213_v20.52_DIGITAL_OTA452_encrypted.zip",
+      "sha256": "7db02e2b6e9d7ee530ba6eedf457e2d06259ffd127ddfb0bb638916e77e65240",
       "resource_profile": 33
     },
     {
       "id": "noce213",
-      "label": "no CE 2.13 v19.28",
+      "label": "2.13 no CE v19.67",
       "model": 530,
-      "version": 319,
-      "release": "v19.28",
-      "url": "updates/DH_no_CE_213_v19.28_FULL_MONTH_BOOT_OTA319_encrypted.zip",
-      "sha256": "6b28e82de0af1209e93ea64e1a37b608c5f6dbadfe06c80a94264402f072bf64",
+      "version": 458,
+      "release": "v19.67",
+      "url": "updates/DH_no_CE_213_v19.67_DON_PHUT_CAC_MAT_OTA458_encrypted.zip",
+      "sha256": "72c81a97aaeebcc840858b8955c499b719f1604a79467a2a4f5afb3ec2092827",
       "resource_profile": 33
     },
     {
       "id": "ce290",
-      "label": "CE 2.9 v19.27",
+      "label": "2.9 CE v19.34",
       "model": 657,
-      "version": 320,
-      "release": "v19.27",
-      "url": "updates/DH_290_CE_v19.27_FULL_MONTH_BOOT_OTA320_encrypted.zip",
-      "sha256": "be5b109ac145c6fb3424495935b0e56f164385779b18e4409796bd4b0b3d0316",
+      "version": 450,
+      "release": "v19.34",
+      "url": "updates/DH_290_CE_v19.34_7_DOAN_OTA450_encrypted.zip",
+      "sha256": "e3de6017059e4ea8a8c2a24f1df11da2e8f3e3ac23eb85b9a49cd791128cb2cd",
       "resource_profile": 41
     },
     {
       "id": "noce290",
-      "label": "no CE 2.9 v7.28",
+      "label": "2.9 no CE v7.54",
       "model": 658,
-      "version": 321,
-      "release": "v7.28",
-      "url": "updates/DH_290_no_CE_v7.28_FULL_MONTH_BOOT_OTA321_encrypted.zip",
-      "sha256": "84bef19acd0b65b9474054af9d4c9cc14fdd29984f7687bef4ae9a8b7d339627",
+      "version": 461,
+      "release": "v7.54",
+      "url": "updates/DH_290_no_CE_v7.54_DON_PHUT_CAC_MAT_OTA461_encrypted.zip",
+      "sha256": "c35557547e52e071ee5b1d8b0a911916fff6f2af31252f5c90a38cc20b05e1ea",
       "resource_profile": 41
     }
   ]

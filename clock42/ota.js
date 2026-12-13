@@ -38,7 +38,8 @@
 
     function presetStatus() {
         if (incompatibleBranch()) return 'Tệp cập nhật không khớp với bản CE hoặc no CE đang kết nối.';
-        if (!preset || !update || !gatt?.connected) return '';
+        if (!update || !gatt?.connected) return '';
+        if (!preset) return firmware > update.appVersion ? 'Tệp đã chọn cũ hơn phần mềm trên đồng hồ.' : '';
         if (firmware === update.appVersion)
             return 'Đồng hồ đã có bản '+preset.version+'.';
         if (firmware > update.appVersion)
@@ -53,7 +54,7 @@
                 : 'Đã kiểm tra tệp. Kết nối đồng hồ để bắt đầu. Nếu đồng hồ đang ở chế độ cập nhật, bấm Tiếp tục cập nhật.');
             return;
         }
-        const label = 'Bản '+preset.version+' đã sẵn sàng. ';
+        const label = 'Bản '+(clockRelease[preset.appVersion] || preset.version)+' đã sẵn sàng. ';
         report(presetStatus() || label+(gatt?.connected
             ? 'Bấm Bắt đầu cập nhật.'
             : 'Kết nối đồng hồ để bắt đầu. Nếu đồng hồ đang ở chế độ cập nhật, bấm Tiếp tục cập nhật.'));
@@ -223,7 +224,7 @@
                 }
                 await reboot(peer);
                 target = undefined;
-                report('Bấm Tiếp tục cập nhật rồi chọn đồng hồ trong danh sách Bluetooth.');
+                report('Bấm Tiếp tục cập nhật rồi chọn DfuTarg của đồng hồ trong danh sách Bluetooth.');
             } finally {
                 switching = false;
                 controls();
@@ -232,7 +233,7 @@
     }
 
     async function pickTarget() {
-        if (!navigator.bluetooth?.requestDevice) throw Error('Trên iPhone, mở bằng Bluefy. Trên máy tính hoặc Android, mở bằng Chrome hoặc Edge.');
+        if (!navigator.bluetooth?.requestDevice) throw Error('Để cập nhật, dùng Chrome hoặc Edge trên máy tính có Bluetooth, hoặc Chrome trên Android. Bluefy trên iPhone chỉ dùng để kết nối và điều khiển đồng hồ.');
         return navigator.bluetooth.requestDevice({
             filters: clock42UsesIosScan() ? [{namePrefix: 'DfuTarg'}] :
                 [{namePrefix: 'DfuTarg'}, {services: [ota420DfuService]}],

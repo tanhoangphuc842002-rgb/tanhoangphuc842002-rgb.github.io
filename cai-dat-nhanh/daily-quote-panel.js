@@ -107,5 +107,6 @@ function refresh(sync=false){
  if(ok&&sync&&!synced&&!busy&&!T.busy()){synced=true;action(async()=>{const recovering=interruptedKey===T.key();await info(recovering);if(recovering){interruptedKey=null;status('Đã khôi phục bản dữ liệu đã lưu. Chọn bộ câu muốn dùng.');}},{quiet:true});}
  draw();
 }
-Object.assign(Q,{parseBulk,choose,save,refresh});preview();refresh();setInterval(()=>refresh(true),500);
+Object.assign(Q,{parseBulk,choose,save,refresh});preview();refresh();// Quick setup uses its own connection and installation checks.
+
 })();

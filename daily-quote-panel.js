@@ -17,7 +17,7 @@ function draw(){
  for(const id of ['daily-quote-built-in','daily-quote-personal','daily-quote-save','daily-quote-discard'])$(id).disabled=busy||T.busy();
  $('daily-quote-mixed').disabled=busy||T.busy()||!known||!defaultsCount||!personalCount;
  $('daily-quote-mixed-hint').hidden=!!(known&&defaultsCount&&personalCount);
- $('daily-quote-current').textContent=known?'Đang dùng: '+names[mode]+'.':'Đang đọc lựa chọn trên đồng hồ…';
+ $('daily-quote-current').textContent=known?'Đang dùng: '+names[mode]+'.':(busy?'Đang đọc lựa chọn trên đồng hồ…':'Chưa đọc được lựa chọn. Bấm Đọc lại dữ liệu để thử lại.');
  $('daily-quote-editor').hidden=!editing;$('daily-quote-recover').hidden=!busy;$('daily-quote-recover').disabled=false;
 }
 async function action(fn,{quiet=false}={}){
@@ -36,8 +36,11 @@ async function ready(recover=false){
  if(!c[7]){c=await T.probe();if(!c[7])throw Error('Chưa đọc được bản dữ liệu đã lưu. Không xóa hoặc cài lại tự động; hãy kết nối lại rồi thử lại.');}
  T.guard(token);return c;
 }
-async function info(recover=false){
- const token=T.current();await ready(recover);T.guard(token);const r=await T.request(14);if(r.length!==10)throw Error('Chưa đọc được lựa chọn.');
+async function info(recover=false,checked=false){
+ const token=T.current();
+ if(!checked) await ready(recover);
+ T.guard(token);
+ const r=await T.request(14);if(r.length!==10)throw Error('Chưa đọc được lựa chọn.');
  const a=new DataView(r.buffer,r.byteOffset).getUint32(6,true);if(!((a>=0x60010&&a<=0x6fff0)||(a>=0x70010&&a<=0x7fff0)))throw Error('Chưa đọc được dữ liệu danh ngôn đã lưu. Chưa ghi thay đổi.');
  const h=await T.read(a,16),v=new DataView(h.buffer,h.byteOffset);if(v.getUint32(0,true)!==MAGIC||h[4]!==1||h[5]>3||h[6]>100||h[7]>50)throw Error('Dữ liệu danh ngôn chưa được xác nhận.');
  T.guard(token);mode=h[5];defaultsCount=h[6];personalCount=h[7];known=true;draw();return {mode,defaults:defaultsCount,personal:personalCount};
@@ -101,10 +104,76 @@ $('daily-quote-recover').onclick=()=>{
  if(busy){interruptedKey=T.key();writeKey=null;cache=null;synced=false;serial++;busy=false;T.cancel();draw();status('Đã dừng lưu; các câu đang nhập được giữ. Kết nối lại rồi chọn bộ câu muốn dùng, không cần cài lại dữ liệu.');return;}
  return action(async()=>{cache=null;await info(true);interruptedKey=null;status('Đã khôi phục bản dữ liệu đã lưu. Bạn có thể chọn nội dung ngay.');});
 };
+const checkPanel=$('clock-check'),retry=$('clock-check-retry');
+function checkStatus(message,canRetry=false){
+ checkPanel.hidden=!message;
+ $('clock-check-text').textContent=message;
+ retry.hidden=!canRetry;
+}
+async function checkConnection(){
+ const channel=epdCharacteristic,peer=bleDevice;
+ const current=()=>channel===epdCharacteristic && peer===bleDevice && gattServer?.connected;
+ checkStatus('Đang kiểm tra dữ liệu đồng hồ…');
+ let checked=false;
+ await action(async()=>{
+  const token=T.current();
+  token.checkingClock=true;
+  token.connectionCheck=true;
+  token.channel=channel;
+  try{
+   T.guard(token);
+   if(!current()) return;
+   const result=await T.probe({language:false});
+   T.guard(token);
+   if(!current()) return;
+   if(result[8]){
+    checkStatus('Có lần truyền chưa hoàn tất. Vào Cài đặt để khôi phục đồng hồ.',true);
+    return;
+   }
+   if(!result[7]){
+    checkStatus('Đồng hồ chưa có dữ liệu. Vào Cài đặt và bấm Cài đặt đồng hồ.',true);
+    return;
+   }
+   checked=true;
+   await info(false,true);
+   if(current()){
+    interruptedKey=null;
+    $('daily-quote-status').textContent='';
+    checkStatus('');
+   }
+  }catch(error){
+   if(current() && !token.cancelled){
+    checkStatus(checked?'Chưa đọc được danh ngôn. Bạn có thể dùng các chức năng khác.':
+      'Chưa đọc được dữ liệu. Thử đọc lại. Nếu màn hiện NO DATA, vào Cài đặt để cài hoặc khôi phục đồng hồ.',true);
+    status(error.message);
+   }
+  }
+ },{quiet:true});
+}
+let initializedChannel=null;
+Q.connectionReady=channel=>{initializedChannel=channel;};
+Q.resetCheck=()=>{
+ initializedChannel=null;
+ if(T.current()?.connectionCheck) T.cancel('Đã đổi kết nối.',false);
+ connection=null;
+ checkStatus('');
+};
+retry.onclick=()=>{if(!busy&&!T.busy())checkConnection();};
 function refresh(sync=false){
- const ok=Q.supported()&&gattServer?.connected;$('daily-quote-controls').hidden=!ok;$('daily-quote-availability').textContent=ok?'Mỗi ngày một câu trên đồng hồ.':'Kết nối đồng hồ có hỗ trợ để sử dụng danh ngôn.';
- if(ok&&(deviceKey!==T.key()||connection!==epdCharacteristic)){deviceKey=T.key();connection=epdCharacteristic;synced=false;cache=null;known=false;personalCount=defaultsCount=0;}
- if(ok&&sync&&!synced&&!busy&&!T.busy()){synced=true;action(async()=>{const recovering=interruptedKey===T.key();await info(recovering);if(recovering){interruptedKey=null;status('Đã khôi phục bản dữ liệu đã lưu. Chọn bộ câu muốn dùng.');}},{quiet:true});}
+ const ok=Q.supported()&&gattServer?.connected;
+ $('daily-quote-controls').hidden=!ok;
+ $('daily-quote-availability').textContent=ok?'Mỗi ngày một câu trên đồng hồ.':'Kết nối đồng hồ có hỗ trợ để sử dụng danh ngôn.';
+ if(!ok){connection=null;checkStatus('');}
+ if(ok&&(deviceKey!==T.key()||connection!==epdCharacteristic)){
+  deviceKey=T.key();connection=epdCharacteristic;synced=false;cache=null;known=false;personalCount=defaultsCount=0;
+  checkStatus('');
+ }
+ if(ok&&sync&&initializedChannel===epdCharacteristic&&!synced&&!busy&&!T.busy()&&!window.EpdDfuBusy?.()&&!window.countdownOperationBusy &&
+    !window.EpdDesigner?.busy && !window.EpdAutoUpdate?.busy?.() &&
+    (typeof bleConnectionBusy==='undefined'||!bleConnectionBusy)){
+  synced=true;
+  checkConnection();
+ }
  draw();
 }
 Object.assign(Q,{parseBulk,choose,save,refresh});preview();refresh();setInterval(()=>refresh(true),500);

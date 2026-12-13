@@ -177,6 +177,7 @@
 
 <details class="update-panel" id="update">
     <summary>Cập nhật phần mềm</summary>
+    <p>Để cập nhật, dùng Chrome hoặc Edge trên máy tính có Bluetooth, hoặc Chrome trên Android. Bluefy trên iPhone chỉ dùng để kết nối và điều khiển đồng hồ.</p>
     <p>Khi đang kết nối, trang tự chọn đúng bản cập nhật. Nếu thiết bị chỉ hiện DfuTarg, chọn kích thước màn hình để thử cập nhật lại.</p><label>Màn hình<select id="update-size"><option value="213">2.13 inch</option><option value="290">2.9 inch</option><option value="420">4.2 inch</option></select></label><label id="update-420-label" hidden>Loại màn 4.2
       <select id="update-420"><option value="">Chọn loại màn</option><option value="CE">CE</option><option value="NO-CE">No CE</option></select>
     </label>
@@ -1622,7 +1623,7 @@ for(d=1;d<=W;d++)f[d]=g=g+c[d-1]<<1;for(e=0;e<=b;e++){var h=a[2*e+1];0!==h&&(a[2
    status('Đồng hồ đã có bản này hoặc bản mới hơn.');return;
   }
   if(window.VNDataBusy?.()||window.EpdAutoUpdate?.busy()||window.countdownOperationBusy||(typeof clockImageUploadBusy!=='undefined'&&clockImageUploadBusy)){status('Chờ thao tác hiện tại hoàn tất rồi cập nhật.');return;}
-  if(!navigator.bluetooth?.requestDevice){status('Dùng Chrome/Edge trên máy tính, Chrome trên Android hoặc Bluefy trên iPhone.');return;}
+  if(!navigator.bluetooth?.requestDevice){status('Để cập nhật, dùng Chrome hoặc Edge trên máy tính có Bluetooth, hoặc Chrome trên Android. Bluefy trên iPhone chỉ dùng để kết nối và điều khiển đồng hồ.');return;}
   retryable=false;busy=true;controls();let mark=null;
   try{
    const dfu=createDfu();

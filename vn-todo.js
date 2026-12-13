@@ -144,6 +144,22 @@ function notify(e){const d=Uint8Array.from(new Uint8Array(e.target.value.buffer,
  if(d.length<6||d[0]!==0xea||d[1]!==0x56||d[2]!==0x4e)return;
  if(pending&&d[3]===pending.op&&d[4]===pending.seq){const p=pending;pending=null;clearTimeout(p.timer);p.resolve(d);}}
 async function request(op,body=[],options={}) {
+ const token=operation.current();
+ // Retry only read-only requests after the GATT write itself completed.
+ if (!token?.checkingClock || ![0,1,14].includes(op)) return exchange(op,body,options);
+ for(let attempt=0;;attempt++){
+  operation.guard(token);
+  if(operation.current()!==token || epdCharacteristic!==token.channel) throw Error('Kết nối đã đổi.');
+  try{return await exchange(op,body,{...options,replyTimeout:2200});}
+  catch(error){
+   if(attempt || !(error.replyTimedOut || error.deviceStatus===5)) throw error;
+   operation.guard(token);
+   if(token.connectionCheck) $('clock-check-text').textContent='Đồng hồ chưa phản hồi. Đang thử lại…';
+   await operation.wait(new Promise(resolve=>setTimeout(resolve,400)),token);
+  }
+ }
+}
+async function exchange(op,body,options) {
  const token=operation.current();operation.guard(token);
  const ch=connection(),seq=(++packetSeq)&255,pkt=Uint8Array.from([0xea,0x56,0x4e,op,seq,...body]);
  const job=window.EpdGattWrites.run(ch,async()=>{
@@ -155,7 +171,7 @@ async function request(op,body=[],options={}) {
     ?ch.writeValueWithoutResponse(pkt):(ch.writeValueWithResponse?ch.writeValueWithResponse(pkt):ch.writeValue(pkt));
    const sent=Promise.resolve(write).then(()=>{
     if(options.replyTimeout&&pending===entry)entry.timer=setTimeout(()=>{
-     const error=Error('Đồng hồ chưa trả kết quả.');
+     const error=Error('Đồng hồ chưa trả kết quả. Hãy thử lại. Nếu màn hiện NO DATA, vào Cài đặt để khôi phục đồng hồ.');
      error.replyTimedOut=true;
      entry.reject(error);
     },options.replyTimeout);
@@ -403,7 +419,9 @@ $('vn-save').onclick=()=>action(async()=>{const mode=todoMode(),bytes=draft();aw
 $('vn-face2').onclick=()=>action(async()=>{const mode=todoMode();await probe();requireReady();await sendNrf52Mode(mode);status(mode===16?'Đã mở danh sách toàn màn hình.':mode===11?'Đã mở công việc và lịch tháng.':'Đã mở giao diện bên cạnh đồng hồ.');});
 $('vn-controls').addEventListener('input',render);
 function ownControls(target){return document.getElementById('clock-image-recovery')?.contains(target)||$('vn-controls').contains(target)||$('vn-setup-controls').contains(target)||document.getElementById('photo-album-controls')?.contains(target)||document.getElementById('clock-album-controls')?.contains(target)||document.getElementById('calendar213-controls')?.contains(target)||document.getElementById('date-mark-controls')?.contains(target)||document.getElementById('daily-quote-controls')?.contains(target);}
-document.addEventListener('click',e=>{if(work&&!ownControls(e.target)){e.preventDefault();e.stopImmediatePropagation();(setupWork?setupStatus:status)('Đang truyền dữ liệu. Chờ hoàn tất trước khi dùng mục khác.');}},true);
+document.addEventListener('click',e=>{
+ if(operation.current()?.checkingClock && e.target.closest('button.tab-button[data-tab]')) return;
+ if(work&&!ownControls(e.target)){e.preventDefault();e.stopImmediatePropagation();(setupWork?setupStatus:status)('Đang truyền dữ liệu. Chờ hoàn tất trước khi dùng mục khác.');}},true);
 document.addEventListener('change',e=>{if(work&&!ownControls(e.target)){e.preventDefault();e.stopImmediatePropagation();}},true);
 window.VNDataBusy=()=>work;
 window.VNCountdownSupport=()=>!!resourceProfile();
@@ -411,7 +429,17 @@ window.VNTransport={
  request,probe,probeBasic:()=>probe({language:false,readiness:true}),read,verify:verifyRange,key:deviceKey,crc32,recoverClock,recoverySupported,
  languageSupported,language:()=>languageSupported()?resourceLanguage:0,
  wait:operation.wait,
- async facesReady(options={}){await probe(options);return !!cap[7]&&!cap[8]&&await bundleMatches(clockBundle());},
+ async facesReady(options={}){
+  const token=operation.current();
+  if(!token || options.readiness) await probe(options);
+  else {
+   token.channel=epdCharacteristic;
+   token.checkingClock=true;
+   try{await probe(options);}
+   finally{token.checkingClock=false;}
+  }
+  return !!cap[7]&&!cap[8]&&await bundleMatches(clockBundle());
+ },
  busy:()=>work,cancel:()=>operation.cancel(),current:operation.current,guard:operation.guard,
  writeCalendarConfig:bytes=>uploadConfig(bytes,true,false),
  run:runWork,

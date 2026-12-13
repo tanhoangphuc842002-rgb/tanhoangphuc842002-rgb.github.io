@@ -1391,9 +1391,9 @@
             <button id="clock-image-tab-button" class="tab-button" data-tab="tab-clock-image">Đồng hồ và ảnh</button>
             <button class="tab-button" data-tab="tab-vn-todo">Việc cần làm</button>
             <button class="tab-button" data-tab="tab-date-marks" style="min-width:200px">Đánh dấu ngày tháng</button>
-            <a id="sensor-clock-button" class="tab-button clock75-direct-link" href="dong-ho-cam-bien/index.html?v=62.62">Đồng hồ cảm biến</a>
-            <a id="clock42-button" class="tab-button clock75-direct-link" href="clock42/index.html?v=62.51">Đồng hồ 4.2</a>
-            <a id="clock75-original-button" class="tab-button clock75-direct-link" href="clock75/html/index.html?v=5.53">Đồng hồ 7.5</a>
+            <a id="sensor-clock-button" class="tab-button clock75-direct-link" href="dong-ho-cam-bien/index.html?v=63.12">Đồng hồ cảm biến</a>
+            <a id="clock42-button" class="tab-button clock75-direct-link" href="clock42/index.html?v=63.12">Đồng hồ 4.2</a>
+            <a id="clock75-original-button" class="tab-button clock75-direct-link" href="clock75/html/index.html?v=63.12">Đồng hồ 7.5</a>
             <button id="dfu-tab-button" class="tab-button" data-tab="tab-dfu">Settings</button>
             <button class="tab-button" data-tab="tab-led-effects">Đèn / hiệu ứng</button>
         </div>
@@ -1432,6 +1432,10 @@
             </select>
             <button type="button" onclick="document.getElementById('log').innerHTML = '';">Clear Logs</button>
             <span id="device-protocol">Device: not connected</span>
+        </div>
+        <div id="clock-check" role="status" aria-live="polite" hidden style="margin:10px 0">
+            <span id="clock-check-text"></span>
+            <button id="clock-check-retry" type="button" hidden>Đọc lại dữ liệu</button>
         </div>
         <div id="shared-battery" style="padding:12px 16px;margin:12px 0;border:1px solid #d8e1eb;border-radius:10px;background:#f5f8fc;">
             <div>Battery voltage</div>
@@ -2016,9 +2020,9 @@
                         <li><strong>Kiểm tra bản cập nhật theo loại đồng hồ</strong>
                             <ul>
                                 <li><strong>2.13 và 2.9 thường</strong> · <span>Vào Cài đặt, tìm Cập nhật đồng hồ rồi bấm Kiểm tra bản cập nhật.</span></li>
-                                <li><a class="fw-guide-link" href="dong-ho-cam-bien/index.html?v=62.62#update">Đồng hồ cảm biến</a> · <span>Vào Cập nhật và chờ trang chọn bản phù hợp với đồng hồ đã kết nối.</span></li>
-                                <li><a class="fw-guide-link" href="clock42/index.html?v=62.51#ota420-title">Đồng hồ 4.2</a> · <span>Đến phần Cập nhật phần mềm. Nếu thấy Dùng bản cập nhật có sẵn, bấm nút đó.</span></li>
-                                <li><a class="fw-guide-link" href="clock75/html/index.html?v=5.53#externalResources">Đồng hồ 7.5</a> · <span>Đến phần Cập nhật phần mềm rồi bấm Kiểm tra bản cập nhật.</span></li>
+                                <li><a class="fw-guide-link" href="dong-ho-cam-bien/index.html?v=63.12#update">Đồng hồ cảm biến</a> · <span>Vào Cập nhật và chờ trang chọn bản phù hợp với đồng hồ đã kết nối.</span></li>
+                                <li><a class="fw-guide-link" href="clock42/index.html?v=63.12#ota420-title">Đồng hồ 4.2</a> · <span>Đến phần Cập nhật phần mềm. Nếu thấy Dùng bản cập nhật có sẵn, bấm nút đó.</span></li>
+                                <li><a class="fw-guide-link" href="clock75/html/index.html?v=63.12#externalResources">Đồng hồ 7.5</a> · <span>Đến phần Cập nhật phần mềm rồi bấm Kiểm tra bản cập nhật.</span></li>
                             </ul>
                             <p>Nếu web báo đồng hồ đã có bản mới nhất, anh/chị có thể dừng ở đây.</p>
                         </li>
@@ -3533,6 +3537,7 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
             });
         }
         function resetVariables() {
+            window.DailyQuotes?.resetCheck?.();
             window.SharedBattery?.setConnected(false);
             finishSleepConfirmation(false);
             if (window.LedEffectsUi) window.LedEffectsUi.reset();
@@ -5768,7 +5773,10 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
             await sendPendingWeekStartAfterDetection();
             await readSleepSchedule();
             await recoverSmallClockIdentification(epdCharacteristic);
+            const initializedChannel = epdCharacteristic;
             await window.SmallClockBattery?.read();
+            if (initializedChannel === epdCharacteristic && gattServer?.connected)
+                window.DailyQuotes?.connectionReady?.(initializedChannel);
             addLog('> nRF52 connected; display initialized.');
         }
         async function reConnect() {
@@ -7356,7 +7364,7 @@ function toggleSwitch(e) {
 <script src="secure-dfu-package.js?v=v62.24"></script>
 <script src="secure-dfu.js?v=v62.24"></script>
 <script src="ota-verifier.js?v=v62.24"></script>
-<script src="ota-dual-update.js?v=v63.05"></script>
+<script src="ota-dual-update.js?v=v63.12"></script>
 <script src="update-entry.js?v=v62.24"></script>
 <script src="ota-original75.js?v=5.53"></script>
 <script src="ota-auto-update.js?v=v63.05"></script>
@@ -7373,12 +7381,12 @@ function toggleSwitch(e) {
     <script src="language-290-resources-data.js?v=v62.24"></script>
 <script src="language-resources-data.js?v=v62.24"></script>
 <script src="rounded-clock-font-data.js?v=v62.24"></script><script src="art-clock-font-data.js?v=v62.24"></script>
-<script src="vn-operation.js?v=v62.24"></script><script src="todo-schedule-codec.js?v=v62.24"></script><script src="cartoon-clock-font-data.js?v=v62.24"></script><script src="portrait-clock-font-data.js?v=v62.24"></script><script src="personal-clock-font-data.js?v=v62.24"></script><script src="reminder-portrait-font-data.js?v=v62.24"></script><script src="big-clock-portrait-font-data.js?v=v62.24"></script><script src="portrait-calendar-font-data.js?v=v62.24"></script><script src="portrait-reference-font-data.js?v=v62.24"></script><script src="portrait-inner-border-font-data.js?v=v62.24"></script><script src="four-portrait-calendar-font-data.js?v=v62.54"></script><script src="full-month-font-data.js?v=v62.55"></script><script src="vn-todo.js?v=v63.06"></script><script src="date-marks.js?v=v62.24"></script><script src="daily-quotes-data.js?v=v62.24"></script><script src="calendar-month-213-data.js?v=v62.24"></script><script src="calendar-month-290-data.js?v=v62.24"></script><script src="outline-213-data.js?v=v62.24"></script><script src="outline-290-data.js?v=v62.24"></script><script src="serif-213-data.js?v=v62.24"></script><script src="serif-290-data.js?v=v62.24"></script><script src="daily-quotes.js?v=v62.85"></script><script src="daily-quote-panel.js?v=v62.85"></script>
+<script src="vn-operation.js?v=v62.24"></script><script src="todo-schedule-codec.js?v=v62.24"></script><script src="cartoon-clock-font-data.js?v=v62.24"></script><script src="portrait-clock-font-data.js?v=v62.24"></script><script src="personal-clock-font-data.js?v=v62.24"></script><script src="reminder-portrait-font-data.js?v=v62.24"></script><script src="big-clock-portrait-font-data.js?v=v62.24"></script><script src="portrait-calendar-font-data.js?v=v62.24"></script><script src="portrait-reference-font-data.js?v=v62.24"></script><script src="portrait-inner-border-font-data.js?v=v62.24"></script><script src="four-portrait-calendar-font-data.js?v=v62.54"></script><script src="full-month-font-data.js?v=v62.55"></script><script src="vn-todo.js?v=v63.12"></script><script src="date-marks.js?v=v62.24"></script><script src="daily-quotes-data.js?v=v62.24"></script><script src="calendar-month-213-data.js?v=v62.24"></script><script src="calendar-month-290-data.js?v=v62.24"></script><script src="outline-213-data.js?v=v62.24"></script><script src="outline-290-data.js?v=v62.24"></script><script src="serif-213-data.js?v=v62.24"></script><script src="serif-290-data.js?v=v62.24"></script><script src="daily-quotes.js?v=v62.85"></script><script src="daily-quote-panel.js?v=v63.12"></script>
 <script src="photo-album.js?v=v62.93"></script>
 <script src="clock-image-album.js?v=v62.94"></script>
 <script src="art-clock.js?v=v62.85"></script>
 <script src="art-clock-name.js?v=v62.24"></script>
-<script src="clock-face-picker.js?v=v63.11"></script>
+<script src="clock-face-picker.js?v=v63.12"></script>
 <script src="calendar-face-picker.js?v=v62.85"></script>
 <script src="event-clock-data.js?v=v62.24"></script>
 <script src="event-clock-290-data.js?v=v62.24"></script>
