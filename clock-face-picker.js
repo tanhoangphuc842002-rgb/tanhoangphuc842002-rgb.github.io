@@ -34,8 +34,8 @@ const segmentRow = {
 function analogStyle() {
  const build = typeof nrf52ReportedFirmwareVersion === 'undefined' ? 0 : nrf52ReportedFirmwareVersion;
  const styles = nrf52PanelProfile === 0x21
-   ? {462:1,463:1,466:2,467:2,470:3,471:3,474:4,475:4}
-   : nrf52PanelProfile === 0x29 ? {464:1,465:1,468:2,469:2,472:3,473:3,476:4,477:4} : {};
+   ? {462:1,463:1,466:2,467:2,470:3,471:3,474:4,475:4,480:5,481:5}
+   : nrf52PanelProfile === 0x29 ? {464:1,465:1,468:2,469:2,472:3,473:3,476:4,477:4,482:5,483:5} : {};
  return styles[build] || 0;
 }
 function segmentSupported() {
