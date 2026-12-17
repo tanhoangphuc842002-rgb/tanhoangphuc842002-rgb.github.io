@@ -225,7 +225,11 @@
   ];
   function sensorScanOptions(filters = sensorScanFilters) {
     const optionalServices = [sensorClockService, sensor420Service, legacyClockService, sensorDfuService];
-    return sensorUsesIosScan() ? {acceptAllDevices: true, optionalServices} : {filters, optionalServices};
+    if (sensorUsesIosScan()) {
+      // Bluefy: filter by advertised names, including DfuTarg only on the DFU path.
+      filters = [{namePrefix: 'NRF_EPD'}, ...filters.filter(f => f.namePrefix)];
+    }
+    return {filters, optionalServices};
   }
 
   async function readSensorIdentity(server) {
