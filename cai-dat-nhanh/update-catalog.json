@@ -3,42 +3,42 @@
   "products": [
     {
       "id": "ce213",
-      "label": "2.13 CE v20.57",
+      "label": "2.13 CE v20.60",
       "model": 529,
-      "version": 480,
-      "release": "v20.57",
-      "url": "updates/DH_CE_213_v20.57_KIM_CHAM_OTA480_encrypted.zip",
-      "sha256": "44e4bbc744f6e22142803d1965cd3577961dbb78689a04893c513abb66ebc18d",
+      "version": 492,
+      "release": "v20.60",
+      "url": "updates/DH_CE_213_v20.60_KIM_LICH_CHAM_OTA492_encrypted.zip",
+      "sha256": "b020afa38cd6e2fd168601108c83795d783d8e2ea3b006c2fd48d357dd2f4599",
       "resource_profile": 33
     },
     {
       "id": "noce213",
-      "label": "2.13 no CE v19.72",
+      "label": "2.13 no CE v19.75",
       "model": 530,
-      "version": 481,
-      "release": "v19.72",
-      "url": "updates/DH_no_CE_213_v19.72_KIM_CHAM_OTA481_encrypted.zip",
-      "sha256": "430d98782af30056f14856ad574290e52d2ecaec469bf789c8f26525917fdd49",
+      "version": 493,
+      "release": "v19.75",
+      "url": "updates/DH_no_CE_213_v19.75_KIM_LICH_CHAM_OTA493_encrypted.zip",
+      "sha256": "1ac70556238a1625409b68b4da5f5856180ec8a7a5f10938bf81f02fcbb69b0c",
       "resource_profile": 33
     },
     {
       "id": "ce290",
-      "label": "2.9 CE v19.39",
+      "label": "2.9 CE v19.42",
       "model": 657,
-      "version": 482,
-      "release": "v19.39",
-      "url": "updates/DH_290_CE_v19.39_KIM_CHAM_OTA482_encrypted.zip",
-      "sha256": "7aa53e6d5f5e4aa672f452ac8061bb9c2587fba7be29a1404b8f64d38c0cfd91",
+      "version": 494,
+      "release": "v19.42",
+      "url": "updates/DH_290_CE_v19.42_KIM_LICH_CHAM_OTA494_encrypted.zip",
+      "sha256": "d2ee03f3c3b6ff0ed98649e5f0be0130ce17b46b38f94dc8811a764892fb52d0",
       "resource_profile": 41
     },
     {
       "id": "noce290",
-      "label": "2.9 no CE v7.59",
+      "label": "2.9 no CE v7.62",
       "model": 658,
-      "version": 483,
-      "release": "v7.59",
-      "url": "updates/DH_290_no_CE_v7.59_KIM_CHAM_OTA483_encrypted.zip",
-      "sha256": "962506937db33e2995f2e72b8aaf40bb60b4ed395c1ad4f6649c64c31bd5e4cd",
+      "version": 495,
+      "release": "v7.62",
+      "url": "updates/DH_290_no_CE_v7.62_KIM_LICH_CHAM_OTA495_encrypted.zip",
+      "sha256": "0b83e6db4522a323dcdc13563c9abbe9e97e9bc127a75d725050235ed09e710b",
       "resource_profile": 41
     }
   ]

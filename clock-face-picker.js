@@ -34,8 +34,8 @@ const segmentRow = {
 function analogStyle() {
  const build = typeof nrf52ReportedFirmwareVersion === 'undefined' ? 0 : nrf52ReportedFirmwareVersion;
  const styles = nrf52PanelProfile === 0x21
-   ? {462:1,463:1,466:2,467:2,470:3,471:3,474:4,475:4,480:5,481:5}
-   : nrf52PanelProfile === 0x29 ? {464:1,465:1,468:2,469:2,472:3,473:3,476:4,477:4,482:5,483:5} : {};
+   ? {462:1,463:1,466:2,467:2,470:3,471:3,474:4,475:4,480:5,481:5,484:5,485:5,488:5,489:5,492:5,493:5}
+   : nrf52PanelProfile === 0x29 ? {464:1,465:1,468:2,469:2,472:3,473:3,476:4,477:4,482:5,483:5,486:5,487:5,490:5,491:5,494:5,495:5} : {};
  return styles[build] || 0;
 }
 function segmentSupported() {
@@ -49,7 +49,8 @@ function availableRows() {
  return device() && segmentSupported() ? [...faces, segmentRow] : faces;
 }
 function standardRows(){if(personal())return [...rows.slice(0,5),[274,276,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,333,334,335,336,337,338,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373].includes(nrf52FirmwareVersion)?calendarPortraitRow:artRow,...([270,272,274,276,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,333,334,335,336,337,338,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373].includes(nrf52FirmwareVersion)?[bigRow]:[]),...(calendar3Supported()?[calendar3Row]:[])];if(portrait())return rows.slice(0,6);return rows.slice(0,!device()||[205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,242,243,244,241,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,266,268,270,272,274,276,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,333,334,335,336,337,338,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373].includes(nrf52FirmwareVersion)?7:6);}
-function label(row){if(row===rows[0]&&device()&&analogStyle())return "Đồng hồ kim";if(row===rows[0]&&portrait())return "Đồng hồ dọc";return row===rows[0]&&(!device()||[193,194,195,196,197,198,199,200,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,242,243,244,241,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,266,268,270,272,274,276,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,333,334,335,336,337,338,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373].includes(nrf52FirmwareVersion))?'Đồng hồ 3D':row.name;}
+function kimMonth(row){return row===calendarPortraitRow && analogStyle() && nrf52ReportedFirmwareVersion>=484;}
+function label(row){if(kimMonth(row))return "Đồng hồ kim lịch tháng";if(row===rows[0]&&device()&&analogStyle())return "Đồng hồ kim";if(row===rows[0]&&portrait())return "Đồng hồ dọc";return row===rows[0]&&(!device()||[193,194,195,196,197,198,199,200,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,242,243,244,241,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,266,268,270,272,274,276,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,333,334,335,336,337,338,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373].includes(nrf52FirmwareVersion))?'Đồng hồ 3D':row.name;}
 let busy=false,versionKey='';
 function device(){
  if(typeof deviceProtocol==='undefined'||deviceProtocol!==PROTOCOL_NRF52||!gattServer?.connected||!nrf52ModelDetected||nrf52ModelId!==2||!epdCharacteristic)return null;
@@ -62,6 +63,15 @@ function unavailable(){
 }
 function blocked(){return !!(window.VNDataBusy?.()||window.EpdDfuBusy?.()||window.EpdAutoUpdate?.busy?.()||window.countdownOperationBusy||(typeof clockImageUploadBusy!=='undefined'&&clockImageUploadBusy));}
 function preview(){const n=Number($('clock-face-select').value),row=availableRows()[n];if(!row)return;
+ if(kimMonth(row)){
+ const image=$('clock-face-preview');
+ image.style.maxWidth='100%';
+ image.src=new URL('kim-month-'+(device().big?'290':'213')+'.png',previewBase).href;
+ image.alt=label(row);
+ $('clock-face-preview-status').textContent='';
+ $('clock-face-description').textContent='Đồng hồ kim và lịch tháng. Thứ Bảy và Chủ nhật màu đỏ.';
+ return;
+ }
  if (row === rows[0] && device() && analogStyle()) {
   const style=analogStyle(), size=device().big?'290':'213';
   const image=$('clock-face-preview');
@@ -95,7 +105,7 @@ function preview(){const n=Number($('clock-face-select').value),row=availableRow
  return;
 }const dir=window.EpdWebsiteI18n?.current()==='en'?'en/':'';const upright=portrait()&&(n===0||personal()&&n===5);const url=new URL(dir+([279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,333,334,335,336,337,338,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373].includes(nrf52FirmwareVersion)?(n===0?(nrf52PanelProfile===41?'portrait-290.png':'portrait-bold-v2037.png'):n===5?(nrf52PanelProfile===41?'portrait-calendar-290.png':'portrait-calendar-four.png'):n===6?'landscape-big-v2035.png':'clock-'+(n+1)+'.png'):nrf52FirmwareVersion===278?(n===0?'portrait-bold-v2037.png':n===5?'portrait-inner-border-v2038.png':n===6?'landscape-big-v2035.png':'clock-'+(n+1)+'.png'):nrf52FirmwareVersion===276?(n===0?'portrait-bold-v2037.png':n===5?'portrait-reference-v2037.png':n===6?'landscape-big-v2035.png':'clock-'+(n+1)+'.png'):nrf52FirmwareVersion===274?(n===0?'portrait-bold-v2034.png':n===5?'portrait-calendar-v2036.png':n===6?'landscape-big-v2035.png':'clock-'+(n+1)+'.png'):nrf52FirmwareVersion===272?(n===0?'portrait-bold-v2034.png':n===5?'portrait-art-v2034.png':n===6?'landscape-big-v2035.png':'clock-'+(n+1)+'.png'):nrf52FirmwareVersion===270?(n===0?'portrait-bold-v2034.png':n===5?'portrait-art-v2034.png':n===6?'landscape-big-v2034.png':'clock-'+(n+1)+'.png'):nrf52FirmwareVersion===268&&upright?(n===5?'portrait-art-v2033.png':'portrait-bold-v2033.png'):upright?(personal()?(n===5?'portrait-art.png':'portrait-bold.png'):'portrait-clock.png'):'clock-'+(n+1)+'.png'),previewBase);$('clock-face-preview').style.maxWidth=upright?'256px':'100%';url.searchParams.set('v','6209');$('clock-face-preview-status').textContent='';$('clock-face-preview').src=url.href;$('clock-face-preview').alt=label(row)+' — hình minh họa';$('clock-face-description').textContent=[276,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,333,334,335,336,337,338,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373].includes(nrf52FirmwareVersion)&&n===5?'Giờ nằm ngang phía trên; lịch xé với ngày lớn, tháng, năm và âm lịch phía dưới.':nrf52FirmwareVersion===274&&n===5?calendarPortraitRow.description:[272,274,276,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,333,334,335,336,337,338,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373].includes(nrf52FirmwareVersion)&&n===6?'Giờ lớn, thứ và ngày tháng phía trên; âm lịch và nhiệt độ phía dưới.':personal()&&n===5?artRow.description:personal()&&n===1?'Công việc được quản lý riêng trong mục Lịch cá nhân. Mặt này hiển thị giờ và lịch tháng.':upright?'Dựng đồng hồ theo chiều dọc. Giờ đỏ ở trên, phút đen ở dưới; thứ và ngày tháng ở cuối màn.':row===rows[0]&&label(row)!==row.name?'Giờ lớn với kiểu chữ 3D.':row.description;}
 function refresh(){
- const d=device(),key=d?.key||'preview-only';$('clock-face-controls').hidden=false;
+ const d=device(),key=d?d.key+'-'+(typeof nrf52ReportedFirmwareVersion==='number'?nrf52ReportedFirmwareVersion:0):'preview-only';$('clock-face-controls').hidden=false;
  if(versionKey!==key){versionKey=key;$('clock-face-select').replaceChildren();availableRows().forEach((r,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=label(r);$('clock-face-select').append(option);});const current=d?availableRows().findIndex(r=>r.modes[d.big?1:0]===nrf52DisplayMode):0;$('clock-face-select').value=String(current<0?0:current);$('clock-face-status').textContent=d?'Chọn mẫu rồi bấm Hiển thị trên đồng hồ.':'Chỉ xem minh họa. Kết nối đồng hồ tương thích để áp dụng.';preview();}
  $('clock-face-availability').textContent=d?'Đã nhận diện đồng hồ '+(d.big?'2.9':'2.13')+' inch. Ảnh là mẫu minh họa dùng chung; ngày giờ thực tế theo đồng hồ.':typeof gattServer==='undefined'||!gattServer?.connected?'Bạn có thể xem mẫu trước khi kết nối đồng hồ.':unavailable();
  $('clock-face-select').disabled=busy||blocked();$('clock-face-apply').disabled=!d||busy||blocked();
