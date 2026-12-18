@@ -3,42 +3,42 @@
   "products": [
     {
       "id": "ce213",
-      "label": "2.13 CE v20.66",
+      "label": "2.13 CE v20.67",
       "model": 529,
-      "version": 516,
-      "release": "v20.66",
-      "url": "updates/DH_CE_213_v20.66_REDROW_OTA516_encrypted.zip",
-      "sha256": "7d44f9fb43f05d2848c712ffd16a885ce79d726535ea1463eee4020a22a3ee8a",
+      "version": 520,
+      "release": "v20.67",
+      "url": "updates/DH_CE_213_v20.67_BLEID_OTA520_encrypted.zip",
+      "sha256": "036f00ce26cec70f17974176fba734bae23e43d1a763b095ab90405dd215f1d1",
       "resource_profile": 33
     },
     {
       "id": "noce213",
-      "label": "2.13 no CE v19.81",
+      "label": "2.13 no CE v19.82",
       "model": 530,
-      "version": 517,
-      "release": "v19.81",
-      "url": "updates/DH_no_CE_213_v19.81_REDROW_OTA517_encrypted.zip",
-      "sha256": "8bfda902c03f9e1a9c23b3a282662c4f13cee7c7c988b24fc975abd1232d00b9",
+      "version": 521,
+      "release": "v19.82",
+      "url": "updates/DH_no_CE_213_v19.82_BLEID_OTA521_encrypted.zip",
+      "sha256": "5c5a01057bf8538d0b9e0edd5707e1273df893e2218bbed0e5a34e38c44c8f90",
       "resource_profile": 33
     },
     {
       "id": "ce290",
-      "label": "2.9 CE v19.48",
+      "label": "2.9 CE v19.49",
       "model": 657,
-      "version": 518,
-      "release": "v19.48",
-      "url": "updates/DH_290_CE_v19.48_REDROW_OTA518_encrypted.zip",
-      "sha256": "acd441a22b517d9d2d3358d96e4233784df6606b948b017448597b0c85d5c85a",
+      "version": 522,
+      "release": "v19.49",
+      "url": "updates/DH_290_CE_v19.49_BLEID_OTA522_encrypted.zip",
+      "sha256": "6dd688a36719a31bc6cf861384fe6fcdfb3677fa6952b6c0affce473cd13c9b6",
       "resource_profile": 41
     },
     {
       "id": "noce290",
-      "label": "2.9 no CE v7.68",
+      "label": "2.9 no CE v7.69",
       "model": 658,
-      "version": 519,
-      "release": "v7.68",
-      "url": "updates/DH_290_no_CE_v7.68_REDROW_OTA519_encrypted.zip",
-      "sha256": "d2cc67eabb8cc1d198b1ecf93c2271f2fc399bcffea2de2a838a397497bde1df",
+      "version": 523,
+      "release": "v7.69",
+      "url": "updates/DH_290_no_CE_v7.69_BLEID_OTA523_encrypted.zip",
+      "sha256": "3b56d0cab2b90c5fbb58e829d3a3898b8a023f97c019dedecefcc4cd64a8b886",
       "resource_profile": 41
     }
   ]
