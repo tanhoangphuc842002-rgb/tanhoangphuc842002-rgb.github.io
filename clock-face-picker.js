@@ -34,8 +34,8 @@ const segmentRow = {
 function analogStyle() {
  const build = typeof nrf52ReportedFirmwareVersion === 'undefined' ? 0 : nrf52ReportedFirmwareVersion;
  const styles = nrf52PanelProfile === 0x21
-   ? {462:1,463:1,466:2,467:2,470:3,471:3,474:4,475:4,480:5,481:5,484:5,485:5,488:5,489:5,492:5,493:5}
-   : nrf52PanelProfile === 0x29 ? {464:1,465:1,468:2,469:2,472:3,473:3,476:4,477:4,482:5,483:5,486:5,487:5,490:5,491:5,494:5,495:5} : {};
+   ? {462:1,463:1,466:2,467:2,470:3,471:3,474:4,475:4,480:5,481:5,484:5,485:5,488:5,489:5,492:5,493:5,496:5,497:5,500:5,501:5,504:5,505:5,508:5,509:5,512:5,513:5,516:5,517:5}
+   : nrf52PanelProfile === 0x29 ? {464:1,465:1,468:2,469:2,472:3,473:3,476:4,477:4,482:5,483:5,486:5,487:5,490:5,491:5,494:5,495:5,498:5,499:5,502:5,503:5,506:5,507:5,510:5,511:5,514:5,515:5,518:5,519:5} : {};
  return styles[build] || 0;
 }
 function segmentSupported() {
@@ -104,7 +104,48 @@ function preview(){const n=Number($('clock-face-select').value),row=availableRow
  $('clock-face-description').textContent=redHours?'Giờ đỏ, phút đen. Âm lịch và nhiệt độ ở phía dưới.':row.description;
  return;
 }const dir=window.EpdWebsiteI18n?.current()==='en'?'en/':'';const upright=portrait()&&(n===0||personal()&&n===5);const url=new URL(dir+([279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,333,334,335,336,337,338,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373].includes(nrf52FirmwareVersion)?(n===0?(nrf52PanelProfile===41?'portrait-290.png':'portrait-bold-v2037.png'):n===5?(nrf52PanelProfile===41?'portrait-calendar-290.png':'portrait-calendar-four.png'):n===6?'landscape-big-v2035.png':'clock-'+(n+1)+'.png'):nrf52FirmwareVersion===278?(n===0?'portrait-bold-v2037.png':n===5?'portrait-inner-border-v2038.png':n===6?'landscape-big-v2035.png':'clock-'+(n+1)+'.png'):nrf52FirmwareVersion===276?(n===0?'portrait-bold-v2037.png':n===5?'portrait-reference-v2037.png':n===6?'landscape-big-v2035.png':'clock-'+(n+1)+'.png'):nrf52FirmwareVersion===274?(n===0?'portrait-bold-v2034.png':n===5?'portrait-calendar-v2036.png':n===6?'landscape-big-v2035.png':'clock-'+(n+1)+'.png'):nrf52FirmwareVersion===272?(n===0?'portrait-bold-v2034.png':n===5?'portrait-art-v2034.png':n===6?'landscape-big-v2035.png':'clock-'+(n+1)+'.png'):nrf52FirmwareVersion===270?(n===0?'portrait-bold-v2034.png':n===5?'portrait-art-v2034.png':n===6?'landscape-big-v2034.png':'clock-'+(n+1)+'.png'):nrf52FirmwareVersion===268&&upright?(n===5?'portrait-art-v2033.png':'portrait-bold-v2033.png'):upright?(personal()?(n===5?'portrait-art.png':'portrait-bold.png'):'portrait-clock.png'):'clock-'+(n+1)+'.png'),previewBase);$('clock-face-preview').style.maxWidth=upright?'256px':'100%';url.searchParams.set('v','6209');$('clock-face-preview-status').textContent='';$('clock-face-preview').src=url.href;$('clock-face-preview').alt=label(row)+' — hình minh họa';$('clock-face-description').textContent=[276,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,333,334,335,336,337,338,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373].includes(nrf52FirmwareVersion)&&n===5?'Giờ nằm ngang phía trên; lịch xé với ngày lớn, tháng, năm và âm lịch phía dưới.':nrf52FirmwareVersion===274&&n===5?calendarPortraitRow.description:[272,274,276,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,333,334,335,336,337,338,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373].includes(nrf52FirmwareVersion)&&n===6?'Giờ lớn, thứ và ngày tháng phía trên; âm lịch và nhiệt độ phía dưới.':personal()&&n===5?artRow.description:personal()&&n===1?'Công việc được quản lý riêng trong mục Lịch cá nhân. Mặt này hiển thị giờ và lịch tháng.':upright?'Dựng đồng hồ theo chiều dọc. Giờ đỏ ở trên, phút đen ở dưới; thứ và ngày tháng ở cuối màn.':row===rows[0]&&label(row)!==row.name?'Giờ lớn với kiểu chữ 3D.':row.description;}
+let formatChannel=null, formatValue=null;
+function formatReady(){return typeof supportsHourFormat==='function' && supportsHourFormat() && !!device();}
+function refreshFormat(){
+ const row=$('format-row');
+ if(!row)return;
+ row.hidden=!formatReady();
+ if(row.hidden){formatChannel=null;return;}
+ if(formatChannel!==epdCharacteristic || formatValue!==nrf52HourBit){
+  formatChannel=epdCharacteristic;
+  formatValue=nrf52HourBit;
+  $('format-hour').value=String(formatValue);
+  $('format-state').textContent='Chọn định dạng rồi bấm Hiển thị trên đồng hồ. Với mặt tranh hoặc đếm ngược, bấm Lưu định dạng giờ rồi mở lại mặt đó.';
+ }
+ $('format-save').disabled=$('format-hour').disabled=busy||blocked()||!!nrf52WeekStartSendPromise;
+}
+async function saveFormat(same){
+ if(!formatReady())return;
+ same();
+ if(formatChannel!==epdCharacteristic)throw Error('Hãy chọn lại định dạng sau khi kết nối.');
+ const bit=Number($('format-hour').value);
+ if(bit===nrf52HourBit)return;
+ if(!await sendNrf52WeekStart(true,bit))throw Error('Chưa lưu được định dạng giờ. Hãy kết nối lại rồi thử lại.');
+ same();formatValue=bit;
+ $('format-state').textContent='Đã gửi định dạng '+(bit?'12 giờ':'24 giờ')+'. Mở lại mặt đồng hồ để áp dụng.';
+ if(nrf52PanelProfile===0x21)await delay(500);
+}
+$('format-save')?.addEventListener('click',async()=>{
+ if(busy||blocked()||!formatReady())return;
+ const ch=epdCharacteristic;
+ busy=true;refresh();
+ try{
+  await T.run(async()=>{
+   const token=T.current(),same=()=>{T.guard(token);if(ch!==epdCharacteristic||!formatReady())throw Error('Kết nối đã thay đổi.');};
+   same();await saveFormat(same);same();
+   $('format-state').textContent='Đã chọn '+(nrf52HourBit?'12 giờ':'24 giờ')+'. Mở lại mặt đồng hồ để áp dụng.';
+  });
+ }catch(e){if(ch===epdCharacteristic)$('format-state').textContent=e.message;}
+ finally{busy=false;refresh();}
+});
+
 function refresh(){
+ refreshFormat();
  const d=device(),key=d?d.key+'-'+(typeof nrf52ReportedFirmwareVersion==='number'?nrf52ReportedFirmwareVersion:0):'preview-only';$('clock-face-controls').hidden=false;
  if(versionKey!==key){versionKey=key;$('clock-face-select').replaceChildren();availableRows().forEach((r,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=label(r);$('clock-face-select').append(option);});const current=d?availableRows().findIndex(r=>r.modes[d.big?1:0]===nrf52DisplayMode):0;$('clock-face-select').value=String(current<0?0:current);$('clock-face-status').textContent=d?'Chọn mẫu rồi bấm Hiển thị trên đồng hồ.':'Chỉ xem minh họa. Kết nối đồng hồ tương thích để áp dụng.';preview();}
  $('clock-face-availability').textContent=d?'Đã nhận diện đồng hồ '+(d.big?'2.9':'2.13')+' inch. Ảnh là mẫu minh họa dùng chung; ngày giờ thực tế theo đồng hồ.':typeof gattServer==='undefined'||!gattServer?.connected?'Bạn có thể xem mẫu trước khi kết nối đồng hồ.':unavailable();
@@ -118,6 +159,7 @@ async function apply(){
   await T.run(async()=>{
    const token=T.current(),same=()=>{T.guard(token);if(device()?.key!==d.key||epdCharacteristic!==d.ch)throw Error('Kết nối đã thay đổi. Hãy chọn lại sau khi kết nối.');};
    same();if(!await T.facesReady())throw Error('Cần vào Cập nhật phần mềm → Cài đặt đồng hồ trước khi chọn giao diện.');same();
+   await saveFormat(same); same();
    const mode=row.modes[d.big?1:0],stamp=Math.floor(Date.now()/1000),zone=Math.round(-new Date().getTimezoneOffset()/60);
    const packet=new Uint8Array([0x20,stamp>>>24&255,stamp>>>16&255,stamp>>>8&255,stamp&255,zone&255,mode|0x40]);
    await T.wait(window.EpdGattWrites.run(d.ch,async()=>{same();if(d.ch.writeValueWithResponse)await d.ch.writeValueWithResponse(packet);else await d.ch.writeValue(packet);}),token);

@@ -1372,6 +1372,15 @@
             <h3 id="clock-face-title">Chọn giao diện đồng hồ</h3>
             <p id="clock-face-availability" role="status" aria-live="polite">Kết nối đồng hồ để xem những giao diện phù hợp.</p>
             <div id="clock-face-controls" hidden>
+                <div id="format-row" hidden style="margin-bottom:14px">
+                    <label for="format-hour">Định dạng giờ trên mặt số</label>
+                    <select id="format-hour" style="width:auto;margin:4px">
+                      <option value="0">24 giờ · 13:05</option>
+                      <option value="2">12 giờ · 1:05 PM</option>
+                    </select>
+                    <button id="format-save" type="button">Lưu định dạng giờ</button>
+                    <div id="format-state" role="status" aria-live="polite"></div>
+                </div>
                 <label for="clock-face-select">Giao diện muốn dùng</label>
                 <select id="clock-face-select" style="max-width:480px;width:100%"></select>
                 <div><img id="clock-face-preview" alt="Hình minh họa giao diện đã chọn" width="592" height="256" style="max-width:100%;height:auto;border:1px solid #ddd;margin:12px 0;background:white"></div>
@@ -3300,6 +3309,12 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
         let nrf52ReportedFirmwareVersion = 0;
         let nrf52PanelProfile = null;
         let nrf52ClockImageNativeMode7 = false;
+        let nrf52HourBit = null;
+        function supportsHourFormat(){
+            return nrf52ModelDetected && nrf52ModelId===2 && nrf52HourBit!==null &&
+                ((nrf52PanelProfile===0x21 && [496,497,500,501,504,505,508,509,512,513,516,517].includes(nrf52ReportedFirmwareVersion)) ||
+                 (nrf52PanelProfile===0x29 && [498,499,502,503,506,507,510,511,514,515,518,519].includes(nrf52ReportedFirmwareVersion)));
+        }
         let nrf52WeekStartConfirmed = null;
         let nrf52WeekStartLastSent = null;
         let nrf52WeekStartAckWaiter = null;
@@ -3389,6 +3404,7 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
             const clock290Firmware = document.getElementById('clock-image-290-firmware');
             if (clock290Firmware) clock290Firmware.value = 'auto';
             nrf52WeekStartConfirmed = null;
+            nrf52HourBit = null;
             nrf52WeekStartLastSent = null;
             if (nrf52WeekStartAckWaiter) {
                 clearTimeout(nrf52WeekStartAckWaiter.timer);
@@ -3504,7 +3520,8 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
                 nrf52WeekStartAckWaiter = waiter;
             });
         }
-        async function sendNrf52WeekStart(silent = false) {
+        async function sendNrf52WeekStart(silent = false, hourBit = null) {
+            const originalChannel = epdCharacteristic;
             if (nrf52WeekStartSendPromise)
                 await nrf52WeekStartSendPromise;
             const supported = deviceProtocol === PROTOCOL_NRF52 &&
@@ -3513,19 +3530,23 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
                 if (!silent) updateWeekStartStatus('Đồng hồ đang kết nối chưa hỗ trợ chọn ngày đầu tuần.');
                 return false;
             }
+            if (originalChannel !== epdCharacteristic || !epdCharacteristic) return false;
+            if(hourBit!==null && (!supportsHourFormat() || ![0,2].includes(hourBit)))return false;
             const weekStart = getSelectedWeekStart();
+            const flags = weekStart | (supportsHourFormat() ? (hourBit ?? nrf52HourBit) : 0);
+            const checkChannel=()=>{ if(originalChannel!==epdCharacteristic || !gattServer?.connected)throw Error("Kết nối đã thay đổi."); };
             const label = weekStart === 0 ? 'Chủ Nhật' : 'Thứ 2';
             const requiresAck = nrf52WeekStartAckSupported();
             const pending = readStoredWeekStart(WEEK_START_PENDING_KEY);
-            if (pending === null && (requiresAck ? nrf52WeekStartConfirmed : nrf52WeekStartLastSent) === weekStart)
+            if ((hourBit===null || hourBit===nrf52HourBit) && pending === null && (requiresAck ? nrf52WeekStartConfirmed : nrf52WeekStartLastSent) === weekStart)
                 return true;
 
             const operation = (async () => {
                 try {
                     updateWeekStartStatus(`Đang lưu ${label}...`);
                     if (!requiresAck) {
-                        await sendCommand(new Uint8Array([NRF52_CMD_SET_WEEK_START, weekStart]));
-                        nrf52WeekStartLastSent = weekStart;
+                        await sendCommand(new Uint8Array([NRF52_CMD_SET_WEEK_START, flags])); checkChannel();
+                        nrf52WeekStartLastSent = weekStart; if(hourBit!==null)nrf52HourBit=hourBit;
                         clearPendingWeekStart(weekStart);
                         updateWeekStartStatus(`Đã gửi ${label}. Lịch sẽ đổi ở lần làm mới toàn màn tiếp theo.`);
                         if (!silent) addLog(`Đã gửi ngày đầu tuần ${label}.`);
@@ -3536,7 +3557,7 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
                     const readyDeadline = Date.now() + 10000;
                     do {
                         const readyReply = waitForNrf52WeekStartAck(null, 3000);
-                        await sendCommand(new Uint8Array([NRF52_CMD_SET_WEEK_START]));
+                        checkChannel(); await sendCommand(new Uint8Array([NRF52_CMD_SET_WEEK_START]));
                         readyState = await readyReply;
                         if (!readyState)
                             throw new Error('Thiết bị chưa phản hồi trạng thái FDS.');
@@ -3547,12 +3568,12 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
                         throw new Error('FDS đang bận quá thời gian cho phép.');
 
                     const deadline = Date.now() + 10000;
-                    let packet = new Uint8Array([NRF52_CMD_SET_WEEK_START, weekStart]);
+                    let packet = new Uint8Array([NRF52_CMD_SET_WEEK_START, flags]);
                     let result = null;
                     do {
-                        const reply = waitForNrf52WeekStartAck(weekStart, 3000);
-                        await sendCommand(packet);
-                        result = await reply;
+                        const reply = waitForNrf52WeekStartAck(flags, 3000);
+                        checkChannel(); await sendCommand(packet);
+                        result = await reply; checkChannel();
                         if (!result)
                             throw new Error('Thiết bị chưa xác nhận ghi FDS.');
                         if (result.state === 1) {
@@ -3567,7 +3588,7 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
                         throw new Error('Đồng hồ chưa lưu được ngày đầu tuần. Chờ vài giây rồi thử lại.');
 
                     nrf52WeekStartConfirmed = weekStart;
-                    nrf52WeekStartLastSent = weekStart;
+                    nrf52WeekStartLastSent = weekStart; if(hourBit!==null)nrf52HourBit=hourBit;
                     storeWeekStart(WEEK_START_STORAGE_KEY, weekStart);
                     clearPendingWeekStart(weekStart);
                     updateWeekStartStatus(`Đã lưu ${label}. Lịch sẽ đổi ở lần làm mới toàn màn tiếp theo.`);
@@ -5389,11 +5410,11 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
             if (window.EpdDesigner && window.EpdDesigner.onNotification(data)) return;
             if (window.handleCountdownNotification && window.handleCountdownNotification(data)) return;
             if (data.length === 3 && data[0] === NRF52_CMD_SET_WEEK_START &&
-                data[1] <= 2 && data[2] <= 1) {
+                data[1] <= 2 && data[2] <= (supportsHourFormat()?3:1)) {
                 const state = data[1];
                 const weekStart = data[2];
                 if (state === 1)
-                    updateWeekStartStatus(`Đang lưu ngày đầu tuần ${weekStart === 0 ? 'Chủ Nhật' : 'Thứ 2'}…`);
+                    updateWeekStartStatus(`Đang lưu ngày đầu tuần ${(weekStart&1) === 0 ? 'Chủ Nhật' : 'Thứ 2'}…`);
                 if (nrf52WeekStartAckWaiter &&
                     (nrf52WeekStartAckWaiter.weekStart === null ||
                      nrf52WeekStartAckWaiter.weekStart === weekStart)) {
@@ -5522,11 +5543,12 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
                     nrf52PanelProfile = data[13];
                 }
                 restoreVerifiedNrf52PanelProfile();
+                nrf52HourBit = data.length>12 && data[12]<=3 ? data[12]&2 : null;
                 nrf52ClockImageNativeMode7 = nrf52ModelId === 2 &&
                     nrf52PanelProfile !== 0x21 && nrf52DisplayMode === 7;
                 if (nrf52WeekStartModelSupported() && data.length > 12) {
                     const selector = document.getElementById('week-start-selector');
-                    const deviceWeekStart = data[12] === 1 ? 1 : 0;
+                    const deviceWeekStart = supportsHourFormat() ? data[12]&1 : data[12] === 1 ? 1 : 0;
                     const pendingWeekStart = readStoredWeekStart(WEEK_START_PENDING_KEY);
                     nrf52WeekStartConfirmed = deviceWeekStart;
                     nrf52WeekStartLastSent = deviceWeekStart;
@@ -5565,7 +5587,7 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
                 if (![1,4].includes(appVersionValue.byteLength)) throw Error('Phiên bản đồng hồ không hợp lệ.');
                 nrf52ReportedFirmwareVersion = appVersionValue.byteLength===4 ? appVersionValue.getUint32(0,true) : appVersionValue.getUint8(0);
                 // These releases preserve the resource and feature profiles of 371/373.
-                const compatibilityVersions = {375: 371, 377: 373, 379: 371, 381: 371, 383: 371, 385: 371, 387: 373, 389: 373, 391: 371, 393: 373, 395: 371, 397: 373, 399: 371, 401: 373, 403: 371, 405: 373, 407: 371, 409: 373, 411: 371, 413: 373, 415: 371, 417: 373, 419: 371, 421: 371, 423: 371, 425: 371, 427: 371, 429: 371, 431: 371, 433: 371, 435: 371, 436: 371, 437: 371, 438: 371, 439: 371, 440: 371, 441: 373, 442: 371, 443: 373, 444: 373, 445: 371, 446: 373, 447: 372, 448: 370, 449: 371, 450: 372, 451: 373, 452: 370, 453: 371, 454: 371, 455: 373, 456: 371, 457: 373, 458: 371, 459: 373, 460: 373, 461: 373, 462: 370, 463: 371, 464: 372, 465: 373, 466: 370, 467: 371, 468: 372, 469: 373, 470: 370, 471: 371, 472: 372, 473: 373, 474: 370, 475: 371, 476: 372, 477: 373, 480: 370, 481: 371, 482: 372, 483: 373, 484: 370, 485: 371, 486: 372, 487: 373, 488: 370, 489: 371, 490: 372, 491: 373, 492: 370, 493: 371, 494: 372, 495: 373};
+                const compatibilityVersions = {375: 371, 377: 373, 379: 371, 381: 371, 383: 371, 385: 371, 387: 373, 389: 373, 391: 371, 393: 373, 395: 371, 397: 373, 399: 371, 401: 373, 403: 371, 405: 373, 407: 371, 409: 373, 411: 371, 413: 373, 415: 371, 417: 373, 419: 371, 421: 371, 423: 371, 425: 371, 427: 371, 429: 371, 431: 371, 433: 371, 435: 371, 436: 371, 437: 371, 438: 371, 439: 371, 440: 371, 441: 373, 442: 371, 443: 373, 444: 373, 445: 371, 446: 373, 447: 372, 448: 370, 449: 371, 450: 372, 451: 373, 452: 370, 453: 371, 454: 371, 455: 373, 456: 371, 457: 373, 458: 371, 459: 373, 460: 373, 461: 373, 462: 370, 463: 371, 464: 372, 465: 373, 466: 370, 467: 371, 468: 372, 469: 373, 470: 370, 471: 371, 472: 372, 473: 373, 474: 370, 475: 371, 476: 372, 477: 373, 480: 370, 481: 371, 482: 372, 483: 373, 484: 370, 485: 371, 486: 372, 487: 373, 488: 370, 489: 371, 490: 372, 491: 373, 492: 370, 493: 371, 494: 372, 495: 373, 496: 370, 497: 371, 498: 372, 499: 373, 500: 370, 501: 371, 502: 372, 503: 373, 504: 370, 505: 371, 506: 372, 507: 373, 508: 370, 509: 371, 510: 372, 511: 373, 512: 370, 513: 371, 514: 372, 515: 373, 516: 370, 517: 371, 518: 372, 519: 373};
                 nrf52FirmwareVersion = compatibilityVersions[nrf52ReportedFirmwareVersion] ?? nrf52ReportedFirmwareVersion;
                 addLog(`> nRF52 firmware version: ${nrf52ReportedFirmwareVersion}`);
             } catch (versionError) {
@@ -7196,7 +7218,7 @@ function toggleSwitch(e) {
 <script src="clock-image-album.js?v=v62.56&quick=1.3.0"></script>
 <script src="art-clock.js?v=v62.56&quick=1.3.0"></script>
 <script src="art-clock-name.js?v=v62.24&quick=1.3.0"></script>
-<script src="../clock-face-picker.js?v=v63.18"></script>
+<script src="../clock-face-picker.js?v=v63.24"></script>
 <script src="calendar-face-picker.js?v=v62.56&quick=1.3.0"></script>
 <script src="event-clock-data.js?v=v62.24&quick=1.3.0"></script>
 <script src="event-clock-290-data.js?v=v62.24&quick=1.3.0"></script>

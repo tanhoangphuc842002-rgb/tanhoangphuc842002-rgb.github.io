@@ -3,42 +3,42 @@
   "products": [
     {
       "id": "ce213",
-      "label": "2.13 CE v20.60",
+      "label": "2.13 CE v20.66",
       "model": 529,
-      "version": 492,
-      "release": "v20.60",
-      "url": "updates/DH_CE_213_v20.60_KIM_LICH_CHAM_OTA492_encrypted.zip",
-      "sha256": "b020afa38cd6e2fd168601108c83795d783d8e2ea3b006c2fd48d357dd2f4599",
+      "version": 516,
+      "release": "v20.66",
+      "url": "updates/DH_CE_213_v20.66_REDROW_OTA516_encrypted.zip",
+      "sha256": "7d44f9fb43f05d2848c712ffd16a885ce79d726535ea1463eee4020a22a3ee8a",
       "resource_profile": 33
     },
     {
       "id": "noce213",
-      "label": "2.13 no CE v19.75",
+      "label": "2.13 no CE v19.81",
       "model": 530,
-      "version": 493,
-      "release": "v19.75",
-      "url": "updates/DH_no_CE_213_v19.75_KIM_LICH_CHAM_OTA493_encrypted.zip",
-      "sha256": "1ac70556238a1625409b68b4da5f5856180ec8a7a5f10938bf81f02fcbb69b0c",
+      "version": 517,
+      "release": "v19.81",
+      "url": "updates/DH_no_CE_213_v19.81_REDROW_OTA517_encrypted.zip",
+      "sha256": "8bfda902c03f9e1a9c23b3a282662c4f13cee7c7c988b24fc975abd1232d00b9",
       "resource_profile": 33
     },
     {
       "id": "ce290",
-      "label": "2.9 CE v19.42",
+      "label": "2.9 CE v19.48",
       "model": 657,
-      "version": 494,
-      "release": "v19.42",
-      "url": "updates/DH_290_CE_v19.42_KIM_LICH_CHAM_OTA494_encrypted.zip",
-      "sha256": "d2ee03f3c3b6ff0ed98649e5f0be0130ce17b46b38f94dc8811a764892fb52d0",
+      "version": 518,
+      "release": "v19.48",
+      "url": "updates/DH_290_CE_v19.48_REDROW_OTA518_encrypted.zip",
+      "sha256": "acd441a22b517d9d2d3358d96e4233784df6606b948b017448597b0c85d5c85a",
       "resource_profile": 41
     },
     {
       "id": "noce290",
-      "label": "2.9 no CE v7.62",
+      "label": "2.9 no CE v7.68",
       "model": 658,
-      "version": 495,
-      "release": "v7.62",
-      "url": "updates/DH_290_no_CE_v7.62_KIM_LICH_CHAM_OTA495_encrypted.zip",
-      "sha256": "0b83e6db4522a323dcdc13563c9abbe9e97e9bc127a75d725050235ed09e710b",
+      "version": 519,
+      "release": "v7.68",
+      "url": "updates/DH_290_no_CE_v7.68_REDROW_OTA519_encrypted.zip",
+      "sha256": "d2cc67eabb8cc1d198b1ecf93c2271f2fc399bcffea2de2a838a397497bde1df",
       "resource_profile": 41
     }
   ]
