@@ -58,9 +58,23 @@
       await reConnect();
       return finishConnection(device);
     },
-    async install(onProgress, expected) {
-      requireDevice(expected);
-      const result = await window.DHResourceSetup(onProgress);
+    async install(onProgress, expected, onTime) {
+      const device = requireDevice(expected);
+      const fw = typeof nrf52ReportedFirmwareVersion === 'undefined' ? 0 : nrf52ReportedFirmwareVersion;
+      const silent = onTime && ((device.profile === 33 && [520,521].includes(fw)) ||
+                                 (device.profile === 41 && [522,523].includes(fw)));
+      const result = await window.DHResourceSetup(onProgress, silent ? async () => {
+        requireDevice(expected);
+        onTime();
+        const now = new Date(), offset = -now.getTimezoneOffset();
+        if (offset % 60) throw Error('Đồng hồ chỉ hỗ trợ múi giờ nguyên giờ.');
+        if (window.countdownOperationBusy) throw Error('Đang cài đếm ngược. Chưa gửi giờ.');
+        const ts = Math.floor(now.getTime() / 1000);
+        // Mode 255 sets the RTC without changing face or starting a redraw.
+        await sendCommand(new Uint8Array([NRF52_CMD_SET_TIME, ts >>> 24, ts >>> 16, ts >>> 8, ts, offset / 60, 255]));
+        requireDevice(expected);
+        return {sent:true, at:now.toISOString(), timezone:offset};
+      } : null);
       requireDevice(expected);
       return result;
     },

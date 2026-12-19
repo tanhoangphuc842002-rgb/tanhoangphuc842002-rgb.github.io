@@ -64,7 +64,7 @@
     step('connect', 'done', device.panel);
     controls();
   }
-  async function resources(run) {
+  async function resources(run, withTime) {
     guard(run); run.step = 'resources';
     step('resources', 'active', 'Đang cài / kiểm tra');
     status('Đang cài tài nguyên', 'Giữ đồng hồ ở gần, không tháo pin.');
@@ -76,7 +76,16 @@
     try {
       const result = await api.install(value => {
         if (active === run && !run.cancelled) $('q-progress').value = Math.min(99, Math.max(0, value));
-      }, run.device.id);
+      }, run.device.id, withTime ? () => {
+        guard(run);
+        observer.disconnect();
+        step('resources', 'done', 'Đã kiểm tra dữ liệu');
+        run.step = 'time';
+        step('time', 'active', 'Đang gửi');
+        status('Đang đồng bộ giờ', 'Gửi giờ trước khi mở mặt đồng hồ.');
+        log('Tài nguyên đã xác minh. Đang gửi giờ trước khi vẽ màn hình.');
+      } : null);
+      if (result?.synced) run.verifiedSync = result.synced;
       guard(run);
       if (!result?.verified) throw Error('Chưa xác nhận được tài nguyên đã lưu.');
       $('q-progress').value = 100;
@@ -87,7 +96,7 @@
     guard(run); run.step = 'time'; step('time', 'active', 'Đang gửi');
     status('Đang đồng bộ giờ', 'Gửi ngày giờ và múi giờ của máy tính.');
     $('q-progress').removeAttribute('value');
-    const result = await api.sync(run.device.id);
+    const result = run.verifiedSync || await api.sync(run.device.id);
     guard(run);
     if (!result?.sent) throw Error('Chưa gửi được ngày giờ.');
     run.synced = result;
@@ -133,7 +142,7 @@
         session.device = device; step('connect', 'done', device.panel);
       }
       guard(session);
-      if (kind === 'quick' || kind === 'resources') await resources(session);
+      if (kind === 'quick' || kind === 'resources') await resources(session, kind === 'quick');
       if (kind === 'quick' || kind === 'time') await sync(session);
       if (kind === 'quick' || kind === 'disconnect') await disconnect(session);
       guard(session);

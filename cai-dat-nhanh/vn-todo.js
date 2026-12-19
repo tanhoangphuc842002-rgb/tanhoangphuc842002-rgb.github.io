@@ -248,7 +248,7 @@ async function makeBackup(){
 async function install(force=false){
  await probe();
  if(cap[8])throw Error('Lần cài trước chưa hoàn tất. Hãy kết nối lại rồi mở Trợ giúp cài đặt → Thử lại lần cài bị ngắt.');
- if(!force&&cap[7]&&await fontMatches()){if(noDataSetup())await request(10);setupStatus('Dữ liệu đã sẵn sàng. Không cần cài lại; đồng hồ có thể sử dụng ngay.');return;}
+ if(!force&&cap[7]&&await fontMatches()){if(noDataSetup())await activateResources();setupStatus('Dữ liệu đã sẵn sàng. Không cần cài lại; đồng hồ có thể sử dụng ngay.');return;}
  let existing=null;if(cap[7]){const base=new DataView(cap.buffer,cap.byteOffset).getUint32(10,true);existing=await read(base+16,512);}
  const installKey=deviceKey(),installedBase=cap[7]?bankAddress():null;let blank=false;
  if(noDataSetup()&&!cap[7]){
@@ -258,7 +258,7 @@ async function install(force=false){
  }
  await probe();
  if(installKey!==deviceKey())throw Error('Thiết bị đã thay đổi. Kết nối lại đúng đồng hồ rồi cài dữ liệu.');
- if(!force&&cap[7]&&await fontMatches()){if(noDataSetup())await request(10);setupStatus('Dữ liệu đã sẵn sàng. Không cần cài lại.');return;}
+ if(!force&&cap[7]&&await fontMatches()){if(noDataSetup())await activateResources();setupStatus('Dữ liệu đã sẵn sàng. Không cần cài lại.');return;}
  if(existing){if(!cap[7]||bankAddress()!==installedBase||crc32(await read(installedBase+16,512))!==crc32(existing))throw Error('Dữ liệu đã thay đổi. Chưa ghi dữ liệu mới.');}
  else if(cap[7])throw Error('Đồng hồ đã có dữ liệu mới. Bấm cài đặt lại để kiểm tra trước.');
  if(blank){const r=await request(11);if(r.length!==7||r[6]!==1)throw Error('Vùng dữ liệu đã thay đổi. Chưa ghi dữ liệu mới.');}
@@ -270,7 +270,7 @@ async function install(force=false){
  const verifySeconds=(Date.now()-verifyStarted)/1000;
  setupStatus('Kiểm tra dữ liệu mất '+verifySeconds.toFixed(1)+' giây.');
  await loadConfig();
- if(noDataSetup()){await request(10);setupStatus('Cài dữ liệu hoàn tất. Đồng hồ đang mở giao diện bình thường; bạn có thể cài giờ và sử dụng.');}
+ if(noDataSetup()){await activateResources();setupStatus('Cài dữ liệu hoàn tất. Đồng hồ đang mở giao diện bình thường; bạn có thể cài giờ và sử dụng.');}
  else setupStatus('Dữ liệu tiếng Việt đã sẵn sàng. Bạn có thể mở Việc cần làm hoặc Bộ đếm ngược để nhập nội dung.');
 }
 $('vn-check').onclick=()=>action(loadConfig);
@@ -313,7 +313,7 @@ async function recoverClock(){
  // A valid legacy font bank is not necessarily enough to draw this firmware.
  const complete=cap[7]&&await bundleMatches(clockBundle());same();
  if(r[8]&&complete){
-  await request(10);same();await loadConfig();same();
+  await activateResources();same();await loadConfig();same();
   setupStatus('Đã khôi phục và mở lại đồng hồ. Không phải cài lại dữ liệu; ảnh và nội dung đã lưu được giữ nguyên. Hãy cài giờ hiện tại nếu vừa thay pin.');return;
  }
  if(r[10]&0xfc)throw Error('Bộ nhớ đang có bảo vệ ghi. Chưa thay đổi dữ liệu hoặc tự gỡ bảo vệ. Gửi nhật ký cho nơi bán.');
@@ -365,10 +365,16 @@ document.addEventListener('change',e=>{if(work&&!ownControls(e.target)){e.preven
 window.VNDataBusy=()=>work;
 window.VNCountdownSupport=()=>!!resourceProfile();
 // Promise API for the separate provisioning UI. Keep the original bank/CRC logic.
-window.DHResourceSetup=async(onProgress)=>runWork(async()=>{
+async function activateResources(){
+ const token=operation.current();
+ if(token?.syncBeforeActivation){token.activationDue=true;return;}
+ await request(10);
+}
+window.DHResourceSetup=async(onProgress,beforeActivation)=>runWork(async()=>{
  connection();
  const key=deviceKey(),channel=connection(),token=operation.current();
  const guard=()=>{operation.guard(token);if(deviceKey()!==key||connection()!==channel)throw Error('Kết nối đã thay đổi. Chưa xác nhận hoàn tất.');};
+ token.syncBeforeActivation=typeof beforeActivation==='function';
  const before=await probeForInstall();guard();
  if(before?.[8]){
   if(!confirm('Lần cài trước chưa hoàn tất. Dừng phiên truyền cũ và thử cài lại tài nguyên?'))throw Error('Đã hủy cài lại tài nguyên.');
@@ -382,7 +388,18 @@ window.DHResourceSetup=async(onProgress)=>runWork(async()=>{
  }
  guard();
  setupStatus('Đã kiểm tra tài nguyên đã lưu trên đồng hồ.');
- return {verified:true,profile:resourceProfile()};
+ let synced=null;
+ if(token.activationDue){
+  guard();
+  synced=await beforeActivation();
+  guard();
+  if(!synced?.sent)throw Error('Chưa gửi được giờ. Hãy chạy lại Cài đặt nhanh.');
+  // Activation acknowledges the validated bank, then the firmware redraws.
+  // Do not initiate another flash transaction after this point.
+  await request(10);
+  guard();
+ }
+ return {verified:true,profile:resourceProfile(),synced};
 },onProgress,true);
 
 window.VNTransport={
@@ -505,7 +522,7 @@ async function installUnified(force=false){
  connection();if(!eventSupport())return install(force);
  await probe();if(cap[8])throw Error('Có lần cài đặt chưa hoàn tất. Mở phần Trợ giúp cài đặt để thử lại.');
  let bytes=clockBundle();const key=deviceKey();
- if(!force&&await bundleMatches(bytes)){await request(10);setupStatus('Đồng hồ đã có đầy đủ dữ liệu mới nhất. Bạn có thể sử dụng ngay.');return;}
+ if(!force&&await bundleMatches(bytes)){await activateResources();setupStatus('Đồng hồ đã có đầy đủ dữ liệu mới nhất. Bạn có thể sử dụng ngay.');return;}
  let old=null,base=0,header=null,blank=false;
  if(cap[7]){
   base=bankAddress();header=await read(base,16);const v=new DataView(header.buffer),size=v.getUint32(8,true);
@@ -521,7 +538,7 @@ async function installUnified(force=false){
  else if(cap[7])throw Error('Đồng hồ đã có dữ liệu mới. Bấm cài đặt lại để kiểm tra trước.');
  else if(blank){const r=await request(11);if(r.length!==7||r[6]!==1)throw Error('Vùng cài đặt đã thay đổi. Chưa ghi dữ liệu.');}
  setupStatus('Đang cài chữ tiếng Việt, giao diện và các ngày nhắc. Không ngắt kết nối.');
- await uploadBytes(bytes);setupStatus('Đang kiểm tra dữ liệu đã cài…');await verifyInstalled(bytes);await request(10);await loadConfig();
+ await uploadBytes(bytes);setupStatus('Đang kiểm tra dữ liệu đã cài…');await verifyInstalled(bytes);await activateResources();await loadConfig();
  setupStatus('Cài đặt hoàn tất. Hãy cài giờ hiện tại rồi chọn kiểu đồng hồ bạn muốn xem.');
 }
 
