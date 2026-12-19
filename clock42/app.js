@@ -6,16 +6,16 @@ function clock42UsesIosScan() {
 }
 let displayPending=null;
 let weekStart = null, weekStartPending = null;
-const calendarModes = new Set([1, 2, 6, 8, 11, 17]);
+const calendarModes = new Set([1, 2, 6, 8, 11, 17, 18]);
 const weekStartLabel = value => value === 1 ? 'Thứ 2' : 'Chủ Nhật';
 const weekStartStatus = message => $('weekStartStatus').textContent = message;
-const weekStartReplySupported = () => firmware >= 213 && firmware <= 223;
+const weekStartReplySupported = () => firmware >= 213 && firmware <= 229;
 const clockRelease = {
     206:'v1.42 no CE',207:'v1.43 no CE',208:'v1.44 no CE',209:'v1.45 no CE',
     210:'v1.46 no CE',211:'v1.47 no CE',212:'v1.48 no CE',213:'v1.42.1 CE',
     214:'v1.49 no CE',215:'v1.42.2 CE',216:'v1.50 no CE',217:'v1.42.3 CE',
     218:'v1.42.4 CE',219:'v1.42.5 CE',220:'v1.42.6 CE',221:'v1.42.7 CE',
-    222:'v1.42.8 CE',223:'v1.51 no CE'
+    222:'v1.42.8 CE',223:'v1.51 no CE',224:'v1.42.9 CE',225:'v1.52 no CE',226:'v1.42.10 CE',227:'v1.53 no CE',228:'v1.42.11 CE',229:'v1.54 no CE'
 };
 
 let device,gatt,ch,pending,seq=0,busy=false,cap=null,session=0,currentMode=null,firmware=0,actionId=0;
@@ -38,6 +38,8 @@ function customerError(error) {
 }
 function status(t){$('status').textContent=t;log(t);}
 function controls(){const ok=!!gatt?.connected&&!!cap;for(const id of ['install','check','calendar','bigClock','sync'])$(id).disabled=!ok||busy;$('bigClock').disabled=!ok||busy||firmware<0xa4;for(const id of ['art1','artCalendar','art2','common','pictureTear','readTasks','saveTasks','openTasks','taskView'])$(id).disabled=!ok||busy||firmware<0xac||!cap?.ready||cap.crc!==Font420Bundle.crc32;for(const id of ['countdown','saveCountdown','readCountdown']) $(id).disabled=!ok||busy||firmware<0xb1||!cap.ready||cap.crc!==Font420Bundle.crc32;$('connect').disabled=busy||!!gatt?.connected;
+ $('format42').disabled=!ok||busy||!has420Hands();
+ for(const id of ['analogMonth','analogPaper']) $(id).disabled=!ok||busy||!has420Hands()||!cap?.ready||cap.crc!==Font420Bundle.crc32;
  $('weekStart').disabled = !ok || busy;
  $('reconnect').disabled=busy||!device;
  window.photoControls?.();
@@ -49,16 +51,25 @@ function controls(){const ok=!!gatt?.connected&&!!cap;for(const id of ['install'
  $('taskCompatibility').hidden=!ok||firmware>=0xb3;
  for(const field of document.querySelectorAll('[data-extra-task]'))field.hidden=ok&&taskCapacity()<6;
  $('taskCapacity').hidden=ok&&taskCapacity()<6;
- for(const [id,mode] of [['calendar',1],['bigClock',4],['art1',5],['artCalendar',6],['art2',7],['common',8],['pictureTear',9],['countdown',11],['quoteClock',13],['clockPhoto',14],['segmentClock',15],['eventClock',17]])
+ for(const [id,mode] of [['calendar',1],['bigClock',4],['art1',5],['artCalendar',6],['art2',7],['common',8],['pictureTear',9],['countdown',11],['quoteClock',13],['clockPhoto',14],['segmentClock',15],['eventClock',17],['analogMonth',18],['analogPaper',19]])
   $(id).setAttribute('aria-current',String(mode===currentMode&&ok));$('stop').disabled=!gatt?.connected||window.ota42Switching?.()===true;}
 function u32(n){const b=new Uint8Array(4);new DataView(b.buffer).setUint32(0,n,true);return b;}
 function value32(b,at){return new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(at,true);}
-function notice(event){if(event.target!==ch)return;const b=new Uint8Array(event.target.value.buffer,event.target.value.byteOffset,event.target.value.byteLength);if (b.length === 3 && b[0] === 0x21 && b[1] <= 2 && b[2] < 7) {
+function has420Hands(){return firmware>=224&&firmware<=229;}
+function show420Format(value, hint){
+ $('format42').value=value||'';
+ $('formatHint').textContent=hint||'Áp dụng cho các mặt đồng hồ số. Giờ hệ thống vẫn theo 24 giờ.';
+}
+function notice(event){if(event.target!==ch)return;const b=new Uint8Array(event.target.value.buffer,event.target.value.byteOffset,event.target.value.byteLength);if (b.length===3 && b[0]===0x23 && [12,24].includes(b[2])) {
+   if(weekStartPending?.opcode===0x23)weekStartPending.finish(null,b);
+   return;
+}
+if (weekStartPending?.opcode===0x21 && b.length === 3 && b[0] === 0x21 && b[1] <= 2 && b[2] < 7) {
     weekStartPending?.finish(null, b);
     return;
 }
 if ([13, 28, 32].includes(b.length) && b[7] === 2 &&
-    (b[11] <= 9 || (b[11] >= 11 && b[11] <= 17)) && b[12] < 7) {
+    (b[11] <= 9 || (b[11] >= 11 && b[11] <= 19)) && b[12] < 7) {
     currentMode = b[11];
     showWeekStart(b[12]);
     return;
@@ -83,7 +94,7 @@ async function request(op,payload=new Uint8Array()){
   Promise.resolve().then(()=>connection.writeValueWithResponse(packet)).then(()=>{p.written=true;p.complete();},e=>p.finish(e));
  });
 }
-function disconnected(event, preserveAction=false){if(event?.target&&event.target!==device)return;preserveAction ||= !!event && window.ota42Switching?.()===true;const wasBusy=busy;window.photoDisconnected?.();if(displayPending)displayPending.finish(Error('Kết nối đã ngắt trong lúc làm mới màn hình.'));session++;window.album42Disconnect?.();if(!preserveAction)actionId++;if(ch)ch.removeEventListener('characteristicvaluechanged',notice);weekStartPending?.finish(Error('Kết nối đã ngắt.'));device?.removeEventListener?.('gattserverdisconnected',disconnected);gatt=null;ch=null;cap=null;showWeekStart(null);if(pending)pending.finish(Error('Kết nối đã ngắt.'));if(!preserveAction)busy=false;$('state').textContent='Đã ngắt kết nối';controls();log('Đã ngắt kết nối.');if(wasBusy&&!preserveAction)status('Đã dừng do mất kết nối. Bấm Kết nối lại để tiếp tục.');}
+function disconnected(event, preserveAction=false){if(event?.target&&event.target!==device)return;preserveAction ||= !!event && window.ota42Switching?.()===true;const wasBusy=busy;window.photoDisconnected?.();if(displayPending)displayPending.finish(Error('Kết nối đã ngắt trong lúc làm mới màn hình.'));session++;window.album42Disconnect?.();if(!preserveAction)actionId++;if(ch)ch.removeEventListener('characteristicvaluechanged',notice);weekStartPending?.finish(Error('Kết nối đã ngắt.'));device?.removeEventListener?.('gattserverdisconnected',disconnected);gatt=null;ch=null;cap=null;show420Format(null,'Kết nối đồng hồ để đọc định dạng giờ.');showWeekStart(null);if(pending)pending.finish(Error('Kết nối đã ngắt.'));if(!preserveAction)busy=false;$('state').textContent='Đã ngắt kết nối';controls();log('Đã ngắt kết nối.');if(wasBusy&&!preserveAction)status('Đã dừng do mất kết nối. Bấm Kết nối lại để tiếp tục.');}
 async function info(){const b=await request(0);if(b.length!==20)throw Error('Phản hồi nhận diện chưa hợp lệ.');cap={present:!!b[5],ready:!!b[6],id:Array.from(b.slice(7,10)),size:b[10]|b[11]<<8,crc:value32(b,12),voltage:(b[16]|b[17]<<8)/1000,safe:!!b[18],chunk:Math.max(1,Math.min(180,b[19]))};$('state').textContent=(device?.name||'Đồng hồ')+' · Pin '+cap.voltage.toFixed(2)+' V'+' · '+(cap.ready?'Đã cài dữ liệu mặt đồng hồ':'Chưa cài dữ liệu mặt đồng hồ');return cap;}
 async function action(fn){if(busy)return;const id=++actionId;busy=true;controls();try{await fn();}catch(e){if(id===actionId)status('Chưa hoàn tất. '+customerError(e));}finally{if(id===actionId){busy=false;controls();}}}
 async function connect420(selected){
@@ -95,6 +106,10 @@ async function connect420(selected){
     try { const reply = await exchangeWeekStart(Uint8Array.of(0x21)); showWeekStart(reply[2]); }
     catch (error) { serviceLog('Chưa đọc được ngày đầu tuần: '+customerError(error)); }
  }
+ if(has420Hands()){
+   try{const r=await exchangeWeekStart(Uint8Array.of(0x23));show420Format(r[2]);}
+   catch(e){show420Format(null,'Chưa đọc được định dạng giờ. Hãy kết nối lại.');}
+ }else show420Format(null,'Cập nhật lên v1.42.11 CE hoặc v1.54 no CE để chọn 12/24 giờ và hai mặt kim.');
  status('Đã kết nối Đồng hồ 4.2 · Phần mềm '+(clockRelease[firmware] || (version[0]>0xc0?'#'+version[0]:version[0]===0xc0?'v1.28':version[0]===0xbf?'v1.27':version[0]===0xbe?'v1.26':version[0]===0xbd?'v1.25':version[0]===0xbc?'v1.24':version[0]===0xbb?'v1.23':version[0]===0xba?'v1.22':version[0]===0xb9?'v1.21':version[0]===0xb8?'v1.20':version[0]===0xb7?'v1.19':version[0]===0xb6?'v1.18':version[0]===0xb5?'v1.17.1':version[0]===0xb4?'v1.17':version[0]===0xb3?'v1.16':version[0]===0xb2?'v1.15':version[0]===0xb1?'v1.14':version[0]===0xb0?'v1.13':version[0]===0xaf?'v1.12':version[0]===0xae?'v1.11':version[0]===0xad?'v1.10':version[0]===0xac?'v1.9':version[0]===0xab?'v1.8.2':version[0]===0xaa?'v1.8.1':version[0]===0xa9?'v1.8':version[0]===0xa8?'v1.7':version[0]===0xa7?'v1.6':version[0]===0xa6?'v1.5.1':version[0]===0xa5?'v1.5':version[0]===0xa4?'v1.4':version[0]===0xa3?'v1.3':version[0]===0xa2?'v1.2':version[0]===0xa1?'v1.1':'v1.0'))+'.');
  window.ota42ApplicationReady?.(firmware);await window.album42Ready?.();
  } catch(error) {
@@ -164,7 +179,7 @@ async function exchangeWeekStart(packet) {
             weekStartPending = null;
             error ? reject(error) : resolve(value);
         }};
-        job.timer = setTimeout(() => job.finish(Error('Đồng hồ chưa phản hồi.')), 3000);
+        job.opcode=packet[0];job.timer = setTimeout(() => job.finish(Error('Đồng hồ chưa phản hồi.')), 5000);
         weekStartPending = job;
     });
     try {
@@ -216,8 +231,9 @@ $('calendar').onclick=()=>action(async()=>{if(!cap.ready)throw Error('Vào Cài 
 $('saveLog').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('log').textContent, '\nThông tin hỗ trợ\n', serviceNotes.join('\n')],{type:'text/plain;charset=utf-8'}));a.download='nhat-ky-dong-ho-4.2.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
 window.Font420Test={install,info,request,disconnected,notice,crcExpected:Font420Bundle.crc32};controls();
 
-for(const [id,mode]of [['art1',5],['artCalendar',6],['art2',7],['common',8],['pictureTear',9],['segmentClock',15],['eventClock',17]])$(id).onclick=()=>action(async()=>{
+for(const [id,mode]of [['art1',5],['artCalendar',6],['art2',7],['common',8],['pictureTear',9],['segmentClock',15],['eventClock',17],['analogMonth',18],['analogPaper',19]])$(id).onclick=()=>action(async()=>{
  await info();
+ if(mode>=18&&!has420Hands())throw Error('Hãy cập nhật phần mềm đồng hồ 4.2 trước.');
  if(firmware<(mode===17?0xbf:mode===15?0xbb:0xac))throw Error('Cập nhật phần mềm để dùng mặt này.');
  if(!cap.ready||cap.crc!==Font420Bundle.crc32)throw Error('Vào Cài đặt, chọn Cài chữ và mặt đồng hồ.');
  if(mode===9&&firmware>=0xb6)await ensureSceneSamples();
@@ -407,3 +423,18 @@ for (const button of document.querySelectorAll('[data-section]')) {
             section.hidden = section.id !== button.dataset.section;
     };
 }
+
+$('format42').onchange=()=>action(async()=>{
+ const wanted=Number($('format42').value),token=session;
+ if(!has420Hands()||![12,24].includes(wanted))return;
+ try{
+   const r=await exchangeWeekStart(Uint8Array.of(0x23,wanted));
+   if(session!==token)return;
+   show420Format(r[2]);
+   if(r[1]||r[2]!==wanted)throw Error('Chưa lưu được định dạng giờ.');
+   status('Đã lưu chế độ '+wanted+' giờ. Chờ đồng hồ vẽ xong trước khi chuyển mặt.');
+ }catch(e){
+   if(session===token)show420Format(null,'Chưa xác nhận được thay đổi. Hãy kết nối lại để kiểm tra.');
+   throw e;
+ }
+});

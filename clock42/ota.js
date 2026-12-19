@@ -39,6 +39,8 @@
     function presetStatus() {
         if (incompatibleBranch()) return 'Tệp cập nhật không khớp với bản CE hoặc no CE đang kết nối.';
         if (!update || !gatt?.connected) return '';
+        if(firmware < 206 && update.appVersion === metadata?.appVersion) return '';
+        if(!branchFor(firmware)||!branchFor(update.appVersion))return 'Chưa xác định được phiên bản CE hoặc no CE. Hãy kiểm tra trước khi nạp.';
         if (!preset) return firmware > update.appVersion ? 'Tệp đã chọn cũ hơn phần mềm trên đồng hồ.' : '';
         if (firmware === update.appVersion)
             return 'Đồng hồ đã có bản '+preset.version+'.';
