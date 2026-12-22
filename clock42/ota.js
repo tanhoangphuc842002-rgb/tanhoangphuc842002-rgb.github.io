@@ -37,10 +37,10 @@
     }
 
     function presetStatus() {
-        if (incompatibleBranch()) return 'Tệp cập nhật không khớp với bản CE hoặc no CE đang kết nối.';
+        if (incompatibleBranch()) return 'Tệp này không phù hợp với đồng hồ đang kết nối. Hãy dùng bản cập nhật có sẵn.';
         if (!update || !gatt?.connected) return '';
         if(firmware < 206 && update.appVersion === metadata?.appVersion) return '';
-        if(!branchFor(firmware)||!branchFor(update.appVersion))return 'Chưa xác định được phiên bản CE hoặc no CE. Hãy kiểm tra trước khi nạp.';
+        if(!branchFor(firmware)||!branchFor(update.appVersion))return 'Chưa tìm được bản cập nhật phù hợp. Hãy kết nối lại đồng hồ.';
         if (!preset) return firmware > update.appVersion ? 'Tệp đã chọn cũ hơn phần mềm trên đồng hồ.' : '';
         if (firmware === update.appVersion)
             return 'Đồng hồ đã có bản '+preset.version+'.';
@@ -114,6 +114,7 @@
                 file = new File([bytes], builtin.file, {type: 'application/zip'});
             }
             const candidate = await readOta420Package(file);
+            if(candidate.appVersion>231)throw Error('Gói này không dành cho 4.2 ba màu. Hãy kiểm tra loại màn.');
             if (request !== selection) return;
             if (builtin && candidate.appVersion !== builtin.appVersion)
                 throw Error('Bản cập nhật có sẵn không khớp. Hãy tải lại trang rồi thử lại.');
@@ -207,8 +208,8 @@
             if (incompatibleBranch()) throw Error('Chọn đúng bản dành cho đồng hồ đang kết nối.');
             if (firmware > update.appVersion) throw Error('Tệp đã chọn cũ hơn phần mềm trên đồng hồ. Hãy chọn bản mới hơn.');
             const confirmation = preset
-                ? 'Cập nhật đồng hồ 4.2 lên '+preset.version+'? Giữ nguyên pin cho tới khi hoàn tất.'
-                : 'Bắt đầu cập nhật phần mềm cho đồng hồ? Giữ nguyên pin cho tới khi hoàn tất.';
+                ? 'Cập nhật đồng hồ 4.2 lên '+preset.version+'? Không tháo pin cho đến khi hoàn tất.'
+                : 'Bắt đầu cập nhật phần mềm cho đồng hồ? Không tháo pin cho đến khi hoàn tất.';
             if (!window.confirm(confirmation)) return;
             switching = true;
             controls();
@@ -284,7 +285,7 @@
         report('Đang kết nối với đồng hồ để cập nhật…');
         try {
             const transfer = await prepareTransfer(peer, update.initPacket);
-            report('Đang cập nhật phần mềm. Giữ nguyên pin cho tới khi hoàn tất.');
+            report('Đang cập nhật phần mềm. Không tháo pin cho đến khi hoàn tất.');
             await transfer.sendData(update.data, offset => {
                 progress.value = Math.min(99, Math.floor(100 * offset / update.data.length));
             });

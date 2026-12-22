@@ -11,11 +11,11 @@ const weekStartLabel = value => value === 1 ? 'Thứ 2' : 'Chủ Nhật';
 const weekStartStatus = message => $('weekStartStatus').textContent = message;
 const weekStartReplySupported = () => firmware >= 213 && firmware <= 231;
 const clockRelease = {
-    206:'v1.42 no CE',207:'v1.43 no CE',208:'v1.44 no CE',209:'v1.45 no CE',
-    210:'v1.46 no CE',211:'v1.47 no CE',212:'v1.48 no CE',213:'v1.42.1 CE',
-    214:'v1.49 no CE',215:'v1.42.2 CE',216:'v1.50 no CE',217:'v1.42.3 CE',
-    218:'v1.42.4 CE',219:'v1.42.5 CE',220:'v1.42.6 CE',221:'v1.42.7 CE',
-    222:'v1.42.8 CE',223:'v1.51 no CE',224:'v1.42.9 CE',225:'v1.52 no CE',226:'v1.42.10 CE',227:'v1.53 no CE',228:'v1.42.11 CE',229:'v1.54 no CE',230:'v1.42.12 CE',231:'v1.55 no CE'
+    206:'v1.42',207:'v1.43',208:'v1.44',209:'v1.45',
+    210:'v1.46',211:'v1.47',212:'v1.48',213:'v1.42.1',
+    214:'v1.49',215:'v1.42.2',216:'v1.50',217:'v1.42.3',
+    218:'v1.42.4',219:'v1.42.5',220:'v1.42.6',221:'v1.42.7',
+    222:'v1.42.8',223:'v1.51',224:'v1.42.9',225:'v1.52',226:'v1.42.10',227:'v1.53',228:'v1.42.11',229:'v1.54',230:'v1.42.12',231:'v1.55'
 };
 
 let device,gatt,ch,pending,seq=0,busy=false,cap=null,session=0,currentMode=null,firmware=0,actionId=0;
@@ -101,7 +101,7 @@ async function connect420(selected){
  device=selected;
  device.addEventListener('gattserverdisconnected',disconnected,{once:true});
  try {gatt=await device.gatt.connect();const service=await gatt.getPrimaryService(svc);const identity=await (await service.getCharacteristic(ver)).readValue();const version=new Uint8Array(identity.buffer,identity.byteOffset,identity.byteLength);
- if(version.length!==4||version[0]<0xa0||version[1]!==4||version[2]!==0x32||version[3]!==1){disconnected(undefined,true);selected.gatt.disconnect();device=null;status('Thiết bị đã chọn không dùng được với trang Đồng hồ 4.2. Hãy chọn lại.');return;}
+ if(version.length!==4||version[0]<0xa0||version[0]>231||version[1]!==4||version[2]!==0x32||version[3]!==1){disconnected(undefined,true);selected.gatt.disconnect();device=null;status('Trang này dành cho 4.2 ba màu. Nếu dùng màn đen trắng, về Trang chính và chọn 4.2 → 2 màu.');return;}
  firmware=version[0];currentMode=null;ch=await service.getCharacteristic(chr);ch.addEventListener('characteristicvaluechanged',notice);await ch.startNotifications();await request(4);await info();await diagnostics();if (weekStartReplySupported() && weekStart === null) {
     try { const reply = await exchangeWeekStart(Uint8Array.of(0x21)); showWeekStart(reply[2]); }
     catch (error) { serviceLog('Chưa đọc được ngày đầu tuần: '+customerError(error)); }
@@ -109,8 +109,8 @@ async function connect420(selected){
  if(has420Hands()){
    try{const r=await exchangeWeekStart(Uint8Array.of(0x23));show420Format(r[2]);}
    catch(e){show420Format(null,'Chưa đọc được định dạng giờ. Hãy kết nối lại.');}
- }else show420Format(null,'Cập nhật lên v1.42.12 CE hoặc v1.55 no CE để chọn 12/24 giờ và hai mặt kim.');
- status('Đã kết nối Đồng hồ 4.2 · Phần mềm '+(clockRelease[firmware] || (version[0]>0xc0?'#'+version[0]:version[0]===0xc0?'v1.28':version[0]===0xbf?'v1.27':version[0]===0xbe?'v1.26':version[0]===0xbd?'v1.25':version[0]===0xbc?'v1.24':version[0]===0xbb?'v1.23':version[0]===0xba?'v1.22':version[0]===0xb9?'v1.21':version[0]===0xb8?'v1.20':version[0]===0xb7?'v1.19':version[0]===0xb6?'v1.18':version[0]===0xb5?'v1.17.1':version[0]===0xb4?'v1.17':version[0]===0xb3?'v1.16':version[0]===0xb2?'v1.15':version[0]===0xb1?'v1.14':version[0]===0xb0?'v1.13':version[0]===0xaf?'v1.12':version[0]===0xae?'v1.11':version[0]===0xad?'v1.10':version[0]===0xac?'v1.9':version[0]===0xab?'v1.8.2':version[0]===0xaa?'v1.8.1':version[0]===0xa9?'v1.8':version[0]===0xa8?'v1.7':version[0]===0xa7?'v1.6':version[0]===0xa6?'v1.5.1':version[0]===0xa5?'v1.5':version[0]===0xa4?'v1.4':version[0]===0xa3?'v1.3':version[0]===0xa2?'v1.2':version[0]===0xa1?'v1.1':'v1.0'))+'.');
+ }else show420Format(null,'Cập nhật phần mềm để chọn giờ 12/24 và dùng hai mặt đồng hồ kim.');
+ status('Đã kết nối đồng hồ 4.2 · Phần mềm '+(clockRelease[firmware] || (version[0]>0xc0?'đời trước':version[0]===0xc0?'v1.28':version[0]===0xbf?'v1.27':version[0]===0xbe?'v1.26':version[0]===0xbd?'v1.25':version[0]===0xbc?'v1.24':version[0]===0xbb?'v1.23':version[0]===0xba?'v1.22':version[0]===0xb9?'v1.21':version[0]===0xb8?'v1.20':version[0]===0xb7?'v1.19':version[0]===0xb6?'v1.18':version[0]===0xb5?'v1.17.1':version[0]===0xb4?'v1.17':version[0]===0xb3?'v1.16':version[0]===0xb2?'v1.15':version[0]===0xb1?'v1.14':version[0]===0xb0?'v1.13':version[0]===0xaf?'v1.12':version[0]===0xae?'v1.11':version[0]===0xad?'v1.10':version[0]===0xac?'v1.9':version[0]===0xab?'v1.8.2':version[0]===0xaa?'v1.8.1':version[0]===0xa9?'v1.8':version[0]===0xa8?'v1.7':version[0]===0xa7?'v1.6':version[0]===0xa6?'v1.5.1':version[0]===0xa5?'v1.5':version[0]===0xa4?'v1.4':version[0]===0xa3?'v1.3':version[0]===0xa2?'v1.2':version[0]===0xa1?'v1.1':'v1.0'))+'.');
  window.ota42ApplicationReady?.(firmware);await window.album42Ready?.();
  } catch(error) {
     disconnected(undefined,true);

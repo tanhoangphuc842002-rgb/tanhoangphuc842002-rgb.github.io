@@ -1392,7 +1392,7 @@
             <button class="tab-button" data-tab="tab-vn-todo">Việc cần làm</button>
             <button class="tab-button" data-tab="tab-date-marks" style="min-width:200px">Đánh dấu ngày tháng</button>
             <a id="sensor-clock-button" class="tab-button clock75-direct-link" href="dong-ho-cam-bien/index.html?v=63.17">Đồng hồ cảm biến</a>
-            <a id="clock42-button" class="tab-button clock75-direct-link" href="clock42/index.html?v=63.12">Đồng hồ 4.2</a>
+            <a id="clock42-button" class="tab-button clock75-direct-link" href="clock42/index.html?v=63.31">Đồng hồ 4.2</a>
             <a id="clock75-original-button" class="tab-button clock75-direct-link" href="clock75/html/index.html?v=63.16">Đồng hồ 7.5</a>
             <button id="dfu-tab-button" class="tab-button" data-tab="tab-dfu">Settings</button>
             <button class="tab-button" data-tab="tab-led-effects">Đèn / hiệu ứng</button>
@@ -2030,7 +2030,7 @@
                             <ul>
                                 <li><strong>2.13 và 2.9 thường</strong> · <span>Vào Cài đặt, tìm Cập nhật đồng hồ rồi bấm Kiểm tra bản cập nhật.</span></li>
                                 <li><a class="fw-guide-link" href="dong-ho-cam-bien/index.html?v=63.17#update">Đồng hồ cảm biến</a> · <span>Vào Cập nhật và chờ trang chọn bản phù hợp với đồng hồ đã kết nối.</span></li>
-                                <li><a class="fw-guide-link" href="clock42/index.html?v=63.12#ota420-title">Đồng hồ 4.2</a> · <span>Đến phần Cập nhật phần mềm. Nếu thấy Dùng bản cập nhật có sẵn, bấm nút đó.</span></li>
+                                <li><a class="fw-guide-link" data-update42 href="clock42/index.html?v=63.31#ota420-title">Đồng hồ 4.2</a> · <span>Đến phần Cập nhật phần mềm. Nếu thấy Dùng bản cập nhật có sẵn, bấm nút đó.</span></li>
                                 <li><a class="fw-guide-link" href="clock75/html/index.html?v=63.16#externalResources">Đồng hồ 7.5</a> · <span>Đến phần Cập nhật phần mềm rồi bấm Kiểm tra bản cập nhật.</span></li>
                             </ul>
                             <p>Nếu web báo đồng hồ đã có bản mới nhất, anh/chị có thể dừng ở đây.</p>
@@ -7417,5 +7417,48 @@ function toggleSwitch(e) {
 <script src="personal-calendar-ui.js?v=v62.85"></script>
 <!-- Price tags: self-contained bundle; no extra public asset files. -->
 <script src="price-tags.js?v=62.31"></script>
+<style>
+#pick42{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(640px,94vw);max-height:92vh;overflow:auto;padding:22px;border:0;border-radius:20px;background:white;color:#19334b;box-shadow:0 14px 65px #0c223c40;font:16px/1.45 system-ui,sans-serif;text-align:left}
+#pick42:not([open]){display:none}
+#pick42::backdrop{background:#0d2137a6}
+#pick42 h2{font:700 22px/1.3 system-ui;color:inherit;margin:5px 40px 6px 0;padding:0}
+#pick42 p{font:15px/1.5 system-ui;color:#50657a;margin:0 0 18px}
+#pick42 button{position:absolute;right:14px;top:14px;width:36px;height:36px;min-width:0;padding:0;margin:0;border:0;background:#edf3f8;color:#23425a;font:25px/1 system-ui;border-radius:50%;cursor:pointer}
+#pick42 .types42{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#pick42 a{box-sizing:border-box;display:block;padding:14px;color:inherit;background:#fff;text-align:left;text-decoration:none;border:1px solid #c7d5e2;border-radius:14px;min-width:0}
+#pick42 a:hover,#pick42 a:focus-visible{border-color:#125cb7;box-shadow:0 0 0 2px #125cb733}
+#pick42 img{display:block;width:100%;height:auto;margin:0 auto 14px;border:1px solid #d3dce5;border-radius:5px;box-sizing:border-box}
+#pick42 strong{display:block;font-size:19px;color:#125ca8}
+#pick42 small{font:14px/1.5 system-ui;color:#45596c}
+@media(max-width:540px){#pick42{padding:16px}#pick42 h2{font-size:19px}#pick42 .types42{grid-template-columns:1fr;gap:10px}#pick42 a{display:flex;gap:12px;align-items:center;padding:10px}#pick42 img{width:40%;margin:0}#pick42 small{font-size:13px}}
+</style>
+<dialog id="pick42" aria-labelledby="pick42title">
+<button type="button" aria-label="Đóng">×</button>
+<h2 id="pick42title">Chọn màn hình 4.2</h2>
+<p>Chọn loại màn theo màu hiển thị trên đồng hồ.</p>
+<div class="types42">
+<a href="clock42/index.html?v=63.31"><img src="clock42/previews/kim-18.png?v=63.31" alt=""><span><strong>3 màu</strong>Đen, trắng, đỏ</span></a>
+<a href="clock42-bw/index.html?v=63.31"><img src="clock42-bw/previews/kim-18.png?v=63.31" alt=""><span><strong>2 màu</strong>Đen, trắng</span></a>
+</div>
+</dialog>
+<script>
+(()=>{
+ const box=document.getElementById('pick42'),close=()=>box.close();
+ box.querySelector('button').onclick=close;
+ box.addEventListener('click',e=>{if(e.target===box){const r=box.getBoundingClientRect();if(e.clientX<r.left||e.clientY<r.top||e.clientX>r.right||e.clientY>r.bottom)close()}});
+ for(const a of box.querySelectorAll('a'))a.addEventListener('click',close);
+ for(const link of document.querySelectorAll('#clock42-button,[data-update42]')){
+  link.setAttribute('aria-haspopup','dialog');
+  link.addEventListener('click',e=>{
+   if(!box.showModal||e.ctrlKey||e.metaKey||e.shiftKey)return;
+   e.preventDefault();
+   const ota=link.hasAttribute('data-update42');
+   box.querySelector('h2').textContent=ota?'Cập nhật đồng hồ 4.2':'Chọn màn hình 4.2';
+   for(const a of box.querySelectorAll('a'))a.hash=ota?'ota420-title':'';
+   box.showModal();
+  });
+ }
+})();
+</script>
 </body>
 </html>
