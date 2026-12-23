@@ -5,7 +5,6 @@
   let initialized = false;
   let themeInitialized = false;
   let connectionState = {};
-  let navigationObserver = null;
 
   function getDocument() {
     return global.document || (typeof document !== 'undefined' ? document : null);
@@ -92,8 +91,8 @@
     themeInitialized = true;
     let preference = null;
     try { preference = global.localStorage.getItem(THEME_STORAGE_KEY); } catch (_) { }
-    const systemDark = typeof global.matchMedia === 'function' && global.matchMedia('(prefers-color-scheme: dark)').matches;
-    let dark = preference === 'dark' || (preference !== 'light' && systemDark);
+    // Light by default, like the other pages; dark only when chosen here.
+    let dark = preference === 'dark';
     const button = byId('themeToggle');
     const applyTheme = () => {
       setClass(doc.body, 'theme-dark', dark);
@@ -116,71 +115,73 @@
     });
   }
 
+  // One section at a time, grouped like the main page.
+  function showSection(id) {
+    const nav = byId('workspaceNav');
+    if (!nav) return;
+    const links = Array.from(nav.querySelectorAll('a[data-group]'));
+    const groups = Array.from(nav.querySelectorAll('button[data-group]'));
+    const panelOf = link => {
+      const target = byId(link.hash.slice(1));
+      return target.closest('.overview-grid') || target.closest('section');
+    };
+    const active = links.find(link => link.hash === '#' + id) || links[0];
+    const group = active.dataset.group;
+    for (const link of links) {
+      if (link === active) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+      link.hidden = link.dataset.group !== group;
+      setClass(panelOf(link), 'workspace-off', link !== active);
+    }
+    for (const button of groups) {
+      if (button.dataset.group === group) button.setAttribute('aria-current', 'true');
+      else button.removeAttribute('aria-current');
+    }
+    setClass(nav, 'single', links.filter(link => link.dataset.group === group).length < 2);
+    lastSection[group] = active.hash.slice(1);
+    // The clock group already shows the full connection card.
+    byId('connectionShortcut').hidden = group === 'clock';
+  }
+
+  const lastSection = {};
+
+  function openSection(id) {
+    showSection(id);
+    global.history.replaceState(null, '', '#' + id);
+    global.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
   function initNavigation() {
     const nav = byId('workspaceNav');
-    if (!nav || !nav.querySelectorAll) return;
-    const items = Array.from(nav.querySelectorAll('a[href^="#"]')).map(link => {
-      let id;
-      try { id = decodeURIComponent(link.getAttribute('href').slice(1)); } catch (_) { return null; }
-      const section = byId(id);
-      return section ? { link, section, id } : null;
-    }).filter(Boolean);
-    if (!items.length) return;
-    const selector = byId('workspaceSectionSelect');
-    if(selector && getDocument()?.createElement){
-      for(const item of items){const option=getDocument().createElement('option');option.value=item.id;option.textContent=item.link.textContent;selector.appendChild(option);}
-      selector.addEventListener('change',()=>{global.location.hash=selector.value;byId(selector.value)?.scrollIntoView?.({block:'start',behavior:'auto'});activate(selector.value);});
-    }
-    const updateOffset=()=>{if(nav.getBoundingClientRect && getDocument()?.documentElement?.style)getDocument().documentElement.style.setProperty('--workspace-nav-height',nav.getBoundingClientRect().height+'px');};
-    updateOffset();global.addEventListener?.('resize',updateOffset);
-    const activate = id => {
-      if(selector)selector.value=id;
-      for (const item of items) {
-        const selected = item.id === id;
-        setClass(item.link, 'active', selected);
-        if (item.link.setAttribute && selected) item.link.setAttribute('aria-current', 'location');
-        else if (item.link.removeAttribute) item.link.removeAttribute('aria-current');
-      }
+    if (!nav) return;
+    const fromHash = () => {
+      showSection((global.location.hash || '').slice(1));
+      global.requestAnimationFrame(() => global.scrollTo({ top: 0, behavior: 'instant' }));
     };
-    const activateInView = () => {
-      let current = items[0];
-      for (const item of items) {
-        if (typeof item.section.getBoundingClientRect !== 'function') return;
-        if (item.section.getBoundingClientRect().top <= (nav.getBoundingClientRect?.().bottom||108)+24) current = item;
-        else break;
-      }
-      const doc=getDocument();
-      if(doc?.documentElement && global.innerHeight+global.scrollY>=doc.documentElement.scrollHeight-2) current=items[items.length-1];
-      activate(current.id);
-    };
-    const activateHash = () => {
-      let hash = '';
-      try { hash = decodeURIComponent((global.location && global.location.hash || '').slice(1)); } catch (_) { }
-      const current = items.find(item => item.id === hash);
-      activate(current ? current.id : items[0].id);
-    };
-    items.forEach(item => {
-      if (item.link.addEventListener) item.link.addEventListener('click', () => activate(item.id));
+    nav.addEventListener('click', event => {
+      const target = event.target.closest('[data-group]');
+      if (!target) return;
+      event.preventDefault();
+      const first = nav.querySelector('a[data-group="' + target.dataset.group + '"]');
+      openSection(target.hash ? target.hash.slice(1)
+        : lastSection[target.dataset.group] || first.hash.slice(1));
     });
-    activateHash();
-    global.requestAnimationFrame?.(()=>{updateOffset();let id='';try{id=decodeURIComponent(global.location?.hash?.slice(1)||'');}catch(_){}if(items.some(item=>item.id===id))byId(id)?.scrollIntoView?.({block:'start',behavior:'auto'});});
-    global.addEventListener?.('load',()=>{let id='';try{id=decodeURIComponent(global.location?.hash?.slice(1)||'');}catch(_){}if(items.some(item=>item.id===id))byId(id)?.scrollIntoView?.({block:'start',behavior:'auto'});});
-    if (global.addEventListener) global.addEventListener('hashchange', activateHash);
-    if (global.addEventListener) {
-      let updatePending = false;
-      global.addEventListener('scroll', () => {
-        if (updatePending) return;
-        updatePending = true;
-        const update = () => { updatePending = false; activateInView(); };
-        if (typeof global.requestAnimationFrame === 'function') global.requestAnimationFrame(update);
-        else if (typeof global.setTimeout === 'function') global.setTimeout(update, 16);
-        else update();
-      }, { passive: true });
-    }
-    if (typeof global.IntersectionObserver === 'function') {
-      navigationObserver = new global.IntersectionObserver(activateInView,
-        { rootMargin: '-110px 0px -55% 0px', threshold: [0] });
-      items.forEach(item => navigationObserver.observe(item.section));
+    global.addEventListener('hashchange', fromHash);
+    // The browser scrolls to the anchor after loading; a section starts at the top.
+    global.addEventListener('load', fromHash);
+    fromHash();
+
+    const shortcut = byId('connectionShortcut'), badge = byId('connectionBadge');
+    if (shortcut && badge) {
+      const STATE_TEXT = { connected: 'Đã kết nối', connecting: 'Đang kết nối', busy: 'Đang xử lý', disconnected: 'Chưa kết nối' };
+      const mirror = () => {
+        shortcut.dataset.state = badge.dataset.state;
+        shortcut.lastElementChild.textContent = STATE_TEXT[badge.dataset.state] || byId('connectionLabel').textContent;
+      };
+      new MutationObserver(mirror).observe(badge,
+        { childList: true, characterData: true, subtree: true, attributes: true });
+      mirror();
+      shortcut.addEventListener('click', () => openSection('deviceConnection'));
     }
   }
 
@@ -325,6 +326,7 @@
   function openLog() {
     const panel=byId('activityLog');
     if(!panel)return;
+    openSection('deviceConnection');
     panel.open=true;
     panel.scrollIntoView({block:'center',behavior:'smooth'});
   }

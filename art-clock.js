@@ -14,6 +14,12 @@
   const big=nrf52PanelProfile===41,p=position(),width=big?120:104,height=48;
   return {x:p&1?(big?296:250)-width:0,y:p&2?128-height:0,width,height};
  };
+ // Stacked digits own a full-height column; photos belong in what is left.
+ const imageArea=()=>{
+  if(!selected()||!stacked())return null;
+  const box=corner(),width=(nrf52PanelProfile===41?296:250)-box.width;
+  return {x:box.width,y:0,width,height:128};
+ };
  const selected=()=>known()&&$('art-clock-layout').value==='art';
  const en=()=>root.EpdWebsiteI18n?.current()==='en';
  const text=s=>root.EpdWebsiteI18n?.translate(s)||s;
@@ -46,6 +52,15 @@
   const width=full()?(nrf52PanelProfile===41?296:250):(nrf52PanelProfile===41?176:148);
   $('art-clock-dimensions').textContent=wording(`Khung ảnh: ${width} × 128 px. ${stacked()?'Giờ đỏ và phút đen nằm bên trái. ':movable()?'Ô giờ có thể đặt ở bốn góc. ':full()?'Góc trắng được chừa sẵn cho giờ và ngày. ':''}Dùng chung 8 ô ảnh trong album; thay ảnh ở ô đang chọn sẽ có thông báo xác nhận.`,`Image area: ${width} × 128 px. ${stacked()?'Red hours and black minutes are on the left. ':movable()?'The time box can be placed in any corner. ':full()?'The white corner is reserved for time and date. ':''}Shares the album's 8 photo slots; replacing an occupied slot asks for confirmation.`);
   $('art-clock-layout').disabled=!ok||locked;
+  const notes={classic:wording('Ảnh trái, giờ phải','Photo left, time right'),art:stacked()?wording('Giờ trái, ảnh phải','Time left, photo right'):full()?wording('Ảnh phủ màn, giờ ở góc','Full-screen photo, time in a corner'):wording('Tranh trái, giờ phải','Art left, time right')};
+  $('art-clock-layout-cards').dataset.stacked=String(stacked());
+  for(const card of $('art-clock-layout-cards').children){
+   const name=card.dataset.layout;card.disabled=!ok||locked;
+   card.setAttribute('aria-pressed',String($('art-clock-layout').value===name));
+   card.querySelector('strong').textContent=$('art-clock-layout').options[name==='art'?1:0].textContent;
+   card.querySelector('small').textContent=notes[name];
+  }
+  root.ClockScreenPreview?.sync();
   const names={"19-meo-trong-hop":["Mèo trong hộp giấy","Kitten in a box"],"20-gau-ngu-tren-may":["Gấu ngủ trên mây","Bear sleeping on a cloud"],"21-ech-tru-mua":["Ếch trú mưa","Frog in the rain"],"22-oc-sen-mang-nha":["Ốc sên mang nhà","Snail with a house"],"23-cap-coc-vui-ve":["Cặp cốc vui vẻ","Happy mugs"],"24-banh-mi-ca-phe":["Bánh mì và cà phê","Bread and coffee"],"25-hop-thu-cho-tin":["Hộp thư chờ tin","Mailbox"],"26-xe-buyt-ti-hon":["Xe buýt tí hon","Tiny bus"],"27-cam-trai-ben-nui":["Cắm trại bên núi","Mountain camping"],"28-thuyen-giay":["Thuyền giấy phiêu lưu","Paper boat adventure"],"29-doc-sach-ben-cua-so":["Đọc sách bên cửa sổ","Reading by the window"],"30-may-game-mini":["Máy chơi game mini","Mini game console"],"31-binh-tuoi-va-hoa":["Bình tưới và hoa","Watering can and flower"],"32-tau-hoa-do-choi":["Tàu hỏa đồ chơi","Toy train"],"33-buu-kien-yeu-thuong":["Bưu kiện yêu thương","A parcel of love"],"34-chiec-o-ngay-mua":["Chiếc ô ngày mưa","Rainy day umbrella"],"07-gau-truc-om-tim":["Gấu trúc ôm tim","Panda with a heart"],"08-tho-tren-trang":["Thỏ ngồi trên trăng","Bunny on the moon"],"09-cao-ngu":["Cáo cuộn mình ngủ","Sleeping fox"],"10-chim-canh-cut":["Chim cánh cụt quàng khăn","Penguin with a scarf"],"11-ngoi-nha-nam":["Ngôi nhà nấm","Mushroom cottage"],"12-xe-ca-phe":["Xe cà phê nhỏ","Coffee cart"],"13-khinh-khi-cau":["Khinh khí cầu","Hot air balloon"],"14-robot-lam-vuon":["Robot làm vườn","Gardening robot"],"15-ngon-hai-dang":["Ngọn hải đăng","Lighthouse"],"16-nha-tren-may":["Ngôi nhà trên mây","House on a cloud"],"17-chau-cay-vui-ve":["Chậu cây vui vẻ","Happy plant"],"18-tau-vu-tru-mini":["Tàu vũ trụ mini","Mini rocket"],"01-meo-canh-hoa":["Mèo và cành hoa","Cat and blossoms"],"02-cho-ngu":["Chó ngủ","Sleeping puppy"],"03-nui-ho":["Núi và hồ","Mountains and lake"],"04-thanh-pho":["Thành phố","City skyline"],"05-phi-hanh-gia":["Phi hành gia","Astronaut"],"06-hoa-coi-xay-gio":["Hoa và cối xay gió","Tulips and windmill"],spring:['Xuân','Spring'],summer:['Hạ','Summer'],autumn:['Thu','Autumn'],winter:['Đông','Winter']};
   for(const b of document.querySelectorAll('[data-art-season]')){
    b.hidden=stacked()?b.dataset.artCartoon!=='1':b.dataset.artCartoon==='1';b.disabled=!ok||locked;const name=names[b.dataset.artSeason][en()?1:0];b.querySelector('span').textContent=name;b.querySelector('img').alt=name;
@@ -66,6 +81,10 @@
  root.updateClockImageAvailability=function(){controls();originalUpdate();controls();};
  root.uploadClockImage=function(){return selected()?root.SmallClockAlbum.saveAndShow():originalUpload();};
  $('art-clock-layout').onchange=()=>{if(busy())return;imageToken++;root.updateClockImageAvailability();if(clockImageOriginal)clockImageFit(false);};
+ for(const card of $('art-clock-layout-cards').children)card.onclick=()=>{
+  const select=$('art-clock-layout');if(select.disabled||select.value===card.dataset.layout)return;
+  select.value=card.dataset.layout;select.dispatchEvent(new Event('change',{bubbles:true}));
+ };
  async function choose(season){
   if(!selected()||busy()||loading)return;
   clockImageFileToken++;
@@ -78,6 +97,7 @@
     // clock column left blank; do not crop the cat/tulips at the right edge.
     const fit=document.createElement('canvas');fit.width=nrf52PanelProfile===41?296:250;fit.height=128;fit.getContext('2d').drawImage(image,0,0,fit.width,128);
     image=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=fit.toDataURL('image/png');});
+    image.fullFrame=true;
     if(token!==imageToken||key!==T.key()||!selected())return;
    }
    clockImageOriginal=image;clockImageRotation=0;clockImageScale=1;clockImageOffsetX=clockImageOffsetY=0;
@@ -94,6 +114,6 @@
  $('art-clock-position').onchange=()=>{if(busy())return;positionDirty=true;renderClockImage();};
  $('art-clock-position-apply').onclick=()=>root.SmallClockAlbum.applyPosition();
  $('clock-image-clear').onclick=()=>root.clearClockImageSelection();
- root.ArtClock={known,full,stacked,movable,position,corner,selected,ready,controls,text,wording,choose,rawCanvas,acceptPosition,invalidateImage};controls();
+ root.ArtClock={known,full,stacked,movable,position,corner,imageArea,selected,ready,controls,text,wording,choose,rawCanvas,acceptPosition,invalidateImage};controls();
  $('language-selector')?.addEventListener('change',()=>setTimeout(controls,0));
 })(globalThis);

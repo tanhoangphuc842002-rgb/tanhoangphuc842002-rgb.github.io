@@ -4,84 +4,55 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Đồng hồ cảm biến</title>
-  <style>
-    :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; color: #1b2527; background: #f1f5f4; }
-    body { margin: 0; padding: 24px; }
-    main { max-width: 580px; margin: 24px auto; padding: clamp(20px, 5vw, 32px); background: white; border: 1px solid #d2dedb; border-radius: 12px; }
-    h1 { margin: 0; font-size: clamp(1.45rem, 5vw, 2rem); line-height: 1.2; }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
-    button { padding: 9px 14px; font: inherit; font-weight: 650; border: 1px solid #345e55; border-radius: 7px; background: #fff; color: #264b43; }
-    button:first-child { color: #fff; background: #264b43; }
-    button:disabled, select:disabled { opacity: .5; }
-    .face-controls { display: grid; gap: 8px; margin: 18px 0; }
-    .face-controls label { font-weight: 700; }
-    .face-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-    .face-actions select { flex: 1 1 235px; min-width: 0; max-width: 100%; padding: 8px; color: #1b2527;
-      font: inherit; background: white; border: 1px solid #345e55; border-radius: 7px; }
-    button:focus-visible { outline: 3px solid #4b8c7d; outline-offset: 2px; }
-    dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 12px; margin: 20px 0; }
-    dl div { padding: 10px; background: #f1f5f4; border-radius: 6px; }
-    dd { margin: 0; font-weight: 700; font-size: 1.25rem; }
-    #asset-install-status { margin: -8px 0 18px; }
-    #asset-progress { width: 100%; accent-color: #345e55; }
-    #asset-info { margin: 0; font-size: .93rem; }
-    #status { min-height: 3em; margin-bottom: 0; }
-    .update-panel { margin-top: 14px; padding-top: 14px; border-top: 1px solid #d2dedb; }
-    .update-panel summary { cursor: pointer; font-weight: 700; }
-    #dfu-package-info { overflow-wrap: anywhere; }
-    #dfu-reinstall420[hidden], #dfu-current420[hidden] { display: none; }
-    #dfu-file, #dfu-progress, #dfu-log { box-sizing: border-box; width: 100%; }
-    #dfu-progress { accent-color: #264b43; }
-    #dfu-log { display: block; min-height: 95px; margin-block: 8px; resize: vertical; }
-    .update-panel details { margin-top: 12px; }
-
-    * {box-sizing:border-box} html {scroll-behavior:smooth} body{padding:16px}main{max-width:1000px;margin:8px auto;padding:clamp(16px,4vw,32px)}
-    h2{font-size:1.4rem;margin-top:0} .back{display:inline-block;margin-bottom:18px;color:#345e55}nav{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}nav a{color:#264b43;background:#edf3f1;padding:8px 14px;border-radius:7px;text-decoration:none;font-weight:650}
-    button{cursor:pointer}button:disabled{cursor:default}.photo-section{border-top:1px solid #d2dedb;margin-top:28px;padding-top:24px}.photo-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}.photo-preview-wrap{position:sticky;top:16px}#photo-preview{display:block;width:100%;height:auto;border:1px solid #aebcb7;border-radius:6px;touch-action:none;cursor:grab;image-rendering:pixelated}#photo-size{color:#52635c;font-size:.9rem}.photo-settings{display:grid;gap:12px}.photo-settings label{display:block;font-weight:600}.photo-settings input,.photo-settings select{display:block;width:100%;max-width:100%;font:inherit;margin-top:5px;padding:6px}.photo-settings input[type=range]{padding:0;accent-color:#345e55}.photo-settings input[type=file]{font-size:.9rem}.photo-actions{display:flex;gap:6px;flex-wrap:wrap}.photo-actions button{font-size:.85rem;padding:6px 8px;background:#fff;color:#264b43}#photo-progress{width:100%;accent-color:#345e55}.update-panel{margin-top:28px;padding-top:24px}#update-size{font:inherit;padding:7px;margin-left:8px;border:1px solid #aebcb7;border-radius:6px}#device-name{font-weight:600;color:#345e55}
-    .location-settings{margin:16px 0 8px;padding:12px 14px;border:1px solid #d2dedb;border-radius:7px}.location-settings[hidden]{display:none}.location-settings summary{cursor:pointer;font-weight:650}.location-fields{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:8px 12px;margin:12px 0}.location-fields select{min-width:0;width:100%;padding:7px 8px;border:1px solid #aebcb7;border-radius:6px;font:inherit}.location-actions{display:flex;flex-wrap:wrap;gap:8px}.location-settings p{font-size:.9rem;margin:8px 0 0}.location-actions #location-clear{background:#fff;color:#264b43;border-color:#aebcb7}
-    @media(max-width:440px){.location-fields{grid-template-columns:minmax(0,1fr);gap:5px}}
-    .photo-preview-view{display:flex;gap:6px;margin-bottom:10px}.photo-preview-view button{flex:1;background:#fff;color:#264b43;border-color:#aebcb7;font-size:.9rem}.photo-preview-view button[aria-pressed=true]{background:#264b43;color:#fff;border-color:#264b43}
-    .face-preview-size{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 12px}.face-preview-size label{font-size:.95rem}.face-preview-size select{font:inherit;border:1px solid #aebcb7;border-radius:6px;padding:6px}.face-selected-preview{margin:4px auto 0;max-width:650px;width:100%;text-align:center}.face-selected-preview img{display:block;width:100%;height:auto;border:1px solid #b6c5bf;image-rendering:pixelated;background:#fff}.face-selected-preview p{font-weight:700;margin:10px 0 4px}.face-gallery-help{font-size:.9rem;color:#52635c;margin:6px 0}.face-gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0 14px}.face-gallery .face-card{border:1px solid #bdcbc6;border-radius:7px;padding:6px;background:#fff;color:#1b2527;min-width:0;text-align:center}.face-card img{display:block;width:100%;height:auto;image-rendering:pixelated;border:1px solid #d2dedb}.face-card span{display:block;font-size:.9rem;font-weight:650;margin-top:8px;line-height:1.3}.face-gallery .face-card.selected{border:2px solid #345e55;padding:5px;background:#edf4f1;box-shadow:0 0 0 1px #345e55}.face-gallery .face-card:hover{background:#f1f6f4}.face-gallery .face-card[hidden]{display:none}
-    @media(max-width:650px){.face-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.face-card span{font-size:.85rem}.face-preview-size select{flex:1}}
-    @media(max-width:650px){body{padding:8px}main{padding:16px}.photo-grid{grid-template-columns:1fr;gap:12px}.photo-preview-wrap{position:static}.actions button{flex:1 1 auto}.photo-actions button{flex:1 1 auto}nav a{flex:1;text-align:center}dl{gap:6px}dd{font-size:1.1rem}}
-  </style>
-<style>
- #update-420-label[hidden],#settings-420[hidden],#settings-420 [hidden]{display:none}
- #settings-420 textarea,#settings-420 input{display:block;width:100%;margin:.35rem 0 .65rem;padding:.55rem;font:inherit}
-</style>
+  <link rel="stylesheet" href="../pages.css?v=2">
+  <link rel="stylesheet" href="sensor.css?v=2">
 </head>
 <body>
 <main>
-  <a class="back" href="https://tanhoangphuc842002-rgb.github.io/">← Trang chính</a><h1>Đồng hồ cảm biến</h1>
-  <p>Dành cho đồng hồ đo nhiệt độ và độ ẩm màn 2.13, 2.9 và 4.2 inch.</p><p id="device-name" role="status">Chưa kết nối với đồng hồ.</p><nav aria-label="Chức năng"><a href="#clock">Mặt đồng hồ</a><a href="#photos">Tải ảnh</a><a href="#update">Cập nhật</a></nav><div id="clock"></div>
-  <p class="indicator-help">Đèn xanh dương: đang kết nối · Xanh lá: hoàn tất · Đỏ: pin yếu.</p>
-  <div class="actions">
-    <button id="connect">Kết nối</button>
-    <button id="reconnect">Kết nối lại</button>
-    <button id="sync" disabled>Đồng bộ giờ</button>
-    <button id="read" disabled>Đọc cảm biến</button>
-    <button id="install-assets" aria-describedby="asset-info" disabled>Cài đặt đồng hồ</button>
-  </div>
-  <div id="asset-install-status">
-    <progress id="asset-progress" max="100" aria-label="Tiến độ cài đặt đồng hồ" hidden></progress>
-    <p id="asset-info" role="status">Dữ liệu đồng hồ được kiểm tra khi kết nối.</p>
-  </div>
-  <div class="face-controls">
-    <label for="face">Mặt đồng hồ</label>
-<div class="face-preview-size"><label for="preview-size">Xem cho màn hình</label><select id="preview-size"><option value="213">2.13 inch</option><option value="290">2.9 inch</option><option value="420">4.2 inch</option></select></div>
-<div class="face-selected-preview"><img id="face-preview-large" alt="Mặt đồng hồ đang chọn" width="250" height="122"><p id="face-preview-name"></p></div>
-<p class="face-gallery-help">Chọn mẫu để xem trước, sau đó bấm Hiển thị.</p>
-<div id="face-gallery" class="face-gallery" aria-label="Thư viện mặt đồng hồ"></div>
+  <header class="page-top">
+    <a class="home" href="../index.html"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span>Trang chính</span></a>
+    <div><h1>Đồng hồ cảm biến</h1><p>Dành cho đồng hồ đo nhiệt độ và độ ẩm màn 2.13, 2.9 và 4.2 inch.</p></div>
+  </header>
 
-    <div id="hour-control" hidden style="margin:12px 0">
-      <label for="hour-mode"><strong>Định dạng giờ</strong></label>
-      <select id="hour-mode" disabled style="margin-left:8px;padding:8px;font-size:16px;border:1px solid #8ca9a4;border-radius:8px;background:white;color:#1b2527">
-        <option value="0">24 giờ</option><option value="1">12 giờ · AM/PM</option>
-      </select>
-      <p class="face-gallery-help">Bấm Hiển thị để lưu định dạng cho tất cả mặt đồng hồ số.</p>
+  <section class="connection" aria-label="Kết nối đồng hồ">
+    <p id="device-name" class="connection-name" role="status">Chưa kết nối với đồng hồ.</p>
+    <div class="actions">
+      <button id="connect" class="primary">Kết nối</button>
+      <button id="reconnect">Kết nối lại</button>
     </div>
+    <p id="status" role="status"></p>
+    <p id="sensor420-result" role="status" hidden></p>
+  </section>
+
+  <nav class="tabs" aria-label="Chức năng"><a href="#clock" aria-current="page">Mặt đồng hồ</a><a href="#photos">Tải ảnh</a><a href="#update">Cập nhật</a></nav>
+
+  <div class="panel" id="clock">
+  <section class="card readings" aria-label="Số đo và cài đặt">
+    <dl>
+      <div><dt>Nhiệt độ</dt><dd id="temperature">—</dd></div>
+      <div><dt>Độ ẩm</dt><dd id="humidity">—</dd></div>
+      <div><dt>Điện áp</dt><dd id="voltage">—</dd></div>
+    </dl>
+    <div class="actions">
+      <button id="read" disabled>Đọc cảm biến</button>
+      <button id="sync" disabled>Đồng bộ giờ</button>
+      <button id="install-assets" aria-describedby="asset-info" disabled>Cài đặt đồng hồ</button>
+    </div>
+    <div id="asset-install-status">
+      <progress id="asset-progress" max="100" aria-label="Tiến độ cài đặt đồng hồ" hidden></progress>
+      <p id="asset-info" role="status">Dữ liệu đồng hồ được kiểm tra khi kết nối.</p>
+      <p class="hint indicator-help">Đèn xanh dương: đang kết nối · Xanh lá: hoàn tất · Đỏ: pin yếu.</p>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="face-title">
+    <h2 id="face-title">Mặt đồng hồ</h2>
+    <div class="face-layout">
+    <div class="face-stage">
+      <div class="face-preview-size"><label for="preview-size">Xem cho màn hình</label><select id="preview-size"><option value="213">2.13 inch</option><option value="290">2.9 inch</option><option value="420">4.2 inch</option></select></div>
+      <div class="face-selected-preview"><img id="face-preview-large" alt="Mặt đồng hồ đang chọn" width="250" height="122"><p id="face-preview-name"></p></div>
     <div class="face-actions">
-      <select id="face" disabled>
+      <select id="face" aria-label="Mặt đồng hồ" disabled>
         <option value="7" hidden disabled>Lịch tháng</option>
         <option value="0" selected>Đồng hồ tổng hợp</option>
         <option value="1">Đồng hồ cảm biến</option>
@@ -96,9 +67,16 @@
         <option value="11">Đồng hồ kim và lịch</option>
         <option value="12">Đồng hồ kim biểu cảm</option>
       </select>
-      <button id="apply-face" disabled>Hiển thị</button>
+      <button id="apply-face" class="primary" disabled>Hiển thị</button>
     </div>
-
+      <p class="face-gallery-help">Chọn mẫu để xem trước, sau đó bấm Hiển thị.</p>
+    <div id="hour-control" hidden>
+      <label for="hour-mode"><strong>Định dạng giờ</strong></label>
+      <select id="hour-mode" disabled>
+        <option value="0">24 giờ</option><option value="1">12 giờ · AM/PM</option>
+      </select>
+      <p class="face-gallery-help">Bấm Hiển thị để lưu định dạng cho tất cả mặt đồng hồ số.</p>
+    </div>
     <div id="settings-420" class="location-settings" hidden>
       <label id="note-420-label" hidden>Lời nhắn<textarea id="note-420" rows="3" maxlength="96"></textarea></label>
       <div id="event-420-fields" hidden>
@@ -150,20 +128,18 @@
         </select>
       </div>
       <div class="location-actions">
-        <button id="location-save" type="button" disabled>Lưu vị trí</button>
+        <button id="location-save" class="primary" type="button" disabled>Lưu vị trí</button>
         <button id="location-clear" type="button" disabled>Xóa vị trí</button>
       </div>
       <p id="location-status" role="status">Kết nối đồng hồ để lưu vị trí.</p>
     </details>
+    </div>
+    <div id="face-gallery" class="face-gallery" aria-label="Thư viện mặt đồng hồ"></div>
+    </div>
+  </section>
   </div>
-  <dl>
-    <div><dt>Nhiệt độ</dt><dd id="temperature">—</dd></div>
-    <div><dt>Độ ẩm</dt><dd id="humidity">—</dd></div>
-    <div><dt>Điện áp</dt><dd id="voltage">—</dd></div>
-  </dl>
-  <p id="status" role="status">Chưa kết nối.</p>
-  <p id="sensor420-result" role="status" hidden></p>
-  <section class="photo-section" id="photos" aria-labelledby="photo-title">
+
+  <section class="card panel" hidden id="photos" aria-labelledby="photo-title">
  <h2 id="photo-title">Tải ảnh</h2>
  <p id="photo-help">Kéo ảnh để căn vị trí. Ảnh sẽ giữ trên màn hình đến khi bạn chọn lại một mặt đồng hồ.</p>
  <div class="photo-grid">
@@ -180,21 +156,22 @@
    <details><summary>Chỉnh màu</summary><label>Màu đen <output id="photo-black-value">128</output><input id="photo-black" data-photo-edit type="range" min="30" max="225" value="128"></label><label>Màu đỏ <output id="photo-red-value">120</output><input id="photo-red" data-photo-edit type="range" min="50" max="245" value="120"></label></details>
   </div>
  </div>
- <div class="actions"><button id="photo-send" disabled>Gửi ảnh lên màn hình</button><button id="photo-download" disabled>Tải ảnh đã xử lý</button></div>
+ <div class="actions"><button id="photo-send" class="primary" disabled>Gửi ảnh lên màn hình</button><button id="photo-download" disabled>Tải ảnh đã xử lý</button></div>
  <progress id="photo-progress" max="100" value="0" aria-label="Tiến độ gửi ảnh"></progress>
  <p id="photo-message" role="status">Chọn ảnh để bắt đầu.</p>
 </section>
 
-<details class="update-panel" id="update">
-    <summary>Cập nhật phần mềm</summary>
+  <section class="card panel" id="update" aria-labelledby="update-title" hidden>
+    <h2 id="update-title">Cập nhật phần mềm</h2>
     <p>Để cập nhật, dùng Chrome hoặc Edge trên máy tính có Bluetooth, hoặc Chrome trên Android. Bluefy trên iPhone chỉ dùng để kết nối và điều khiển đồng hồ.</p>
-    <p>Khi đang kết nối, trang tự chọn đúng bản cập nhật. Nếu thiết bị chỉ hiện DfuTarg, chọn kích thước màn hình để thử cập nhật lại.</p><label>Màn hình<select id="update-size"><option value="213">2.13 inch</option><option value="290">2.9 inch</option><option value="420">4.2 inch</option></select></label><label id="update-420-label" hidden>Loại màn 4.2
+    <p>Khi đang kết nối, trang tự chọn đúng bản cập nhật. Nếu thiết bị chỉ hiện DfuTarg, chọn kích thước màn hình để thử cập nhật lại.</p>
+    <div class="update-choice"><label>Màn hình<select id="update-size"><option value="213">2.13 inch</option><option value="290">2.9 inch</option><option value="420">4.2 inch</option></select></label><label id="update-420-label" hidden>Loại màn 4.2
       <select id="update-420"><option value="">Chọn loại màn</option><option value="CE">CE</option><option value="NO-CE">No CE</option></select>
-    </label>
+    </label></div>
     <p id="dfu-current420" hidden></p>
     <p id="dfu-package-info">Đang kiểm tra bản cập nhật có sẵn…</p>
     <div class="actions">
-      <button id="dfu-start-button" disabled>Bắt đầu cập nhật</button>
+      <button id="dfu-start-button" class="primary" disabled>Bắt đầu cập nhật</button>
       <button id="dfu-retry-button" disabled>Thử lại cập nhật</button>
       <button id="dfu-reinstall420" type="button" hidden>Cài lại v1.2.3</button>
       <button id="dfu-new-device-button" disabled>Chọn thiết bị khác</button>
@@ -211,7 +188,7 @@
       <textarea id="dfu-log" readonly aria-label="Nhật ký cập nhật"></textarea>
       <button id="dfu-clear-log-button">Xóa nhật ký</button>
     </details>
-  </details>
+  </section>
 </main>
 <script src="sensor420-resources.js"></script>
 <script src="sensor420-ota.js"></script>
@@ -1143,7 +1120,21 @@
   get('reconnect').addEventListener('click', () => connect(true));
   get('update-size').addEventListener('change',()=>chooseProfile(get('update-size').value));
   get('update-420').addEventListener('change',()=>chooseProfile('420',firmwareVersion));
-  document.querySelector('nav a[href="#update"]').addEventListener('click',()=>get('update').open=true);
+  const tabLinks=[...document.querySelectorAll('.tabs a')];
+  function showTab(hash,remember=false) {
+    const active=tabLinks.find(link=>link.hash===hash)||tabLinks[0];
+    for(const link of tabLinks) {
+      if(link===active) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current');
+      document.querySelector(link.hash).hidden=link!==active;
+    }
+    if(remember) history.replaceState(null,'',active.hash);
+    window.scrollTo(0,0);
+  }
+  for(const link of tabLinks) link.addEventListener('click',event=>{event.preventDefault();showTab(link.hash,true);});
+  window.addEventListener('hashchange',()=>showTab(location.hash));
+  showTab(location.hash);
+  // The browser scrolls to the anchor after loading; a tab starts at the top.
+  window.addEventListener('load',()=>requestAnimationFrame(()=>window.scrollTo(0,0)));
   get('install-assets').addEventListener('click', installAssets);
   get('sync').addEventListener('click', () => send(timePacket(), 'Đang đồng bộ theo giờ Việt Nam…'));
   let manual420=null;

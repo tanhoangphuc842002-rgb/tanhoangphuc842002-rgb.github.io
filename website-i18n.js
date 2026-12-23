@@ -6,6 +6,31 @@ const skipTags=new Set(['SCRIPT','STYLE','NOSCRIPT','TEXTAREA','CODE','PRE']);
 let vi={},en={},parts=null,shortParts=null;
 function configure(base,extra){
  extra={...extra,
+ "Đồng hồ":"Clock",
+ "Đặt lại":"Reset",
+ "Ảnh & thẻ":"Photos & tags",
+ "Thiết bị":"Device",
+ "Chức năng":"Features",
+ "Dòng khác và ngôn ngữ":"Other models and language",
+ "Bộ lọc quét":"Scan filter",
+ "Loại thiết bị khi quét":"Device type to scan for",
+ "Không thấy đồng hồ? Chọn “Tất cả thiết bị” rồi quét lại.":"Clock not listed? Choose “All devices”, then scan again.",
+ "Tùy chọn giờ":"Time options",
+ "Lệnh cho đồng hồ đời cũ":"Commands for older clocks",
+ "Cập nhật bằng file .zip":"Update from a .zip file",
+ "Vẽ và thêm chữ":"Draw and add text",
+ "Cách hiển thị ảnh":"Photo layout",
+ "Kéo ảnh để đổi vị trí.":"Drag the photo to move it.",
+ "Kéo ảnh để đổi vị trí. Phần giờ do đồng hồ tự vẽ, có thể hơi khác hình xem trước.":"Drag the photo to move it. The clock draws the time itself, so it may look slightly different.",
+ "Chỉnh nâng cao":"Advanced adjustments",
+ "Di chuyển ảnh":"Move image",
+ "Xoay trái 90°":"Rotate left 90°",
+ "Xoay phải 90°":"Rotate right 90°",
+ "Mở Thiết bị, vào Cập nhật phần mềm rồi bấm Kiểm tra bản cập nhật.":"Open Device, go to Software update, then choose Check for updates.",
+ "Kết nối đồng hồ ở đầu trang, sau đó bấm Kiểm tra hỗ trợ đèn để bắt đầu.":"Connect your clock at the top of the page, then check light support to begin.",
+ "Xóa toàn bộ ảnh đang chỉnh?":"Clear the image you are editing?",
+ "Hãy nhập nội dung trước.":"Enter some text first.",
+ "Kết nối đồng hồ trước, rồi bấm lại.":"Connect your clock first, then try again.",
  'Bạn có thể tự lưu bản sao dữ liệu khi cần.':'You can save a backup of your data whenever you need one.',
  'Đang giữ lại nội dung cá nhân trên đồng hồ…':'Keeping your personal content on the clock…',
  'Vùng dữ liệu đang trống. Đang chuẩn bị cài đặt đồng hồ.':'The data area is empty. Preparing to set up the clock.',
@@ -47,8 +72,7 @@ function configure(base,extra){
 }
 function current(){try{return localStorage.getItem('app-language')==='en'?'en':'vi';}catch(_){return'vi';}}
 function navigationCopy(value,lang){
- if(lang==='en')return value.replace(/^Software update$/,'Settings').replace(/Software update(?=\s*→|\s+first\.)/g,'Settings');
- return value.replace(/^Cập nhật phần mềm$/,'Cài đặt').replace(/Cập nhật phần mềm(?=\s*→)/g,'Cài đặt').replace(/mục Cập nhật phần mềm/g,'mục Cài đặt');
+ return value;
 }
 function translate(text,lang=current()){
  if(typeof text!=='string')return text;
