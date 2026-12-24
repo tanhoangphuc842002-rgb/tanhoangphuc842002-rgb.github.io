@@ -309,7 +309,7 @@ window.EpdWebsiteEnglish=Object.assign(window.EpdWebsiteEnglish||{},{
   "Phản hồi màu đèn báo không hợp lệ.": "Invalid indicator-color response.",
   "Đồng hồ chưa xác nhận hỗ trợ điều khiển đèn. Vui lòng kiểm tra lại.": "The clock has not confirmed LED control support. Check again.",
   "Không thể điều khiển đèn. Hãy thử lại.": "Could not control the LEDs. Please retry.",
-  "Hãy kết nối đồng hồ ở thẻ cài đặt trước.": "Connect your clock in Settings first.",
+  "Hãy kết nối đồng hồ ở đầu trang trước.": "Connect your clock at the top of the page first.",
   "Đồng hồ đang kết nối chưa hỗ trợ điều khiển đèn. Các chức năng khác vẫn dùng bình thường.": "This clock does not support LED control. Other features still work normally.",
   "Đang truyền ảnh hoặc lưu đếm ngược. Chờ thao tác đó hoàn tất.": "An image transfer or countdown save is running. Wait until it finishes.",
   "Đã đổi thiết bị. Bấm kiểm tra hỗ trợ lại.": "Device changed. Check support again.",

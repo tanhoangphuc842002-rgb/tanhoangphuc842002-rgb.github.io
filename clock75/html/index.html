@@ -8,9 +8,9 @@
 	<title>Bộ điều khiển đồng hồ 7.5</title>
 	<link rel="shortcut icon" type="image/png" href="favicon.png">
 	<meta name="theme-color" content="#2563eb">
-	<link rel="stylesheet" href="css/main.css?v=v62.20">
-	<link rel="stylesheet" href="css/photo-clock.css?v=v62.20">
-	<link rel="stylesheet" href="css/album75.css?v=v62.20">
+	<link rel="stylesheet" href="css/main.css?v=64.2">
+	<link rel="stylesheet" href="css/photo-clock.css?v=64.1">
+	<link rel="stylesheet" href="css/album75.css?v=64.1">
     <style>
       #sleep75Panel .external-resource-actions label {display:flex;align-items:center;gap:8px;}
       #sleep75Panel input[type="time"] {font:inherit;min-height:42px;min-width:125px;padding:8px 10px;border:1px solid #dbe4f0;border-radius:8px;background:transparent;color:inherit;}
@@ -19,36 +19,65 @@
 </head>
 
 <body>
+	<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+		<symbol id="ic-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
+		<symbol id="ic-eraser" viewBox="0 0 24 24"><path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21"/><path d="m5.082 11.09 8.828 8.828"/></symbol>
+		<symbol id="ic-type" viewBox="0 0 24 24"><path d="M12 4v16"/><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2"/><path d="M9 20h6"/></symbol>
+		<symbol id="ic-calendar" viewBox="0 0 24 24"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/></symbol>
+		<symbol id="ic-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></symbol>
+		<symbol id="ic-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"/></symbol>
+		<symbol id="ic-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+		<symbol id="ic-cw" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></symbol>
+		<symbol id="ic-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+		<symbol id="ic-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+		<symbol id="ic-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+		<symbol id="ic-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+		<symbol id="ic-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
+		<symbol id="ic-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol>
+		<symbol id="ic-sliders" viewBox="0 0 24 24"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></symbol>
+		<symbol id="ic-trash" viewBox="0 0 24 24"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+		<symbol id="ic-mirror" viewBox="0 0 24 24"><path d="m3 7 5 5-5 5V7"/><path d="m21 7-5 5 5 5V7"/><path d="M12 20v2"/><path d="M12 14v2"/><path d="M12 8v2"/><path d="M12 2v2"/></symbol>
+		<symbol id="ic-flip" viewBox="0 0 24 24"><path d="m17 3-5 5-5-5h10"/><path d="m17 21-5-5-5 5h10"/><path d="M4 12H2"/><path d="M10 12H8"/><path d="M16 12h-2"/><path d="M22 12h-2"/></symbol>
+		<symbol id="ic-upload" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></symbol>
+		<symbol id="ic-download" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></symbol>
+	</svg>
 	<a class="skip-link" href="#deviceConnection">Đến phần kết nối thiết bị</a>
 	<main class="main console-page">
 		<header class="page-header">
 			<div class="brand">
 				<div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><rect x="5" y="6" width="22" height="17" rx="3" stroke="currentColor" stroke-width="2"/><path d="M10 12h12M10 17h7M12 27h8M16 23v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
-				<div><p class="page-kicker">ĐỒNG HỒ 7.5</p><h1>Bộ điều khiển đồng hồ 7.5</h1><p class="page-subtitle">Kết nối đồng hồ để chọn chế độ, gửi ảnh và lưu những ngày quan trọng. </p></div>
+				<div><h1>Bộ điều khiển đồng hồ 7.5</h1><p class="page-subtitle">Kết nối đồng hồ để chọn chế độ, gửi ảnh và lưu những ngày quan trọng. </p></div>
 			</div>
 			<div class="page-actions">
 				<button id="openActivityLogButton" type="button" class="secondary" onclick="ConsoleUI.openLog()">Nhật ký</button>
-				<button id="openMainPageButton" type="button" class="secondary" onclick="openMainPage()"><span aria-hidden="true">←</span> Trang chính</button>
+				<button id="openMainPageButton" type="button" class="secondary" onclick="openMainPage()"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>Trang chính</button>
 				<button id="themeToggle" type="button" class="secondary" aria-pressed="false">Giao diện tối</button>
-				<button id="openDfuPageButton" type="button" class="secondary" onclick="document.getElementById('externalResources').scrollIntoView({block:'start'})">Cài đặt</button>
+				<button id="connectionShortcut" type="button" class="secondary" data-state="disconnected"><span class="status-dot" aria-hidden="true"></span><span>Chưa kết nối</span></button>
 			</div>
 		</header>
-		<nav id="workspaceNav" class="workspace-nav" aria-label="Điều hướng">
- <label class="workspace-selector" for="workspaceSectionSelect">Chọn chức năng<select id="workspaceSectionSelect" aria-label="Chọn chức năng"></select></label>
-			<a class="active" href="#deviceConnection" aria-current="location">Kết nối thiết bị</a>
-			<a href="#imageWorkspace">Chỉnh sửa và truyền ảnh</a>
-			<a href="#photoClockEditor">Đồng hồ+ảnh</a>
-			<a href="#season75Workspace">Đồng hồ bốn mùa</a>
-			<a href="#art75Workspace">Đồng hồ tranh</a>
-			<a href="#quote75Workspace">Danh ngôn mỗi ngày</a>
-			<a href="#todoWorkspace">Việc cần làm</a>
-			<a href="#calendarWorkspace">Đánh dấu ngày</a>
-			<a href="#countdownWorkspace">Đồng hồ đếm ngược</a>
-			<a href="#externalResources">Cài đặt đồng hồ</a>
+		<nav id="workspaceNav" class="workspace-nav" aria-label="Chức năng">
+			<div class="workspace-groups">
+				<button type="button" data-group="clock"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6h4"/></svg><span>Đồng hồ</span></button>
+				<button type="button" data-group="content"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><rect x="3" y="4" width="6" height="6" rx="1"/></svg><span>Nội dung</span></button>
+				<button type="button" data-group="media"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg><span>Ảnh</span></button>
+				<button type="button" data-group="device"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg><span>Thiết bị</span></button>
+			</div>
+			<div class="workspace-tabs">
+				<a href="#deviceConnection" data-group="clock">Kết nối và chế độ</a>
+				<a href="#quote75Workspace" data-group="content">Danh ngôn</a>
+				<a href="#todoWorkspace" data-group="content">Việc cần làm</a>
+				<a href="#calendarWorkspace" data-group="content">Đánh dấu ngày</a>
+				<a href="#countdownWorkspace" data-group="content">Đếm ngược</a>
+				<a href="#imageWorkspace" data-group="media">Toàn màn hình</a>
+				<a href="#photoClockEditor" data-group="media">Đồng hồ và ảnh</a>
+				<a href="#season75Workspace" data-group="media">Bốn mùa</a>
+				<a href="#art75Workspace" data-group="media">Đồng hồ tranh</a>
+				<a href="#externalResources" data-group="device">Cài đặt đồng hồ</a>
+			</div>
 		</nav>
 		<div class="overview-grid">
 		<section id="deviceConnection" class="section connection-section" aria-labelledby="connectionHeading">
-			<div class="section-heading"><div><p class="section-kicker">KẾT NỐI</p><h2 id="connectionHeading">Kết nối thiết bị</h2></div><span id="connectionBadge" class="connection-badge" data-state="disconnected" role="status"><span class="status-dot" aria-hidden="true"></span><span id="connectionLabel">Chưa kết nối</span></span></div>
+			<div class="section-heading"><div><h2 id="connectionHeading">Kết nối thiết bị</h2></div><span id="connectionBadge" class="connection-badge" data-state="disconnected" role="status"><span class="status-dot" aria-hidden="true"></span><span id="connectionLabel">Chưa kết nối</span></span></div>
 			<p id="connectionDetail" class="section-note">Sau khi kết nối Bluetooth, tự đồng bộ giờ và đọc thông tin thiết bị. </p>
 			<div class="flex-container">
 				<div class="flex-group">
@@ -88,10 +117,10 @@
 				<div class="device-metric"><span class="metric-label">Điện áp pin</span><span id="batteryVoltage" class="metric-value">Chưa kết nối</span><span id="batteryWarning" class="device-warning" style="display:none;"></span></div>
 				<div class="device-metric debug"><span class="metric-label">Phiên bản phần mềm</span><span id="firmwareVersion" class="metric-value">Chưa kết nối</span></div>
 			</div>
-			<details id="activityLog" class="help-details connection-log" open><summary>Nhật ký hoạt động</summary><div class="log-toolbar"><span class="dfu-hint">Giữ lại 200 dòng gần nhất</span><div class="flex-group"><button id="exportLogButton" type="button" class="secondary">Tải nhật ký</button><button type="button" class="secondary" onclick="clearLog()">Xóa</button></div></div><div class="log-container" id="log" aria-label="Nhật ký hoạt động"></div></details>
+			<details id="activityLog" class="help-details connection-log"><summary>Nhật ký hoạt động</summary><div class="log-toolbar"><span class="dfu-hint">Giữ lại 200 dòng gần nhất</span><div class="flex-group"><button id="exportLogButton" type="button" class="secondary">Tải nhật ký</button><button type="button" class="secondary" onclick="clearLog()">Xóa</button></div></div><div class="log-container" id="log" aria-label="Nhật ký hoạt động"></div></details>
 		</section>
 		<section id="deviceControls" class="section" aria-labelledby="controlsHeading">
-			<div class="section-heading"><div><p class="section-kicker">CHỌN CHẾ ĐỘ</p><h2 id="controlsHeading">Điều khiển thiết bị</h2></div><span class="device-badge">Đồng bộ giờ</span></div>
+			<div class="section-heading"><div><h2 id="controlsHeading">Điều khiển thiết bị</h2></div><span class="device-badge">Đồng bộ giờ</span></div>
 			<p class="section-note">Chọn chế độ hiển thị, đồng thời đồng bộ giờ từ máy này sang đồng hồ. </p>
 			<div class="flex-container">
 				<div class="flex-group">
@@ -147,8 +176,8 @@
  <div class="flex-group">
   <button type="button" data-dashboard-photo-edit="cover" disabled>Lấp đầy</button>
   <button type="button" data-dashboard-photo-edit="contain" disabled>Vừa khung</button>
-  <button type="button" data-dashboard-photo-edit="in" aria-label="Phóng to ảnh" disabled>＋</button>
-  <button type="button" data-dashboard-photo-edit="out" aria-label="Thu nhỏ ảnh" disabled>−</button>
+  <button type="button" data-dashboard-photo-edit="in" aria-label="Phóng to ảnh" disabled><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-plus"/></svg></button>
+  <button type="button" data-dashboard-photo-edit="out" aria-label="Thu nhỏ ảnh" disabled><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-minus"/></svg></button>
   <button type="button" data-dashboard-photo-edit="rotate" disabled>Xoay 90°</button>
   <button type="button" data-dashboard-photo-edit="reset" disabled>Đặt lại</button>
  </div>
@@ -175,10 +204,10 @@
 		</section>
 		</div>
 		<section id="imageWorkspace" class="section image-section" aria-labelledby="imageHeading">
-			<div class="section-heading"><div><p class="section-kicker">ẢNH CỦA BẠN</p><h2 id="imageHeading">Chỉnh sửa và truyền ảnh</h2></div><span class="device-badge">Chỉnh sửa · Xem trước · Gửi </span></div>
+			<div class="section-heading"><div><h2 id="imageHeading">Chỉnh sửa và truyền ảnh</h2></div><span class="device-badge">Chỉnh sửa · Xem trước · Gửi </span></div>
 			<p class="section-note">Chọn ảnh, căn chỉnh trong khung rồi bấm Gửi ảnh. Mục này dành cho đồng hồ 7.5 inch đen, trắng, đỏ. </p>
 			<div id="imageDropZone" class="image-drop-zone">
-				<div class="upload-icon" aria-hidden="true">↥</div><div class="upload-copy"><label for="imageFile">Chọn ảnh, hoặc kéo thả vào đây </label><p>PNG / JPG / BMP / WebP · Kéo ảnh để căn khung, phóng to hoặc thu nhỏ tùy ý </p><p id="imageFileName" role="status">Chưa chọn ảnh</p></div>
+				<div class="upload-icon" aria-hidden="true"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-upload"/></svg></div><div class="upload-copy"><label for="imageFile">Chọn ảnh, hoặc kéo thả vào đây </label><p>PNG / JPG / BMP / WebP · Kéo ảnh để căn khung, phóng to hoặc thu nhỏ tùy ý </p><p id="imageFileName" role="status">Chưa chọn ảnh</p></div>
 				<input type="file" id="imageFile" accept=".png,.jpg,.bmp,.webp,.jpeg" onchange="updateImage()" aria-label="Chọn ảnh cần chỉnh sửa">
 			</div>
 			<div class="flex-container options">
@@ -228,19 +257,13 @@
 				<canvas id="canvas" width="800" height="480" aria-label="Vùng chỉnh sửa ảnh"></canvas>
 				<p id="paint-tool-status" class="paint-tool-status" role="status" aria-live="polite"></p>
 			<div class="image75-controls">
-				<label for="image75Fit">Cách đặt ảnh <select id="image75Fit" data-image75-edit><option value="cover">Phủ kín khung</option><option value="contain">Giữ toàn bộ ảnh</option></select></label>
-				<div class="photo-tool-row" aria-label="Căn chỉnh ảnh">
-					<button type="button" data-image75-edit data-image75-action="rotateLeft">Xoay trái</button>
-					<button type="button" data-image75-edit data-image75-action="rotateRight">Xoay phải</button>
-					<button type="button" data-image75-edit data-image75-action="zoomOut" aria-label="Thu nhỏ">−</button>
-					<output id="image75ZoomValue">100%</output>
-					<button type="button" data-image75-edit data-image75-action="zoomIn" aria-label="Phóng to">+</button>
-					<button type="button" data-image75-edit data-image75-action="left" aria-label="Dịch trái">←</button>
-					<button type="button" data-image75-edit data-image75-action="up" aria-label="Dịch lên">↑</button>
-					<button type="button" data-image75-edit data-image75-action="down" aria-label="Dịch xuống">↓</button>
-					<button type="button" data-image75-edit data-image75-action="right" aria-label="Dịch phải">→</button>
-					<button type="button" data-image75-edit data-image75-action="center">Căn giữa</button>
-					<button type="button" data-image75-edit data-image75-action="reset">Đặt lại chỉnh sửa</button>
+				<p id="image75Status" class="section-note" role="status">Kéo trực tiếp trên ảnh để căn vị trí. Chọn Bút vẽ hoặc Chữ nếu muốn thêm nội dung.</p>
+				<div class="edit-bar">
+					<label class="edit-fit" for="image75Fit">Cách đặt ảnh <select id="image75Fit" data-image75-edit><option value="cover">Phủ kín khung</option><option value="contain">Giữ toàn bộ ảnh</option></select></label>
+					<div class="edit-group" role="group" aria-label="Xoay và lật"><button type="button" data-image75-edit data-image75-action="rotateLeft" aria-label="Xoay trái" title="Xoay trái"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-ccw"/></svg></button><button type="button" onclick="rotateCanvas()" aria-label="Xoay phải" title="Xoay phải"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-cw"/></svg></button><button type="button" onclick="mirrorCanvas()" aria-label="Lật trái phải" title="Lật trái phải"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-mirror"/></svg></button><button type="button" onclick="flipCanvas()" aria-label="Lật trên dưới" title="Lật trên dưới"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-flip"/></svg></button></div>
+					<div class="edit-group" role="group" aria-label="Thu phóng"><button type="button" data-image75-edit data-image75-action="zoomOut" aria-label="Thu nhỏ" title="Thu nhỏ"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-minus"/></svg></button><output id="image75ZoomValue">100%</output><button type="button" data-image75-edit data-image75-action="zoomIn" aria-label="Phóng to" title="Phóng to"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-plus"/></svg></button></div>
+					<div class="edit-group" role="group" aria-label="Di chuyển ảnh"><button type="button" data-image75-edit data-image75-action="left" aria-label="Dịch trái" title="Dịch trái"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-left"/></svg></button><button type="button" data-image75-edit data-image75-action="up" aria-label="Dịch lên" title="Dịch lên"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-up"/></svg></button><button type="button" data-image75-edit data-image75-action="down" aria-label="Dịch xuống" title="Dịch xuống"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-down"/></svg></button><button type="button" data-image75-edit data-image75-action="right" aria-label="Dịch phải" title="Dịch phải"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-right"/></svg></button></div>
+					<div class="edit-group"><button type="button" data-image75-edit data-image75-action="center">Căn giữa</button><button type="button" data-image75-edit data-image75-action="reset">Đặt lại</button></div>
 				</div>
 				<details class="photo-adjustments"><summary>Độ sáng và màu sắc</summary>
 					<label>Độ sáng <input data-image75-edit id="image75Brightness" type="range" min="-100" max="100" value="0"></label>
@@ -248,18 +271,17 @@
 					<label>Mức nhận màu đỏ <input data-image75-edit id="image75Red" type="range" min="80" max="240" value="120"></label>
 					<label>Mức đen / trắng <input data-image75-edit id="image75BW" type="range" min="50" max="220" value="128"></label>
 				</details>
-				<p id="image75Status" class="section-note" role="status">Kéo trực tiếp trên ảnh để căn vị trí. Chọn Bút vẽ hoặc Chữ nếu muốn thêm nội dung.</p>
 			</div>
 				<div class="workspace-toolbar">
 					<div class="tool-buttons" role="group" aria-label="Công cụ chỉnh sửa">
-						<button id="brush-mode" type="button" title="Bút vẽ" class="tool-button" aria-pressed="false"><span aria-hidden="true">✎</span>Bút vẽ</button>
-						<button id="eraser-mode" type="button" title="Tẩy" class="tool-button" aria-pressed="false"><span aria-hidden="true">▱</span>Tẩy</button>
-						<button id="text-mode" type="button" title="Thêm chữ" class="tool-button" aria-pressed="false"><span aria-hidden="true">T</span>Chữ</button>
-						<button id="schedule-mode" type="button" title="Thời khóa biểu" class="tool-button" aria-pressed="false"><span aria-hidden="true">▦</span>Thời khóa biểu</button>
+						<button id="brush-mode" type="button" title="Bút vẽ" class="tool-button" aria-pressed="false"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-pencil"/></svg>Bút vẽ</button>
+						<button id="eraser-mode" type="button" title="Tẩy" class="tool-button" aria-pressed="false"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-eraser"/></svg>Tẩy</button>
+						<button id="text-mode" type="button" title="Thêm chữ" class="tool-button" aria-pressed="false"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-type"/></svg>Chữ</button>
+						<button id="schedule-mode" type="button" title="Thời khóa biểu" class="tool-button" aria-pressed="false"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-calendar"/></svg>Thời khóa biểu</button>
 					</div>
 					<div class="history-tools" role="group" aria-label="Lịch sử chỉnh sửa">
-						<button id="undo-btn" type="button" title="Hoàn tác (Ctrl+Z)" aria-label="Hoàn tác">↶</button>
-						<button id="redo-btn" type="button" title="Làm lại (Ctrl+Y)" aria-label="Làm lại">↷</button>
+						<button id="undo-btn" type="button" title="Hoàn tác (Ctrl+Z)" aria-label="Hoàn tác"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-undo"/></svg></button>
+						<button id="redo-btn" type="button" title="Làm lại (Ctrl+Y)" aria-label="Làm lại"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-redo"/></svg></button>
 					</div>
 				</div>
 				<p id="paint-tool-hint" class="paint-tool-hint">Chọn công cụ để bắt đầu, Nội dung ảnh được giữ khi đổi công cụ. </p>
@@ -305,34 +327,29 @@
 						<div class="tool-actions"><button id="schedule-input-confirm-btn" type="button" class="primary">Lưu ô</button><button id="schedule-input-cancel-btn" type="button" class="secondary">Hủy</button><button id="schedule-font-increase-btn" type="button" title="Tăng cỡ chữ ô được chọn">A+</button><button id="schedule-font-decrease-btn" type="button" title="Giảm cỡ chữ ô được chọn">A−</button></div>
 					</div>
 					<details class="tool-details"><summary>Điền nhiều ô</summary><p class="field-hint">Sao chép vùng môn học trong bảng rồi dán vào đây: Mỗi dòng tương ứng một tiết, Mỗi cột ngăn bằng Tab phân cách, lần lượt từ thứ Hai đến Chủ Nhật. Nội dung dán cập nhật các ô tương ứng, các ô khác được giữ nguyên. </p><div class="tool-field"><label for="schedule-bulk-input">Nội dung thời khóa biểu</label><textarea id="schedule-bulk-input" rows="5" placeholder="Ngữ văn &#9;Toán &#9;Tiếng Anh &#9;Vật lý &#9;Thể dục &#10;Toán &#9;Tiếng Anh &#9;Ngữ văn &#9;Hóa học &#9;Mỹ thuật " spellcheck="false"></textarea></div><div class="tool-actions"><button id="schedule-bulk-apply-btn" type="button" class="secondary">Điền vào thời khóa biểu</button></div></details>
-					<details class="tool-details"><summary>Vị trí và kích thước</summary><div class="tool-actions" role="group" aria-label="Vị trí và kích thước bảng"><button id="schedule-move-up-btn" type="button" title="Dịch lên" aria-label="Dịch bảng lên">↑</button><button id="schedule-move-down-btn" type="button" title="Dịch xuống" aria-label="Dịch bảng xuống">↓</button><button id="schedule-move-left-btn" type="button" title="Dịch trái" aria-label="Dịch bảng trái">←</button><button id="schedule-move-right-btn" type="button" title="Dịch phải" aria-label="Dịch bảng phải">→</button><button id="schedule-zoom-in-btn" type="button">Phóng to</button><button id="schedule-zoom-out-btn" type="button">Thu nhỏ</button></div></details>
+					<details class="tool-details"><summary>Vị trí và kích thước</summary><div class="tool-actions" role="group" aria-label="Vị trí và kích thước bảng"><button id="schedule-move-up-btn" type="button" title="Dịch lên" aria-label="Dịch bảng lên"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-up"/></svg></button><button id="schedule-move-down-btn" type="button" title="Dịch xuống" aria-label="Dịch bảng xuống"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-down"/></svg></button><button id="schedule-move-left-btn" type="button" title="Dịch trái" aria-label="Dịch bảng trái"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-left"/></svg></button><button id="schedule-move-right-btn" type="button" title="Dịch phải" aria-label="Dịch bảng phải"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-right"/></svg></button><button id="schedule-zoom-in-btn" type="button">Phóng to</button><button id="schedule-zoom-out-btn" type="button">Thu nhỏ</button></div></details>
 				</div>
 				<div class="tool-panel crop-tools">
 					<div class="tool-panel-heading"><div><h3>Cắt ảnh</h3><p>Kéo ảnh để chỉnh vị trí, dùng con lăn hoặc hai ngón để thu/phóng, bấm hoàn tất khi ảnh phủ kín khung. </p></div></div>
-					<div class="tool-actions"><button id="crop-zoom-in" type="button" title="Phóng to" class="secondary">Phóng to</button><button id="crop-zoom-out" type="button" title="Thu nhỏ" class="secondary">Thu nhỏ</button><button id="crop-move-left" type="button" title="Dịch trái" aria-label="Dịch trái">←</button><button id="crop-move-up" type="button" title="Dịch lên" aria-label="Dịch lên">↑</button><button id="crop-move-down" type="button" title="Dịch xuống" aria-label="Dịch xuống">↓</button><button id="crop-move-right" type="button" title="Dịch phải" aria-label="Dịch phải">→</button><button type="button" class="primary" onclick="applyDither()">Hoàn tất cắt ảnh</button></div>
+					<div class="tool-actions"><button id="crop-zoom-in" type="button" title="Phóng to" class="secondary">Phóng to</button><button id="crop-zoom-out" type="button" title="Thu nhỏ" class="secondary">Thu nhỏ</button><button id="crop-move-left" type="button" title="Dịch trái" aria-label="Dịch trái"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-left"/></svg></button><button id="crop-move-up" type="button" title="Dịch lên" aria-label="Dịch lên"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-up"/></svg></button><button id="crop-move-down" type="button" title="Dịch xuống" aria-label="Dịch xuống"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-down"/></svg></button><button id="crop-move-right" type="button" title="Dịch phải" aria-label="Dịch phải"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-right"/></svg></button><button type="button" class="primary" onclick="applyDither()">Hoàn tất cắt ảnh</button></div>
 				</div>
 			</div>
-			<div class="flex-container">
-				<div class="flex-group">
-					<button type="button" class="secondary" onclick="rotateCanvas()">Xoay</button>
-					<button type="button" class="secondary" onclick="mirrorCanvas()">Lật gương (trái/phải )</button>
-					<button type="button" class="secondary" onclick="flipCanvas()">Lật (trên/dưới )</button>
-					<button type="button" class="secondary" onclick="clearCanvas()">Xóa nội dung ảnh</button>
-					<button type="button" class="secondary debug" onclick="downloadDataArray()">Tải mảng dữ liệu</button>
-					<button id="downloadPreviewButton" type="button" class="secondary">Tải ảnh xem trước</button>
-					<button id="sendimgbutton" type="button" class="primary" onclick="sendimg()">Gửi ảnh</button>
-				</div>
+			<div class="send-bar">
+				<button id="sendimgbutton" type="button" class="primary" onclick="sendimg()">Gửi ảnh</button>
+				<button id="downloadPreviewButton" type="button" class="secondary">Tải ảnh xem trước</button>
+				<button type="button" class="secondary debug" onclick="downloadDataArray()">Tải mảng dữ liệu</button>
+				<button type="button" class="danger" onclick="clearCanvas()">Xóa nội dung ảnh</button>
 			</div>
 			<div class="image-transfer-feedback">
 				<progress id="imageTransferProgress" max="100" value="0" aria-label="Tiến độ gửi ảnh" style="display:block;width:100%;margin-top:12px"></progress>
 				<p id="imageTransferStatus" role="status" aria-live="polite">Chỉnh ảnh rồi bấm Gửi ảnh. Tiến độ sẽ hiển thị tại đây.</p>
 			</div>
 			<fieldset class="album75-panel"><legend>Album ảnh tự đổi</legend><p id="album75-0-limit">Tối đa hai ảnh toàn màn, tùy dung lượng ảnh sau khi nén. Chọn ảnh và chỉnh ở trên rồi lưu từng ô. Đồng hồ tự đổi ảnh khi đóng web.</p>
-			<label>Ô ảnh <select data-album75 id="album75-0-slot"><option value="0">Ảnh 1</option><option value="2">Ảnh 2</option></select></label>
+			<div class="album75-row"><label>Ô ảnh <select data-album75 id="album75-0-slot"><option value="0">Ảnh 1</option><option value="2">Ảnh 2</option></select></label>
 			<button data-album75 type="button" onclick="Album75.read(0)">Đọc ảnh đã lưu</button><button data-album75 type="button" onclick="Album75.saveCurrent(0)">Lưu ảnh đang chỉnh</button>
-			<button data-album75 type="button" onclick="Album75.remove(0)">Xóa ảnh đã chọn</button>
-			<label>Đổi ảnh sau mỗi <input data-album75 id="album75-0-minutes" type="number" min="1" max="1440" value="30"> phút</label>
-			<button data-album75 type="button" onclick="Album75.choose(0,true)">Bắt đầu luân phiên</button><button data-album75 type="button" onclick="Album75.choose(0,false)">Giữ ảnh đã chọn</button>
+			<button data-album75 type="button" onclick="Album75.remove(0)">Xóa ảnh đã chọn</button></div>
+			<div class="album75-row"><label>Đổi ảnh sau mỗi <input data-album75 id="album75-0-minutes" type="number" min="1" max="1440" value="30"> phút</label>
+			<button data-album75 type="button" onclick="Album75.choose(0,true)">Bắt đầu luân phiên</button><button data-album75 type="button" onclick="Album75.choose(0,false)">Giữ ảnh đã chọn</button></div>
 			<progress id="album75-0-progress" max="1" value="0" style="display:block;width:100%"></progress><p id="album75-0-status" role="status">Cập nhật đồng hồ trước khi sử dụng album.</p></fieldset>
 		</section>
 		<section class="section" aria-label="Đồng hồ và ảnh">
@@ -343,20 +360,12 @@
 				<div class="photo-editor-layout">
 					<div class="photo-editor-preview"><canvas id="photoClockCanvas" width="400" height="480" aria-label="Ảnh sẽ hiển thị trên đồng hồ"></canvas><small>Xem trước ảnh trên đồng hồ</small></div>
 					<div class="photo-editor-controls">
-						<label>Cách đặt ảnh <select id="photoClockFit"><option value="cover">Phủ kín khung</option><option value="contain">Giữ toàn bộ ảnh</option></select></label>
-						<div class="photo-tool-row" aria-label="Xoay và phóng ảnh">
-							<button type="button" data-photo-edit data-photo-action="rotateLeft">Xoay trái</button>
-							<button type="button" data-photo-edit data-photo-action="rotateRight">Xoay phải</button>
-							<button type="button" data-photo-edit data-photo-action="zoomOut" aria-label="Thu nhỏ ảnh">−</button>
-							<output id="photoClockZoomValue" aria-label="Mức phóng ảnh">100%</output>
-							<button type="button" data-photo-edit data-photo-action="zoomIn" aria-label="Phóng to ảnh">+</button>
-						</div>
-						<div class="photo-tool-row" aria-label="Di chuyển ảnh">
-							<button type="button" data-photo-edit data-photo-action="left" aria-label="Dịch ảnh sang trái">←</button>
-							<button type="button" data-photo-edit data-photo-action="up" aria-label="Dịch ảnh lên">↑</button>
-							<button type="button" data-photo-edit data-photo-action="down" aria-label="Dịch ảnh xuống">↓</button>
-							<button type="button" data-photo-edit data-photo-action="right" aria-label="Dịch ảnh sang phải">→</button>
-							<button type="button" data-photo-edit data-photo-action="center">Căn giữa</button>
+						<div class="edit-bar">
+							<label class="edit-fit">Cách đặt ảnh <select id="photoClockFit"><option value="cover">Phủ kín khung</option><option value="contain">Giữ toàn bộ ảnh</option></select></label>
+							<div class="edit-group" role="group" aria-label="Xoay ảnh"><button type="button" data-photo-edit data-photo-action="rotateLeft" aria-label="Xoay trái" title="Xoay trái"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-ccw"/></svg></button><button type="button" data-photo-edit data-photo-action="rotateRight" aria-label="Xoay phải" title="Xoay phải"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-cw"/></svg></button></div>
+							<div class="edit-group" role="group" aria-label="Thu phóng"><button type="button" data-photo-edit data-photo-action="zoomOut" aria-label="Thu nhỏ ảnh" title="Thu nhỏ ảnh"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-minus"/></svg></button><output id="photoClockZoomValue" aria-label="Mức phóng ảnh">100%</output><button type="button" data-photo-edit data-photo-action="zoomIn" aria-label="Phóng to ảnh" title="Phóng to ảnh"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-plus"/></svg></button></div>
+							<div class="edit-group" role="group" aria-label="Di chuyển ảnh"><button type="button" data-photo-edit data-photo-action="left" aria-label="Dịch ảnh sang trái" title="Dịch ảnh sang trái"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-left"/></svg></button><button type="button" data-photo-edit data-photo-action="up" aria-label="Dịch ảnh lên" title="Dịch ảnh lên"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-up"/></svg></button><button type="button" data-photo-edit data-photo-action="down" aria-label="Dịch ảnh xuống" title="Dịch ảnh xuống"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-down"/></svg></button><button type="button" data-photo-edit data-photo-action="right" aria-label="Dịch ảnh sang phải" title="Dịch ảnh sang phải"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-right"/></svg></button></div>
+							<div class="edit-group"><button type="button" data-photo-edit data-photo-action="center">Căn giữa</button><button type="button" data-photo-edit data-photo-action="reset">Đặt lại</button></div>
 						</div>
 						<details class="photo-adjustments"><summary>Độ sáng và màu sắc</summary>
 							<label for="photoClockBrightness">Độ sáng<input data-photo-edit id="photoClockBrightness" type="range" min="-100" max="100" value="0"></label>
@@ -364,27 +373,26 @@
 							<label for="photoClockRed">Mức nhận màu đỏ<input data-photo-edit id="photoClockRed" type="range" min="80" max="240" value="120"></label>
 							<label for="photoClockBW">Mức đen / trắng<input data-photo-edit id="photoClockBW" type="range" min="50" max="220" value="128"></label>
 						</details>
-						<button type="button" data-photo-edit data-photo-action="reset" class="secondary">Đặt lại chỉnh sửa</button>
 						<p class="dfu-hint">Kéo trực tiếp trên ảnh để đổi vị trí, hoặc dùng các nút mũi tên. Chỉnh ảnh chỉ thay đổi phần xem trước; bấm Lưu mới gửi lên đồng hồ.</p>
 					</div>
 				</div>
-				<button id="photoClockSave" type="button" onclick="PhotoClock.upload()">Lưu ảnh và hiển thị</button>
+				<button id="photoClockSave" class="primary" type="button" onclick="PhotoClock.upload()">Lưu ảnh và hiển thị</button>
 				<button id="photoClockShow" type="button" onclick="PhotoClock.show()">Mở ảnh đã lưu</button>
 				<progress id="photoClockProgress" value="0" max="1" style="display:block;width:100%;margin-top:12px"></progress>
 				<p id="photoClockStatus" role="status">Cài đặt đồng hồ trước, sau đó chọn ảnh. Lưu ảnh mới sẽ thay ảnh đồng hồ đã lưu trước đó.</p>
 				<button type="button" class="secondary" onclick="ConsoleUI.openLog()">Xem nhật ký</button>
 				<fieldset class="album75-panel"><legend>Đồng hồ và ảnh luân phiên</legend><p id="album75-1-limit">Giờ bên trái, ảnh bên phải. Lưu tối đa hai ảnh tùy dung lượng ảnh sau khi nén. Ảnh đồng hồ cũ được giữ ở ô số 1.</p>
-				<label>Ô ảnh <select data-album75 id="album75-1-slot"><option value="0">Ảnh 1</option><option value="2">Ảnh 2</option></select></label>
+				<div class="album75-row"><label>Ô ảnh <select data-album75 id="album75-1-slot"><option value="0">Ảnh 1</option><option value="2">Ảnh 2</option></select></label>
 				<button data-album75 type="button" onclick="Album75.read(1)">Đọc ảnh đã lưu</button><button data-album75 type="button" onclick="Album75.saveCurrent(1)">Lưu ảnh đang chỉnh</button>
-				<button data-album75 type="button" onclick="Album75.remove(1)">Xóa ảnh đã chọn</button>
-				<label>Đổi ảnh sau mỗi <input data-album75 id="album75-1-minutes" type="number" min="1" max="1440" value="30"> phút</label>
-				<button data-album75 type="button" onclick="Album75.choose(1,true)">Bắt đầu luân phiên</button><button data-album75 type="button" onclick="Album75.choose(1,false)">Giữ ảnh đã chọn</button>
-				<progress id="album75-1-progress" max="1" value="0" style="display:block;width:100%"></progress><p id="album75-1-status" role="status">Cập nhật đồng hồ trước khi sử dụng album.</p></fieldset>
+				<button data-album75 type="button" onclick="Album75.remove(1)">Xóa ảnh đã chọn</button></div>
+			<div class="album75-row"><label>Đổi ảnh sau mỗi <input data-album75 id="album75-1-minutes" type="number" min="1" max="1440" value="30"> phút</label>
+				<button data-album75 type="button" onclick="Album75.choose(1,true)">Bắt đầu luân phiên</button><button data-album75 type="button" onclick="Album75.choose(1,false)">Giữ ảnh đã chọn</button></div>
+			<progress id="album75-1-progress" max="1" value="0" style="display:block;width:100%"></progress><p id="album75-1-status" role="status">Cập nhật đồng hồ trước khi sử dụng album.</p></fieldset>
 			</fieldset>
 		</section>
 
 		<section id="season75Workspace" class="section" aria-labelledby="season75Heading">
- <div class="section-heading"><div><p class="section-kicker">TRANH THEO MÙA</p><h2 id="season75Heading">Đồng hồ bốn mùa</h2></div></div>
+ <div class="section-heading"><div><h2 id="season75Heading">Đồng hồ bốn mùa</h2></div></div>
  <p>Giờ lớn, tờ lịch nhỏ và tranh phong cảnh. Chọn một mùa yêu thích, hoặc để tranh tự đổi vào Lập Xuân, Lập Hạ, Lập Thu và Lập Đông.</p>
  <p>Chọn mùa rồi bấm Áp dụng và xem đồng hồ. Web sẽ tự cài tranh lần đầu. Bộ ảnh dùng chung bộ nhớ với album: mỗi mục Truyền ảnh và Đồng hồ+ảnh còn tối đa hai ảnh, tùy dung lượng sau khi nén. Nếu đã có ảnh, hãy kiểm tra bản sao tải về trước khi đồng ý sắp xếp lại.</p>
  <div class="flex-container">
@@ -400,11 +408,11 @@
 <p>Thay riêng một mùa bằng ảnh của bạn; ba mùa còn lại được giữ nguyên. Khung tranh 800 × 280 px (tỉ lệ 20:7), JPG/PNG/WebP tối đa 10 MB. Kéo ảnh để căn chỉnh.</p>
 <div class="external-resource-actions"><label>Mùa cần thay <select id="seasonUploadTarget"><option value="0">Mùa Xuân</option><option value="1">Mùa Hạ</option><option value="2">Mùa Thu</option><option value="3">Mùa Đông</option></select></label><label>Chọn ảnh <input id="seasonUploadFile" type="file" accept="image/jpeg,image/png,image/webp"></label></div>
 <canvas id="seasonUploadPreview" width="800" height="280" style="display:block;width:100%;max-width:800px;border:1px solid #ccd4df" aria-label="Ảnh theo mùa sau khi căn chỉnh"></canvas>
-<div class="season-edit-tools"><button type="button" data-season-edit="cover">Lấp đầy</button><button type="button" data-season-edit="contain">Vừa khung</button><button type="button" data-season-edit="zoomIn">＋</button><button type="button" data-season-edit="zoomOut">−</button><button type="button" data-season-edit="left">←</button><button type="button" data-season-edit="right">→</button><button type="button" data-season-edit="up">↑</button><button type="button" data-season-edit="down">↓</button><button type="button" data-season-edit="rotate">Xoay</button><button type="button" data-season-edit="reset">Đặt lại</button><button id="seasonUploadClear" type="button" onclick="SeasonUpload75.clear()" disabled>Xóa ảnh đã chọn</button></div><div class="external-resource-actions"><button id="seasonUploadSave" type="button" class="primary" onclick="SeasonUpload75.save()">Lưu ảnh cho mùa đã chọn</button><button id="seasonUploadRetry" type="button" class="secondary" onclick="SeasonUpload75.retry()">Thử lưu lại</button><button id="seasonUploadRestore" type="button" class="secondary" onclick="SeasonUpload75.restore()">Khôi phục ảnh có sẵn của mùa này</button><button id="seasonUploadStop" type="button" class="secondary" onclick="SeasonUpload75.stop()">Dừng và ngắt kết nối</button></div>
+<div class="season-edit-tools"><button type="button" data-season-edit="cover">Lấp đầy</button><button type="button" data-season-edit="contain">Vừa khung</button><button type="button" data-season-edit="zoomIn" aria-label="Phóng to"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-plus"/></svg></button><button type="button" data-season-edit="zoomOut" aria-label="Thu nhỏ"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-minus"/></svg></button><button type="button" data-season-edit="left" aria-label="Dịch trái"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-left"/></svg></button><button type="button" data-season-edit="right" aria-label="Dịch phải"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-right"/></svg></button><button type="button" data-season-edit="up" aria-label="Dịch lên"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-up"/></svg></button><button type="button" data-season-edit="down" aria-label="Dịch xuống"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-down"/></svg></button><button type="button" data-season-edit="rotate">Xoay</button><button type="button" data-season-edit="reset">Đặt lại</button><button id="seasonUploadClear" type="button" onclick="SeasonUpload75.clear()" disabled>Xóa ảnh đã chọn</button></div><div class="external-resource-actions"><button id="seasonUploadSave" type="button" class="primary" onclick="SeasonUpload75.save()">Lưu ảnh cho mùa đã chọn</button><button id="seasonUploadRetry" type="button" class="secondary" onclick="SeasonUpload75.retry()">Thử lưu lại</button><button id="seasonUploadRestore" type="button" class="secondary" onclick="SeasonUpload75.restore()">Khôi phục ảnh có sẵn của mùa này</button><button id="seasonUploadStop" type="button" class="secondary" onclick="SeasonUpload75.stop()">Dừng và ngắt kết nối</button></div>
 <progress id="seasonUploadProgress" max="1" value="0" style="width:100%" aria-label="Tiến độ lưu ảnh theo mùa"></progress><p id="seasonUploadStatus" role="status">Cài ảnh bốn mùa trước khi thay ảnh riêng.</p></details>
 </section>
 <section id="art75Workspace" class="section" aria-labelledby="art75Heading">
- <div class="section-heading"><div><p class="section-kicker">TRANH CỦA BẠN</p><h2 id="art75Heading">Đồng hồ tranh</h2></div></div>
+ <div class="section-heading"><div><h2 id="art75Heading">Đồng hồ tranh</h2></div></div>
  <p class="section-note">Chọn một tranh đen trắng trong kho, rồi bấm Lưu tranh và hiển thị. Đồng hồ lưu một tranh đang dùng; lưu tranh khác sẽ thay bức trước đó. Giờ và lịch bên phải vẫn tự cập nhật.</p>
  <div class="flex-container"><button id="art75Previous" type="button" class="secondary" onclick="ArtClock75.previous()">Trang trước</button><output id="art75Page" aria-live="polite">Trang 1</output><button id="art75Next" type="button" class="secondary" onclick="ArtClock75.next()">Trang sau</button></div>
  <div id="art75Gallery" class="art75-gallery" role="group" aria-label="Kho tranh"></div>
@@ -413,7 +421,7 @@
   <p class="field-hint">Chọn ảnh JPG, PNG hoặc WebP, tối đa 10 MB. Nên dùng ảnh ngang 480 × 208 px, hoặc 960 × 416 px, cùng tỷ lệ khoảng 2,31:1. Ảnh có kích thước khác vẫn dùng được; chọn Giữ toàn bộ ảnh hoặc Phủ kín khung để căn lại. Ảnh tự chuyển sang đen trắng. Lưu ảnh này sẽ thay tranh đang dùng trên đồng hồ.</p>
   <label for="art75UploadFile">Ảnh của bạn</label><input id="art75UploadFile" type="file" accept="image/jpeg,image/png,image/webp">
   <canvas id="art75UploadPreview" width="480" height="208" aria-label="Xem trước ảnh riêng đen trắng, 480 × 208"></canvas>
-<div class="season-edit-tools" aria-label="Căn chỉnh tranh"><button type="button" data-art-edit="cover" aria-label="Lấp đầy khung" disabled>Lấp đầy</button><button type="button" data-art-edit="contain" aria-label="Giữ toàn bộ ảnh" disabled>Vừa khung</button><button type="button" data-art-edit="zoomIn" aria-label="Phóng to" disabled>＋</button><button type="button" data-art-edit="zoomOut" aria-label="Thu nhỏ" disabled>−</button><button type="button" data-art-edit="left" aria-label="Dịch sang trái" disabled>←</button><button type="button" data-art-edit="right" aria-label="Dịch sang phải" disabled>→</button><button type="button" data-art-edit="up" aria-label="Dịch lên" disabled>↑</button><button type="button" data-art-edit="down" aria-label="Dịch xuống" disabled>↓</button><button type="button" data-art-edit="rotate" aria-label="Xoay ảnh 90 độ" disabled>Xoay</button><button type="button" data-art-edit="reset" aria-label="Đặt lại căn chỉnh" disabled>Đặt lại</button><button id="art75UploadClear" type="button" onclick="ArtUpload75.clear()" disabled>Xóa ảnh đã chọn</button></div><p class="field-hint">Kéo trực tiếp trên ảnh để đổi vị trí. Căn chỉnh chỉ thay đổi hình xem trước; bấm Lưu ảnh riêng và hiển thị mới gửi lên đồng hồ.</p>
+<div class="season-edit-tools" aria-label="Căn chỉnh tranh"><button type="button" data-art-edit="cover" aria-label="Lấp đầy khung" disabled>Lấp đầy</button><button type="button" data-art-edit="contain" aria-label="Giữ toàn bộ ảnh" disabled>Vừa khung</button><button type="button" data-art-edit="zoomIn" aria-label="Phóng to" disabled><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-plus"/></svg></button><button type="button" data-art-edit="zoomOut" aria-label="Thu nhỏ" disabled><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-minus"/></svg></button><button type="button" data-art-edit="left" aria-label="Dịch sang trái" disabled><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-left"/></svg></button><button type="button" data-art-edit="right" aria-label="Dịch sang phải" disabled><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-right"/></svg></button><button type="button" data-art-edit="up" aria-label="Dịch lên" disabled><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-up"/></svg></button><button type="button" data-art-edit="down" aria-label="Dịch xuống" disabled><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#ic-down"/></svg></button><button type="button" data-art-edit="rotate" aria-label="Xoay ảnh 90 độ" disabled>Xoay</button><button type="button" data-art-edit="reset" aria-label="Đặt lại căn chỉnh" disabled>Đặt lại</button><button id="art75UploadClear" type="button" onclick="ArtUpload75.clear()" disabled>Xóa ảnh đã chọn</button></div><p class="field-hint">Kéo trực tiếp trên ảnh để đổi vị trí. Căn chỉnh chỉ thay đổi hình xem trước; bấm Lưu ảnh riêng và hiển thị mới gửi lên đồng hồ.</p>
   <div class="flex-container"><select id="art75UploadFit" aria-label="Cách đặt ảnh" hidden disabled><option value="contain">Giữ toàn bộ ảnh</option><option value="cover">Phủ kín khung</option></select><button id="art75UploadSave" type="button" onclick="ArtUpload75.save()" disabled>Lưu ảnh riêng và hiển thị</button></div>
   <p id="art75UploadStatus" class="field-hint" role="status" aria-live="polite">Khung tranh 480 × 208. Ảnh được xử lý ngay trong trình duyệt, rồi gửi đến đồng hồ khi bạn bấm lưu.</p>
  </fieldset>
@@ -422,7 +430,7 @@
  <p id="art75Status" role="status" aria-live="polite">Chọn tranh để xem trước. Kết nối đồng hồ để lưu tranh hoặc vị trí.</p><button id="art75Stop" class="secondary" type="button" onclick="ArtClock75.stop()" disabled>Dừng và ngắt kết nối</button>
  </section>
  <section id="quote75Workspace" class="section" aria-labelledby="quote75Heading">
-			<div class="section-heading"><div><p class="section-kicker">MỖI NGÀY MỘT CÂU</p><h2 id="quote75Heading">Danh ngôn mỗi ngày</h2></div></div>
+			<div class="section-heading"><div><h2 id="quote75Heading">Danh ngôn mỗi ngày</h2></div></div>
 			<p class="section-note">Xem giờ cùng lịch xé và một câu danh ngôn tự đổi mỗi ngày. Có sẵn 100 câu; bạn cũng có thể lưu tối đa 50 câu của mình.</p>
 			<fieldset><legend>Địa điểm hiển thị</legend><label for="quote75Place">Địa điểm</label><input id="quote75Place" data-place75 type="text" maxlength="20" placeholder="Ví dụ: Hà Nội"><p class="section-note">Tối đa 20 ký tự có dấu. Để trống nếu không muốn hiện tên địa điểm. Nhiệt độ bên cạnh được đo tại đồng hồ.</p><div class="flex-group"><button type="button" data-place75 onclick="Quote75.saveLocation()">Lưu địa điểm</button><button type="button" data-place75 class="secondary" onclick="Quote75.loadLocation()">Đọc địa điểm đã lưu</button></div></fieldset>
 			<div class="flex-group"><label for="quote75Source">Nguồn danh ngôn</label><select id="quote75Source" data-quote75><option value="0">100 câu có sẵn</option><option value="1">Câu riêng của tôi</option><option value="2" disabled>Cả hai nguồn</option></select><button data-quote75 type="button" onclick="Quote75.apply()">Áp dụng</button></div>
@@ -436,7 +444,7 @@
 			<button id="quote75Stop" type="button" class="secondary" onclick="Quote75.stop()" disabled>Dừng và ngắt kết nối</button>
 		</section>
 		<section id="todoWorkspace" class="section" aria-labelledby="todoCalendarHeading">
-			<div class="section-heading"><div><p class="section-kicker">CÔNG VIỆC</p><h2 id="todoCalendarHeading">Việc cần làm</h2></div><span id="todoCalendarCount" class="device-badge">0 / 32</span></div>
+			<div class="section-heading"><div><h2 id="todoCalendarHeading">Việc cần làm</h2></div><span id="todoCalendarCount" class="device-badge">0 / 32</span></div>
 			<p class="section-note">Thêm công việc, đặt giờ bắt đầu và hạn chót rồi lưu vào đồng hồ. Bạn có thể xem công việc cùng lịch hoặc dùng toàn màn hình. </p>
 			<div class="todo-calendar-workbench">
 				<div class="todo-calendar-editor">
@@ -477,7 +485,7 @@
 			<p id="todoCalendarStatus" class="field-hint" role="status" aria-live="polite">Danh sách đang sửa được giữ trên trình duyệt này. Đọc từ đồng hồ hoặc nhập bản sao sẽ thay danh sách đang sửa; chỉ bấm Lưu mới cập nhật đồng hồ. </p>
 		</section>
 		<section id="calendarWorkspace" class="section" aria-labelledby="calendarHeading">
-			<div class="section-heading"><div><p class="section-kicker">NGÀY QUAN TRỌNG</p><h2 id="calendarHeading">Đánh dấu ngày</h2></div><span id="calendarAnnotationCount" class="device-badge">0 / 64</span></div>
+			<div class="section-heading"><div><h2 id="calendarHeading">Đánh dấu ngày</h2></div><span id="calendarAnnotationCount" class="device-badge">0 / 64</span></div>
 			<p class="section-note">Dùng chấm đỏ nhắc ngày quan trọng, hoặc thêm nhãn ngắn. Chỉnh sửa ở đây trước, rồi lưu vào lịch thiết bị. </p>
 			<div class="annotation-workbench">
 				<div class="annotation-editor">
@@ -509,7 +517,7 @@
 			<details class="help-details annotation-rules"><summary>Quy tắc hiển thị nhãn</summary><ul><li>Viết tên ngắn gọn để dễ đọc trong ô lịch. Bộ đếm bên cạnh giúp kiểm tra độ dài trước khi lưu. </li><li>Nhãn dưới ngày thay dòng âm lịch hoặc ngày lễ và hiện chấm đỏ. </li><li>Nhãn phía trên nằm trong ô ngày, giữ dòng ngày lễ và âm lịch; để trống chỉ hiện chấm đỏ. </li><li>Ngày hiện tại có nền đỏ phía dưới: nên dùng chữ trắng hoặc đen. Chữ trắng trên nền trắng có thể khó nhìn. </li></ul><p class="dfu-hint">Danh sách tự đọc sau khi kết nối. Có thể lưu tối đa 64 ngày; tên quá dài sẽ được rút gọn để vừa ô lịch. </p></details>
 		</section>
 		<section id="countdownWorkspace" class="section" aria-labelledby="countdownHeading">
-			<div class="section-heading"><div><p class="section-kicker">NGÀY MONG ĐỢI</p><h2 id="countdownHeading">Đồng hồ đếm ngược</h2></div></div>
+			<div class="section-heading"><div><h2 id="countdownHeading">Đồng hồ đếm ngược</h2></div></div>
 			<div class="countdown-settings">
 				<p>Chọn ngày kết thúc và tên sự kiện, rồi bấm Lưu và bật đếm ngược. Đồng hồ tự cập nhật số ngày còn lại; khi đến hạn sẽ hiện 0 ngày.</p>
 				<label>Ngày kết thúc <input id="countdown75Date" type="date" min="2000-01-01" max="2099-12-31" value="2027-01-01"></label>
@@ -521,7 +529,7 @@
 			</div>
 		</section>
 		<section id="externalResources" class="section">
-			<div class="section-heading"><div><p class="section-kicker">CÀI ĐẶT</p><h2>Cài đặt đồng hồ</h2></div><span class="device-badge">Đồng hồ 7.5</span></div>
+			<div class="section-heading"><div><h2>Cài đặt đồng hồ</h2></div><span class="device-badge">Đồng hồ 7.5</span></div>
 			<p class="section-note">Kết nối đồng hồ, chọn kiểu chữ rồi bấm Cài đặt đồng hồ. Dữ liệu cần thiết đã có sẵn, bạn không cần chọn tệp riêng.</p>
 			<div class="external-resource-actions">
 				<label for="resourceVietnameseFamily">Kiểu chữ</label>
@@ -653,7 +661,7 @@
 	<script src="../../clock-image-processing.js?v=v62.20"></script>
 	<script src="js/photo_editor.js?v=540-annotation14"></script>
 	<script src="js/photo_clock.js?v=559"></script>
-	<script type="text/javascript" src="js/console_ui.js?v=540-annotation14"></script>
+	<script type="text/javascript" src="js/console_ui.js?v=641"></script>
 	<script src="js/image_transfer_ui.js?v=540-annotation14"></script>
 	<script type="text/javascript" src="js/main.js?v=559"></script>
 	<script src="js/image75_editor.js?v=540-annotation14"></script>

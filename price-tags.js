@@ -365,7 +365,7 @@ function refresh(){
  const t=target(),lang=root.EpdWebsiteI18n?.current()||'vi',state=(t||'')+'|'+!!active+'|'+occupied();
  if(t&&$('price-size').value!==t){$('price-size').value=t;scheduleRender();}
  $('price-size').disabled=!!active||!!t;
- text($('price-device'),tr(t?'Đã nhận diện màn:':'Kết nối màn 2.13 hoặc 2.9 ở mục Cài đặt để gửi thẻ giá.')+(t?' '+(t==='213'?'2.13 inch':'2.9 inch'):''));
+ text($('price-device'),tr(t?'Đã nhận diện màn:':'Kết nối màn 2.13 hoặc 2.9 để gửi thẻ giá.')+(t?' '+(t==='213'?'2.13 inch':'2.9 inch'):''));
  $('price-send').disabled=!!active||!t||occupied()||!!$('price-fit').textContent;
  if(state!==lastState||lang!==lastLang){lastState=state;lastLang=lang;updateForm();say(statusKey,statusTail);refreshLibrary();}
 }
@@ -444,7 +444,7 @@ async function plane(token,bytes,black,start,end){
  }
 }
 async function send(){
- if(active)return;const size=target();if(!size){say('Kết nối màn 2.13 hoặc 2.9 ở mục Cài đặt để gửi thẻ giá.');return;}
+ if(active)return;const size=target();if(!size){say('Kết nối màn 2.13 hoặc 2.9 để gửi thẻ giá.');return;}
  if(occupied()){say('Đồng hồ đang xử lý. Chờ hoàn tất rồi gửi thẻ giá.');return;}
  try{render($('price-preview'),draft(),size);}catch(e){say('Chưa hoàn tất:',tr(e.message));return;}
  const canvas=document.createElement('canvas'),g=SIZES[size];canvas.width=g.width;canvas.height=g.transportHeight;

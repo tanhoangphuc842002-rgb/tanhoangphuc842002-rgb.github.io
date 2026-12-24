@@ -290,7 +290,7 @@ window.EpdWebsiteEnglish=Object.assign(window.EpdWebsiteEnglish||{},{
   "Thẻ giá": "Price tags",
   "Thẻ giá sản phẩm": "Product price tags",
   "Chọn mẫu, nhập thông tin rồi gửi thẻ giá lên thiết bị.": "Choose a template, enter the product details and send the price tag to your device.",
-  "Kết nối màn 2.13 hoặc 2.9 ở mục Cài đặt để gửi thẻ giá.": "Connect a 2.13 or 2.9 inch display in Settings to send a price tag.",
+  "Kết nối màn 2.13 hoặc 2.9 để gửi thẻ giá.": "Connect a 2.13 or 2.9 inch display to send a price tag.",
   "Đã nhận diện màn:": "Display detected:",
   "Mẫu thẻ giá": "Price tag templates",
   "Mẫu thẻ giá cơ bản": "Basic price tag template",
