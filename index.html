@@ -4586,7 +4586,7 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
             const bwThreshold = parseInt(document.getElementById('clock-image-bw-threshold').value, 10) || 128;
             const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
             imageData.data.set(window.EpdClockImageProcessing.process(imageData.data, canvas.width, canvas.height,
-                {brightness, contrast:contrastValue, redThreshold, bwThreshold}, applyAdjustments && !window.ArtClock?.stacked?.(), applyAdjustments));
+                {brightness, contrast:contrastValue, redThreshold, bwThreshold}, applyAdjustments && !clockImageOriginal?.fullFrame, applyAdjustments));
             ctx.putImageData(imageData, 0, 0);
         }
 
