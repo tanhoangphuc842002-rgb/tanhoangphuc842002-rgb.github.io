@@ -146,7 +146,7 @@
           try {
             const answer = new Promise((resolve, reject) => {
               this.pending = { op, token: packet[2], resolve: reply => { acknowledged = reply; resolve(reply); }, reject };
-              timer = setTimeout(() => reject(new Error('资源请求超时')), this.timeout);
+              timer = setTimeout(() => reject(Object.assign(new Error('资源请求超时'),{resourceTimeout:true})), this.timeout);
             });
             const written = Promise.resolve().then(() => this.write(packet)).catch(error => {
               // RUN_OFFLINE may disconnect GATT after its successful application ACK.

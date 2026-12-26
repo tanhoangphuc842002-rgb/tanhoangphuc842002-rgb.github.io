@@ -402,14 +402,25 @@
     return { status, partitions: null };
   }
 
-  async function refresh(parent = null) { return task(refreshOperation, parent); }
-  async function refreshOperation() {
+  async function refresh(parent = null) { return task(() => refreshOperation(parent), parent); }
+  async function refreshOperation(parent) {
     if (running) return;
     const session = client;
     deviceSnapshot = null;
     renderUsage(); renderVersions();
     running = true; controls();
-    try { await readStatus(false, session); }
+    try {
+      try { await readStatus(false, session); }
+      catch (e) {
+        if (!parent || !e.resourceTimeout || !session || session.closed || session!==client) throw e;
+        report('Đồng hồ chưa trả lời. Đợi 3 giây rồi đọc lại tài nguyên.');
+        await new Promise(resolve=>setTimeout(resolve,3000));
+        ensureCurrent(session);
+        if (session.closed) throw e;
+        await readStatus(false, session);
+
+      }
+    }
     catch (error) {
       if (client === session) {
         deviceSnapshot = { source: 'device', partitions: [], modules: new Map(), message: `读取失败：${error.message}，资源占用与版本未确认。` };

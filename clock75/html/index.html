@@ -140,7 +140,7 @@
 <p id="digital75Status" class="photo-quick-status" role="status" aria-live="polite"></p>
 <details class="photo-editor-link" id="dashboardPhoto75">
  <summary>Thay ảnh góc trên bên trái</summary>
- <p class="field-hint">Mở trên đồng hồ dùng v5.53 đến v5.59. Ảnh tự chọn hiển thị cố định. Ảnh mặc định đổi trời theo giờ.</p>
+ <p class="field-hint">Mở trên đồng hồ dùng v5.53 đến v5.64. Ảnh tự chọn hiển thị cố định. Ảnh mặc định đổi trời theo giờ.</p>
  <label for="dashboardPhotoFile">Chọn ảnh</label>
  <input id="dashboardPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" data-dashboard-photo disabled>
  <canvas id="dashboardPhotoPreview" width="264" height="138" style="width:100%;max-width:528px;border:1px solid #ccd4df" aria-label="Ảnh góc Đồng hồ chung sau khi căn chỉnh"></canvas>
@@ -546,7 +546,7 @@
                 <p id="sleep75Compatibility" class="section-note" hidden>Đồng hồ này cần cập nhật phần mềm để dùng hẹn giờ ngủ tại đây. Với dòng 7.5 đời cũ, dùng mục hẹn giờ ở trang chính.</p>
                 <p class="section-note">Hẹn giờ được lưu trong đồng hồ, không cần mở web mỗi ngày. Sau khi tháo pin, kết nối và đồng bộ giờ để lịch tiếp tục chạy đúng.</p>
             </div>
-			<div id="software75Panel" class="resource-panel"><h3>Cập nhật phần mềm</h3><p>Để cập nhật, dùng Chrome hoặc Edge trên máy tính có Bluetooth, hoặc Chrome trên Android. Bluefy trên iPhone chỉ dùng để kết nối và điều khiển đồng hồ.</p><p>Kiểm tra bản mới, sau đó bấm Bắt đầu cập nhật. Khi đồng hồ chuyển sang chế độ cập nhật, chọn DfuTarg nếu trình duyệt yêu cầu.</p><div class="external-resource-actions"><button id="software75Check" type="button" class="primary" onclick="Software75.prepare()">Kiểm tra bản cập nhật</button><label class="secondary">Chọn tệp OTA riêng<input id="dfu-file" type="file" accept=".zip"></label></div><p id="software75Status" role="status">Kết nối đồng hồ để kiểm tra bản cập nhật.</p><p id="dfu-package-info">Chưa chọn gói cập nhật.</p><div class="external-resource-actions"><button id="dfu-start-button" type="button" class="primary" disabled>Bắt đầu cập nhật</button><button id="dfu-new-device-button" type="button" class="secondary" disabled>Chọn lại thiết bị</button><button id="dfu-clear-log-button" type="button" class="secondary">Xóa nhật ký cập nhật</button></div><progress id="dfu-progress" max="100" value="0" style="width:100%" aria-label="Tiến độ cập nhật phần mềm"></progress><p id="dfu-status" role="status"></p><details class="help-details"><summary>Nhật ký cập nhật</summary><textarea id="dfu-log" rows="8" readonly style="width:100%" aria-label="Nhật ký cập nhật"></textarea></details></div><details class="help-details"><summary>Sao lưu và hỗ trợ</summary>
+			<div id="software75Panel" class="resource-panel"><h3>Cập nhật phần mềm</h3><p>Để cập nhật, dùng Chrome hoặc Edge trên máy tính có Bluetooth, hoặc Chrome trên Android. Bluefy trên iPhone chỉ dùng để kết nối và điều khiển đồng hồ.</p><p>Kiểm tra bản mới, sau đó bấm Bắt đầu cập nhật. Khi đồng hồ chuyển sang chế độ cập nhật, bấm Tiếp tục và chọn DfuTarg. Nếu bị ngắt, giữ nguyên tệp rồi bấm Khôi phục cập nhật bị gián đoạn. Nếu đã đóng trang, hãy chọn lại đúng tệp trước khi khôi phục.</p><div class="external-resource-actions"><button id="software75Check" type="button" class="primary" onclick="Software75.prepare()">Kiểm tra bản cập nhật</button><label class="secondary">Chọn tệp OTA riêng<input id="dfu-file" type="file" accept=".zip"></label></div><p id="software75Status" role="status">Kết nối đồng hồ để kiểm tra bản cập nhật.</p><p id="dfu-package-info">Chưa chọn gói cập nhật.</p><div class="external-resource-actions"><button id="dfu-start-button" type="button" class="primary" disabled>Bắt đầu cập nhật</button><button id="resume75" type="button" class="secondary" disabled>Khôi phục cập nhật bị gián đoạn</button><button id="dfu-new-device-button" type="button" class="secondary" disabled>Chọn lại thiết bị</button><button id="dfu-clear-log-button" type="button" class="secondary">Xóa nhật ký cập nhật</button></div><progress id="dfu-progress" max="100" value="0" style="width:100%" aria-label="Tiến độ cập nhật phần mềm"></progress><p id="dfu-status" role="status"></p><details class="help-details"><summary>Nhật ký cập nhật</summary><textarea id="dfu-log" rows="8" readonly style="width:100%" aria-label="Nhật ký cập nhật"></textarea></details></div><details class="help-details"><summary>Sao lưu và hỗ trợ</summary>
 			<div class="external-resource-actions">
 				<label for="externalResourceFolder" class="external-resource-picker debug">Chọn thư mục dữ liệu<input id="externalResourceFolder" class="picker-input" type="file" accept=".ers" multiple webkitdirectory directory aria-label="Chọn thư mục dữ liệu "></label>
 				<button id="art75Report" data-art75 type="button" class="secondary" onclick="ArtClock75.downloadReport()" disabled>Tải tệp kiểm tra font</button>
@@ -637,7 +637,7 @@
 	<script type="text/javascript" src="js/crop.js?v=540-annotation14"></script>
 	<script type="text/javascript" src="js/ble_transfer.js?v=540-annotation14"></script>
 	<script type="text/javascript" src="js/calendar_annotations.js?v=540-annotation14"></script>
-	<script type="text/javascript" src="js/resource_store.js?v=540-annotation14"></script>
+	<script type="text/javascript" src="js/resource_store.js?v=63.34"></script>
 	<script src="js/resource_archive.js?v=540-annotation14"></script>
 	<script type="text/javascript" src="js/resource_builder.js?v=559"></script>
 	<script src="js/font_builder.js?v=540-annotation14"></script>
@@ -645,30 +645,30 @@
 	<script src="js/font_sync.js?v=559"></script>
 	<script src="js/todo_sync.js?v=540-annotation14"></script>
 	<script src="resources/bundled-projects.js?v=540-annotation14"></script>
-	<script type="text/javascript" src="js/resource_installer.js?v=540-annotation14"></script>
+	<script type="text/javascript" src="js/resource_installer.js?v=63.34"></script>
 	<script src="js/todo_calendar.js?v=540-annotation14"></script>
 	<script type="text/javascript" src="js/resource_editor.js?v=540-annotation14"></script>
-	<script src="js/clock_setup.js?v=559"></script>
+	<script src="js/clock_setup.js?v=63.34"></script>
 	<script src="js/countdown75.js?v=540-annotation14"></script>
 	<script src="../../clock-image-processing.js?v=v62.20"></script>
 	<script src="js/photo_editor.js?v=540-annotation14"></script>
-	<script src="js/photo_clock.js?v=559"></script>
+	<script src="js/photo_clock.js?v=63.34"></script>
 	<script type="text/javascript" src="js/console_ui.js?v=540-annotation14"></script>
 	<script src="js/image_transfer_ui.js?v=540-annotation14"></script>
-	<script type="text/javascript" src="js/main.js?v=559"></script>
+	<script type="text/javascript" src="js/main.js?v=63.34"></script>
 	<script src="js/image75_editor.js?v=540-annotation14"></script>
 	<script src="js/photo_codec75.js?v=540-annotation14"></script>
-	<script src="js/album75.js?v=559"></script>
-	<script src="js/year_calendar75.js?v=559"></script>
-<script src="js/quote75.js?v=559"></script>
+	<script src="js/album75.js?v=63.34"></script>
+	<script src="js/year_calendar75.js?v=63.34"></script>
+<script src="js/quote75.js?v=63.34"></script>
 <script src="resources/art-landscape-data.js?v=v62.20"></script>
 <script src="resources/art-gallery-data.js?v=v62.20"></script>
-<script src="js/art_clock75.js?v=559"></script>
+<script src="js/art_clock75.js?v=63.34"></script>
  <script src="js/art_upload75.js?v=540-annotation14"></script>
 <script src="resources/season-data.js?v=552-tranh-bon-mua"></script>
-<script src="js/season75.js?v=559"></script><script src="js/season_upload75.js?v=540-annotation14"></script><script src="js/annotation_layout75.js?v=540-annotation14"></script>
-<script src="js/dashboard_photo75.js?v=559-chinh-anh-2"></script>
-<script src="js/rounded_clock75.js?v=559"></script>
-<script src="../../jszip.min.js?v=v62.20"></script><script src="../../crc32.min.js?v=v62.20"></script><script src="../../secure-dfu.js?v=v62.20"></script><script src="../../secure-dfu-package.js?v=v62.20"></script><script src="../../ota-verifier.js?v=v62.20"></script><script src="../../ota-dual-update.js?v=v63.12"></script><script src="../../ota-original75.js?v=559"></script><script src="js/software75.js?v=559"></script></body>
+<script src="js/season75.js?v=63.34"></script><script src="js/season_upload75.js?v=540-annotation14"></script><script src="js/annotation_layout75.js?v=540-annotation14"></script>
+<script src="js/dashboard_photo75.js?v=63.34"></script>
+<script src="js/rounded_clock75.js?v=63.34"></script>
+<script src="../../jszip.min.js?v=v62.20"></script><script src="../../crc32.min.js?v=v62.20"></script><script src="../../secure-dfu.js?v=v62.20"></script><script src="../../secure-dfu-package.js?v=v62.20"></script><script src="../../ota-verifier.js?v=v62.20"></script><script src="js/update75.js?v=63.34"></script><script src="../../ota-original75.js?v=63.34"></script><script src="js/software75.js?v=63.34"></script></body>
 
 </html>

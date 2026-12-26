@@ -173,7 +173,7 @@
   brightness:$('dashboardPhotoBrightness'),
   contrast:$('dashboardPhotoContrast')
  };
- const supported=()=>typeof appVersion!=='undefined'&&[0x6f,0x70,0x71,0x72,0x73,0x74,0x75].includes(appVersion)&&
+ const supported=()=>typeof appVersion!=='undefined'&&[0x6f,0x70,0x71,0x72,0x73,0x74,0x75,0x76,0x77,0x78,0x79,0x7a].includes(appVersion)&&
                      typeof gattServer!=='undefined'&&!!gattServer?.connected;
  let image=null, state=editor.defaults(), pixels=null, busy=false, preparing=false, forced=false, generation=0;
  const message=s=>{$('dashboardPhotoStatus').textContent=s;};
