@@ -1,7 +1,7 @@
 <!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lịch Việt · 3.98</title>
 <style>
 *{box-sizing:border-box}#tasks input:checked+input{color:#a62323;text-decoration:line-through}body{margin:0;background:#f6f4ee;color:#1f2926;font:16px/1.5 system-ui}main{max-width:860px;padding:18px;margin:auto}header,section{padding:22px;border-radius:18px;background:white;margin:16px 0}header{background:#173831;color:white;border-bottom:6px solid #efbb42}h1,h2,p{margin:0 0 12px}h2{font-size:21px}button,select,input,textarea{font:inherit;max-width:100%;padding:10px;border-radius:9px;border:1px solid #bbc9c5;margin:5px 0}button{background:#145e50;color:white;border:0;font-weight:600;cursor:pointer;padding:12px 16px}button:disabled{opacity:.48;cursor:default}header button{background:#ffcf62;color:#172e28}label,small{display:block}small{color:#556660}textarea,canvas{width:100%}canvas{border:1px solid #ccc;display:block;margin:16px auto}#msg{position:sticky;top:0;background:#fff4cc;padding:12px;border-radius:9px;z-index:2;overflow-wrap:anywhere}#slots label{display:inline-block;padding:6px}input[type=checkbox]{width:17px;height:17px;vertical-align:middle}input[type=text]{width:100%}section{box-shadow:0 2px 7px #15352b0b}summary{cursor:pointer}progress{width:100%}
-.inkBtns{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0}.inkBtns button{padding:9px 11px}.inkBtns [aria-pressed=true]{background:#145e50;color:white}#dither,#art_dither{max-width:100%}#weekBox{margin-top:10px}.deepBox{margin:12px 0;padding:10px 14px;border-left:3px solid #a0382a;background:#faf5ec;border-radius:6px}.deepBox label{cursor:pointer;font-weight:700;margin:0}.deepBox small{display:block;margin:4px 0 0}.deepBox input{width:18px;height:18px;vertical-align:middle;accent-color:#9b332b}.inkBtns button.wash{background:#8e3026;color:white}.inkBtns button.wash:focus-visible{outline:3px solid #e5a714}</style><main>
+.inkBtns{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0}.inkBtns button{padding:9px 11px}.inkBtns [aria-pressed=true]{background:#145e50;color:white}#dither,#art_dither{max-width:100%}#weekBox{margin-top:10px}.deepBox{margin:12px 0;padding:10px 14px;border-left:3px solid #a0382a;background:#faf5ec;border-radius:6px}.deepBox label{cursor:pointer;font-weight:700;margin:0}.deepBox small{display:block;margin:4px 0 0}.deepBox input{width:18px;height:18px;vertical-align:middle;accent-color:#9b332b}</style><main>
 <header><a id="home398" style="color:white;display:inline-block;margin:0 0 12px" href="../index.html?v=63.35">← Trang chính</a><h1>Lịch Việt</h1><p>3.98 inch · Bốn màu · Web v63.35</p><button id="link">Kết nối thiết bị</button> <button id="again" disabled>Kết nối lại</button> <span id="device"></span></header>
 <div id="msg" role="status">Chọn tên LICH398_ có bốn ký tự trùng với màn hình.</div>
 <details id="journal" style="background:white;border-radius:14px;padding:14px;margin-top:14px">
@@ -13,7 +13,6 @@
 <h2>Cập nhật phần mềm</h2>
 <button id="otaCheck">Kiểm tra phần mềm</button>
 <p>Bản <strong>v0.11</strong> đã có sẵn. Kết nối lịch và bấm <strong>Kiểm tra phần mềm</strong> để cập nhật trực tiếp.</p>
-<p><a id="otaDownload" style="color:#15584a;font-weight:600" href="updates/LICH398-A1-202511-v0.11-OTA.zip" download>Tải tệp OTA v0.11 (.zip)</a> · Giữ nguyên tệp nếu muốn chọn thủ công.</p>
 <label>Chọn tệp OTA từ máy<input style="display:block;width:100%;min-width:0" id="otaZip" type="file" accept=".zip"></label>
 <button id="otaDefault" style="background:#edf4f1;color:#164e41">Dùng bản có sẵn</button>
 <p id="otaState" role="status">Kết nối lịch để kiểm tra phiên bản.</p>
@@ -60,7 +59,7 @@
 <fieldset hidden id="artTools" style="min-width:0;border:0;padding:0">
 <button id="artBack">Xoay trái</button> <button id="artFit">Vừa ảnh</button> <button id="artFill">Đầy khung</button>
 <div class="tools inkBtns"><button id="art_mirrorX" aria-pressed="false">Lật ngang</button><button id="art_mirrorY" aria-pressed="false">Lật dọc</button></div>
-<div class="tools inkBtns"><strong>Chỉnh nhanh</strong><button id="art_portraitPreset">Chân dung</button><button id="art_landPreset">Phong cảnh</button><button id="art_washPreset" class="wash">Thủy mặc</button><button id="art_textPreset">Văn bản</button></div>
+<div class="tools inkBtns"><strong>Chỉnh nhanh</strong><button id="art_portraitPreset">Chân dung</button><button id="art_landPreset">Phong cảnh</button><button id="art_washPreset">Thủy mặc</button><button id="art_textPreset">Văn bản</button></div>
 <label>Màu ảnh <select id="art_colors"><option value="4">Đen, trắng, đỏ, vàng</option><option value="3">Đen, trắng, đỏ</option><option value="2">Đen trắng</option></select></label>
 <div class="deepBox"><label><input type="checkbox" id="art_deepInk"> Màu đậm</label><small>Tăng độ sâu của nét đen và làm nổi màu đỏ. Có thể kết hợp với mọi kiểu hạt.</small></div>
 <label>Hiệu ứng hạt <select id="art_dither"></select></label>
@@ -95,7 +94,7 @@
 <div class="tools"><button id="undo">↶ Hoàn tác</button><button id="redo">↷ Làm lại</button><button id="erase">Xóa nét vẽ</button><button id="download">Lưu ảnh về máy</button></div>
 <details open><summary>Điều chỉnh màu và hiệu ứng hạt</summary>
 <div class="tools inkBtns"><button id="mirrorX" aria-pressed="false">Lật ngang</button><button id="mirrorY" aria-pressed="false">Lật dọc</button></div>
-<div class="tools inkBtns"><strong>Chỉnh nhanh</strong><button id="portraitPreset">Chân dung</button><button id="landPreset">Phong cảnh</button><button id="washPreset" class="wash">Thủy mặc</button><button id="textPreset">Văn bản</button></div>
+<div class="tools inkBtns"><strong>Chỉnh nhanh</strong><button id="portraitPreset">Chân dung</button><button id="landPreset">Phong cảnh</button><button id="washPreset">Thủy mặc</button><button id="textPreset">Văn bản</button></div>
 <label>Màu ảnh <select id="colors"><option value="4">Đen, trắng, đỏ, vàng</option><option value="3">Đen, trắng, đỏ</option><option value="2">Đen trắng</option></select></label>
 <div class="deepBox"><label><input type="checkbox" id="deepInk"> Màu đậm</label><small>Tăng độ sâu của nét đen và làm nổi màu đỏ. Có thể kết hợp với mọi kiểu hạt.</small></div>
 <label>Hiệu ứng hạt <select id="dither"><option value="ostromoukhov">Thích ứng · Ostromoukhov</option><option value="linearLightSierra">Linear Light Sierra</option><option value="fs" selected>Mịn · Floyd–Steinberg</option><option value="hybrid">Giữ nét · Hybrid</option><option value="sierra">Nhẹ · Sierra Lite</option><option value="two">Mềm · Two-Row Sierra</option><option value="burkes">Cân bằng · Burkes</option><option value="atkinson">Chấm nhẹ · Atkinson</option><option value="bayer">Chấm đều · Bayer</option><option value="blueNoise">Nhiễu xanh · Blue Noise</option><option value="riemersma">Riemersma · Hilbert</option><option value="diagonal">Vân chéo 45°</option><option value="stucki">Chi tiết · Stucki</option><option value="jarvis">Chuyển sắc · Jarvis</option><option value="none">Không tạo hạt</option></select></label>
@@ -5845,10 +5844,5 @@ act('cardSave',async()=>{
 form()
 })();
 
-;if(typeof URL.createObjectURL==='function'){
- const link=$('otaDownload')
- link.download="LICH398-A1-202511-v0.11-OTA.zip"
- link.href=URL.createObjectURL(new Blob([otaZipBytes],{type:'application/zip'}))
-}
 ;$('home398').onclick=e=>{if(active){e.preventDefault();msg('Hãy đợi thao tác hoàn tất trước khi về trang chính.')}}
 </script></html>
