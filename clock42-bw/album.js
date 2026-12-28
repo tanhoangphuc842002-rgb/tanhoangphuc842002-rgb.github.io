@@ -33,11 +33,12 @@
     };
 
     function updateChoices() {
+        window.zooAlbum?.(state.flags);
         for (const slot of slots) {
             target.querySelector(`option[value="${slot}"]`).textContent = names[slot] +
-                (present(slot) ? ' · Đã lưu' : reserved(slot) ? ' · Ảnh cũ đang dùng chỗ này' : ' · Trống');
+                (present(slot) ? ' · Đã lưu' : reserved(slot) && slot===4 ? ' · 12 con giáp' : reserved(slot) ? ' · Ảnh cũ đang dùng chỗ này' : ' · Trống');
         }
-        $('albumCapacity').textContent = (thirdSupported() ? 'Ba' : 'Hai') +
+        $('albumCapacity').textContent = (thirdSupported() && !reserved(4) ? 'Ba' : 'Hai') +
             ' chỗ lưu dùng chung cho Ảnh toàn màn và Đồng hồ + ảnh. Mỗi mặt có lịch đổi ảnh riêng.';
         $('albumTime3Label').hidden = target.querySelector('option[value="4"]').hidden = !thirdSupported();
         target.querySelector('option[value="3"]').hidden = !present(3);
@@ -115,6 +116,7 @@
             third ? times[2] : undefined);
     });
 
+    window.prepareZooThird=prepareThirdSlot;
     async function prepareThirdSlot() {
         const backup = await request(109);
         if (backup.length !== 10) throw Error('Chưa kiểm tra được vùng lưu ảnh 3.');
@@ -142,7 +144,7 @@
             message('Đang lưu ' + names[slot] + ' · ' + Math.floor(sent * 100 / total) + '%'));
         await readAlbum();
         if (!present(slot)) throw Error('Đồng hồ chưa xác nhận ảnh đã lưu.');
-        message('Đã lưu ' + names[slot] + '. Anh có thể giữ ảnh này hoặc đặt giờ đổi ảnh.');
+        message('Đã lưu ' + names[slot] + '. Bạn có thể giữ ảnh này hoặc đặt giờ đổi ảnh.');
     });
     $('albumDelete').onclick = () => {
         const slot = selected();
