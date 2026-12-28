@@ -59,7 +59,26 @@ const say=s=>{if(updatingCalendar)$('calmsg').textContent=s;$('status').textCont
 const progress=(n,t,d)=>{$('progress').value=(d??n)/t}
 let busy=false
 const ready=()=>typeof appVersion!=='undefined'&&[0x7c,0x7d].includes(appVersion)&&typeof gattServer!=='undefined'&&gattServer?.connected
+$('updateButton').onclick=()=>{
+ const panel=document.getElementById('software75Panel')
+ const title=panel.querySelector('h3')
+ title.tabIndex=-1
+ title.focus({preventScroll:true})
+ panel.scrollIntoView({block:'center',behavior:'instant'})
+}
+let lastState=''
 function controls(){
+ const connected=typeof gattServer!=='undefined'&&gattServer?.connected&&typeof appVersion!=='undefined'&&Number.isInteger(appVersion)
+ const preview=!!connected&&appVersion>=0x40&&appVersion<0x7c
+ $('upgrade').hidden=!preview
+ $('actions').hidden=preview
+ const state=connected?String(appVersion):'offline'
+ if(state!==lastState){
+  lastState=state
+  $('progress').value=0
+  $('calmsg').textContent=''
+  $('status').textContent=ready()?'Chọn mặt đồng hồ và tranh yêu thích.':'Kết nối đồng hồ để áp dụng mặt đã chọn.'
+ }
  const legacy=ready()&&appVersion===0x7c
  $('hint').hidden=!legacy
  if(legacy&&$('text').value!=='black'){$('text').value='black';sample()}
@@ -69,7 +88,6 @@ function controls(){
  $('extra').hidden=!ready()
  const off=busy||!ready()||!!root.DeviceOperations?.current
  for(const id of ['apply','cal'])$(id).disabled=off
- if(!busy&&ready()&&$('status').textContent.startsWith('Kết nối đồng hồ'))$('status').textContent='Chọn mặt đồng hồ và tranh yêu thích.'
 }
 async function install(client,check,write,calendar,i,ink=$('ink').value,text=$('text').value,sun=$('sun').checked){
  if(!calendar&&text==='red'&&appVersion!==0x7d)throw Error('Chữ đỏ cần phiên bản v5.67.')

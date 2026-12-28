@@ -399,9 +399,13 @@
 <canvas id="z75sample" width="264" height="56" style="display:block;margin:10px auto;background:white;max-width:100%;height:auto" aria-label="Ví dụ màu chữ Năm Bính Ngọ"></canvas>
 <div id="z75gallery" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:16px 0"></div>
 <p class="field-hint">Chọn một con giáp để giữ tranh yêu thích hoặc để tranh tự đổi vào mùng 1 Tết. Tên năm thư pháp luôn theo năm âm lịch thực tế.</p>
-<div class="flex-container"><button id="z75apply" class="primary" type="button" disabled>Áp dụng và mở đồng hồ</button></div>
+<div id="z75upgrade" hidden>
+<p class="field-hint" id="z75upgradeText" role="status">Bạn có thể xem trước 12 con giáp. Để dùng mặt này trên đồng hồ, hãy cập nhật phần mềm.</p>
+<button id="z75updateButton" type="button" class="primary" aria-describedby="z75upgradeText" aria-controls="software75Panel">Cập nhật phần mềm</button>
+</div>
+<div id="z75actions"><div class="flex-container"><button id="z75apply" class="primary" type="button" disabled>Áp dụng và mở đồng hồ</button></div>
 <progress id="z75progress" max="1" value="0" style="width:100%"></progress>
-<p id="z75status" role="status">Kết nối đồng hồ v5.66 hoặc v5.67 để sử dụng.</p>
+<p id="z75status" role="status">Kết nối đồng hồ để áp dụng mặt đã chọn.</p></div>
 <p class="field-hint">Lần đầu cài tranh sẽ dành 48 KB từ album Đồng hồ kèm ảnh. Nếu ảnh cũ không vừa, trang sẽ dừng trước khi thay đổi. Cập nhật lịch là bước riêng và chỉ cần thực hiện một lần.</p>
 </section>
 <section id="season75Workspace" class="section" aria-labelledby="season75Heading">
@@ -691,6 +695,6 @@
 <script src="js/season75.js?v=63.38"></script><script src="js/season_upload75.js?v=540-annotation14"></script><script src="js/annotation_layout75.js?v=540-annotation14"></script>
 <script src="js/dashboard_photo75.js?v=63.38"></script>
 <script src="js/rounded_clock75.js?v=63.38"></script>
-<script src="../../jszip.min.js?v=v62.20"></script><script src="../../crc32.min.js?v=v62.20"></script><script src="../../secure-dfu.js?v=v62.20"></script><script src="../../secure-dfu-package.js?v=v62.20"></script><script src="../../ota-verifier.js?v=v62.20"></script><script src="js/update75.js?v=63.34"></script><script src="../../ota-original75.js?v=63.38"></script><script src="js/software75.js?v=63.38"></script><script src="resources/zodiac75.js?v=63.38"></script><script src="resources/extension75.js?v=63.38"></script><script src="js/zodiac75.js?v=63.38"></script></body>
+<script src="../../jszip.min.js?v=v62.20"></script><script src="../../crc32.min.js?v=v62.20"></script><script src="../../secure-dfu.js?v=v62.20"></script><script src="../../secure-dfu-package.js?v=v62.20"></script><script src="../../ota-verifier.js?v=v62.20"></script><script src="js/update75.js?v=63.34"></script><script src="../../ota-original75.js?v=63.38"></script><script src="js/software75.js?v=63.38"></script><script src="resources/zodiac75.js?v=63.38"></script><script src="resources/extension75.js?v=63.38"></script><script src="js/zodiac75.js?v=63.38.1"></script></body>
 
 </html>
