@@ -38,7 +38,8 @@
 			<a class="active" href="#deviceConnection" aria-current="location">Kết nối thiết bị</a>
 			<a href="#imageWorkspace">Chỉnh sửa và truyền ảnh</a>
 			<a href="#photoClockEditor">Đồng hồ+ảnh</a>
-			<a href="#season75Workspace">Đồng hồ bốn mùa</a>
+			<a href="#zodiac75">12 con giáp</a>
+<a href="#season75Workspace">Đồng hồ bốn mùa</a>
 			<a href="#art75Workspace">Đồng hồ tranh</a>
 			<a href="#quote75Workspace">Danh ngôn mỗi ngày</a>
 			<a href="#todoWorkspace">Việc cần làm</a>
@@ -140,7 +141,7 @@
 <p id="digital75Status" class="photo-quick-status" role="status" aria-live="polite"></p>
 <details class="photo-editor-link" id="dashboardPhoto75">
  <summary>Thay ảnh góc trên bên trái</summary>
- <p class="field-hint">Mở trên đồng hồ dùng v5.53 đến v5.64. Ảnh tự chọn hiển thị cố định. Ảnh mặc định đổi trời theo giờ.</p>
+ <p class="field-hint">Mở trên đồng hồ dùng v5.53 đến v5.67. Ảnh tự chọn hiển thị cố định. Ảnh mặc định đổi trời theo giờ.</p>
  <label for="dashboardPhotoFile">Chọn ảnh</label>
  <input id="dashboardPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" data-dashboard-photo disabled>
  <canvas id="dashboardPhotoPreview" width="264" height="138" style="width:100%;max-width:528px;border:1px solid #ccd4df" aria-label="Ảnh góc Đồng hồ chung sau khi căn chỉnh"></canvas>
@@ -383,7 +384,27 @@
 			</fieldset>
 		</section>
 
-		<section id="season75Workspace" class="section" aria-labelledby="season75Heading">
+		<section class="section" id="zodiac75">
+<div class="section-heading"><div><p class="section-kicker">ĐỒNG HỒ 7.5</p><h2>Đồng hồ 12 con giáp</h2></div></div>
+<div class="flex-container">
+<label for="z75face">Mặt đồng hồ</label><select id="z75face"><option value="16">Đồng hồ kim và ngày lớn</option><option value="17">Đồng hồ số và lịch âm dương</option></select>
+<label for="z75pick">Tranh</label><select id="z75pick"><option value="-1">Tự động theo năm âm lịch</option></select>
+</div>
+<div class="flex-container">
+<label for="z75ink">Màu tranh con giáp</label><select id="z75ink"><option value="color">Đen, trắng và đỏ</option><option value="bw">Đen trắng</option></select>
+<label for="z75text">Màu chữ năm Can Chi</label><select id="z75text"><option value="black">Đen</option><option value="red">Đỏ</option></select>
+</div>
+<label for="z75sun" style="display:inline-flex;align-items:center;gap:9px;cursor:pointer;padding:10px 0"><input type="checkbox" id="z75sun" style="accent-color:#b71621;width:19px;height:19px;margin:0">Hiển thị mặt trời đỏ</label>
+<p id="z75hint" hidden>Để dùng chữ đỏ, hãy cập nhật đồng hồ lên v5.67.</p>
+<canvas id="z75sample" width="264" height="56" style="display:block;margin:10px auto;background:white;max-width:100%;height:auto" aria-label="Ví dụ màu chữ Năm Bính Ngọ"></canvas>
+<div id="z75gallery" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:16px 0"></div>
+<p class="field-hint">Chọn một con giáp để giữ tranh yêu thích hoặc để tranh tự đổi vào mùng 1 Tết. Tên năm thư pháp luôn theo năm âm lịch thực tế.</p>
+<div class="flex-container"><button id="z75apply" class="primary" type="button" disabled>Áp dụng và mở đồng hồ</button></div>
+<progress id="z75progress" max="1" value="0" style="width:100%"></progress>
+<p id="z75status" role="status">Kết nối đồng hồ v5.66 hoặc v5.67 để sử dụng.</p>
+<p class="field-hint">Lần đầu cài tranh sẽ dành 48 KB từ album Đồng hồ kèm ảnh. Nếu ảnh cũ không vừa, trang sẽ dừng trước khi thay đổi. Cập nhật lịch là bước riêng và chỉ cần thực hiện một lần.</p>
+</section>
+<section id="season75Workspace" class="section" aria-labelledby="season75Heading">
  <div class="section-heading"><div><p class="section-kicker">TRANH THEO MÙA</p><h2 id="season75Heading">Đồng hồ bốn mùa</h2></div></div>
  <p>Giờ lớn, tờ lịch nhỏ và tranh phong cảnh. Chọn một mùa yêu thích, hoặc để tranh tự đổi vào Lập Xuân, Lập Hạ, Lập Thu và Lập Đông.</p>
  <p>Chọn mùa rồi bấm Áp dụng và xem đồng hồ. Web sẽ tự cài tranh lần đầu. Bộ ảnh dùng chung bộ nhớ với album: mỗi mục Truyền ảnh và Đồng hồ+ảnh còn tối đa hai ảnh, tùy dung lượng sau khi nén. Nếu đã có ảnh, hãy kiểm tra bản sao tải về trước khi đồng ý sắp xếp lại.</p>
@@ -579,7 +600,8 @@
 				</div>
 			</div>
 			</details>
-			<div id="externalResourceStatus" class="dfu-hint" role="status" aria-live="polite">Kết nối đồng hồ để cài đặt.</div>
+			<details id="z75extra" hidden><summary>Đồng hồ đã cài tài nguyên</summary><p>Nếu đồng hồ vẫn dùng lịch đến năm 2035, anh chị có thể cập nhật riêng lịch âm đến năm 2050. Máy đã cài bộ mới có thể bỏ qua bước này.</p><button id="z75cal" type="button" class="secondary" disabled>Cập nhật dữ liệu lịch</button><p id="z75calmsg" role="status"></p></details>
+<div id="externalResourceStatus" class="dfu-hint" role="status" aria-live="polite">Kết nối đồng hồ để cài đặt.</div>
 			<progress id="externalResourceProgress" max="1" value="0" aria-label="Tiến độ cài đặt"></progress>
 			<p id="externalResourceReadbackStatus" class="dfu-hint" role="status">Đọc dữ liệu rồi bấm Lưu về máy để giữ một bản sao. </p>
 			<details class="resource-editor debug">
@@ -644,31 +666,31 @@
 <script src="js/font_compact.js?v=540-annotation14"></script>
 	<script src="js/font_sync.js?v=559"></script>
 	<script src="js/todo_sync.js?v=540-annotation14"></script>
-	<script src="resources/bundled-projects.js?v=540-annotation14"></script>
+	<script src="resources/bundled-projects.js?v=63.38"></script>
 	<script type="text/javascript" src="js/resource_installer.js?v=63.34"></script>
 	<script src="js/todo_calendar.js?v=540-annotation14"></script>
-	<script type="text/javascript" src="js/resource_editor.js?v=540-annotation14"></script>
-	<script src="js/clock_setup.js?v=63.34"></script>
+	<script type="text/javascript" src="js/resource_editor.js?v=63.38"></script>
+	<script src="js/clock_setup.js?v=63.38"></script>
 	<script src="js/countdown75.js?v=540-annotation14"></script>
 	<script src="../../clock-image-processing.js?v=v62.20"></script>
 	<script src="js/photo_editor.js?v=540-annotation14"></script>
-	<script src="js/photo_clock.js?v=63.34"></script>
+	<script src="js/photo_clock.js?v=63.38"></script>
 	<script type="text/javascript" src="js/console_ui.js?v=540-annotation14"></script>
 	<script src="js/image_transfer_ui.js?v=540-annotation14"></script>
-	<script type="text/javascript" src="js/main.js?v=63.34"></script>
+	<script type="text/javascript" src="js/main.js?v=63.38"></script>
 	<script src="js/image75_editor.js?v=540-annotation14"></script>
 	<script src="js/photo_codec75.js?v=540-annotation14"></script>
-	<script src="js/album75.js?v=63.34"></script>
-	<script src="js/year_calendar75.js?v=63.34"></script>
-<script src="js/quote75.js?v=63.34"></script>
+	<script src="js/album75.js?v=63.38"></script>
+	<script src="js/year_calendar75.js?v=63.38"></script>
+<script src="js/quote75.js?v=63.38"></script>
 <script src="resources/art-landscape-data.js?v=v62.20"></script>
 <script src="resources/art-gallery-data.js?v=v62.20"></script>
-<script src="js/art_clock75.js?v=63.34"></script>
+<script src="js/art_clock75.js?v=63.38"></script>
  <script src="js/art_upload75.js?v=540-annotation14"></script>
 <script src="resources/season-data.js?v=552-tranh-bon-mua"></script>
-<script src="js/season75.js?v=63.34"></script><script src="js/season_upload75.js?v=540-annotation14"></script><script src="js/annotation_layout75.js?v=540-annotation14"></script>
-<script src="js/dashboard_photo75.js?v=63.34"></script>
-<script src="js/rounded_clock75.js?v=63.34"></script>
-<script src="../../jszip.min.js?v=v62.20"></script><script src="../../crc32.min.js?v=v62.20"></script><script src="../../secure-dfu.js?v=v62.20"></script><script src="../../secure-dfu-package.js?v=v62.20"></script><script src="../../ota-verifier.js?v=v62.20"></script><script src="js/update75.js?v=63.34"></script><script src="../../ota-original75.js?v=63.34"></script><script src="js/software75.js?v=63.34"></script></body>
+<script src="js/season75.js?v=63.38"></script><script src="js/season_upload75.js?v=540-annotation14"></script><script src="js/annotation_layout75.js?v=540-annotation14"></script>
+<script src="js/dashboard_photo75.js?v=63.38"></script>
+<script src="js/rounded_clock75.js?v=63.38"></script>
+<script src="../../jszip.min.js?v=v62.20"></script><script src="../../crc32.min.js?v=v62.20"></script><script src="../../secure-dfu.js?v=v62.20"></script><script src="../../secure-dfu-package.js?v=v62.20"></script><script src="../../ota-verifier.js?v=v62.20"></script><script src="js/update75.js?v=63.34"></script><script src="../../ota-original75.js?v=63.38"></script><script src="js/software75.js?v=63.38"></script><script src="resources/zodiac75.js?v=63.38"></script><script src="resources/extension75.js?v=63.38"></script><script src="js/zodiac75.js?v=63.38"></script></body>
 
 </html>

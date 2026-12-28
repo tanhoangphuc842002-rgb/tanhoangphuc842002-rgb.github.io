@@ -109,6 +109,10 @@
       const family = $('resourceVietnameseFamily')?.value || 'times';
       const key = family === 'arial' ? 'arial' : 'times';
       let project = (typeof appVersion!=='undefined'&&appVersion>=0x6D?root.EPDAnnotation14Projects:appVersion>=0x6A?root.EPDHolidayProjects:appVersion>=0x5F?root.EPDDashboardProjects:root.EPDVietnameseProjects)?.[key];
+      if(project && typeof appVersion!=='undefined' && appVersion<0x7b && root.clock75LegacyCalendar){
+        const index=(appVersion>=0x6D?6:appVersion>=0x6A?4:appVersion>=0x5F?2:0)+(key==='arial'?1:0)
+        project={...project,files:project.files.map(f=>f.name==='calendar.ers'?{...f,base64:root.clock75LegacyCalendar[index]}:f)}
+      }
       if (!project) {
         const response = await fetch(`resources/${key}-project.json`, { cache: 'no-store' });
         if (!response.ok) throw new Error('Không đọc được bộ cài đồng hồ. Hãy mở lại trang web đầy đủ.');
