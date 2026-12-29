@@ -2,7 +2,7 @@
 <html lang="vi">
 
 <head>
-	<script src="js/vi-ui.js?v=540-annotation14"></script>
+	<script src="js/vi-ui.js?v=63.39"></script>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Bộ điều khiển đồng hồ 7.5</title>
@@ -60,23 +60,23 @@
 				<div class="flex-group right debug">
 					<label for="epddriver">Bộ điều khiển</label>
 					<select id="epddriver" onchange="updateDitcherOptions()">
-						<option value="01" data-color="blackWhiteColor" data-size="4.2_400_300">4.2 inch (đen trắng, UC8176)
+						<option value="01" data-color="blackWhiteColor" data-size="4.2_400_300">4.2 inch (đen trắng)
 						</option>
-						<option value="03" data-color="threeColor" data-size="4.2_400_300">4.2inch (3 màu , UC8176)</option>
-						<option value="04" data-color="blackWhiteColor" data-size="4.2_400_300">4.2 inch (đen trắng, SSD1619)
+						<option value="03" data-color="threeColor" data-size="4.2_400_300">4.2inch (3 màu)</option>
+						<option value="04" data-color="blackWhiteColor" data-size="4.2_400_300">4.2 inch (đen trắng)
 						</option>
-						<option value="02" data-color="threeColor" data-size="4.2_400_300">4.2inch (3 màu , SSD1619)</option>
+						<option value="02" data-color="threeColor" data-size="4.2_400_300">4.2inch (3 màu)</option>
 						<option value="05" data-color="fourColor" data-size="4.2_400_300">4.2inch (4 màu , JD79668)</option>
-						<option value="06" data-color="blackWhiteColor" data-size="7.5_800_480">7.5 inch (đen trắng, UC8179)
+						<option value="06" data-color="blackWhiteColor" data-size="7.5_800_480">7.5 inch (đen trắng)
 						</option>
-						<option value="07" selected data-color="threeColor" data-size="7.5_800_480">7.5inch (3 màu , UC8179)</option>
+						<option value="07" selected data-color="threeColor" data-size="7.5_800_480">7.5inch (3 màu)</option>
 						<option value="0c" data-color="fourColor" data-size="7.5_800_480">7.5inch (4 màu , JD79668)</option>
-						<option value="08" data-color="blackWhiteColor" data-size="7.5_640_384">7.5 inch độ phân giải thấp (đen trắng, UC8159)
+						<option value="08" data-color="blackWhiteColor" data-size="7.5_640_384">7.5 inch độ phân giải thấp (đen trắng)
 						</option>
-						<option value="09" data-color="threeColor" data-size="7.5_640_384">7.5inch độ phân giải thấp (3 màu , UC8159)</option>
-						<option value="0a" data-color="blackWhiteColor" data-size="7.5_880_528">7.5 inch HD (đen trắng, SSD1677)
+						<option value="09" data-color="threeColor" data-size="7.5_640_384">7.5inch độ phân giải thấp (3 màu)</option>
+						<option value="0a" data-color="blackWhiteColor" data-size="7.5_880_528">7.5 inch HD (đen trắng)
 						</option>
-						<option value="0b" data-color="threeColor" data-size="7.5_880_528">7.5inch HD (3 màu , SSD1677)</option>
+						<option value="0b" data-color="threeColor" data-size="7.5_880_528">7.5inch HD (3 màu)</option>
 					</select>
 				</div>
 				<div class="flex-group debug">
@@ -89,7 +89,7 @@
 				<div class="device-metric"><span class="metric-label">Điện áp pin</span><span id="batteryVoltage" class="metric-value">Chưa kết nối</span><span id="batteryWarning" class="device-warning" style="display:none;"></span></div>
 				<div class="device-metric debug"><span class="metric-label">Phiên bản phần mềm</span><span id="firmwareVersion" class="metric-value">Chưa kết nối</span></div>
 			</div>
-			<details id="activityLog" class="help-details connection-log" open><summary>Nhật ký hoạt động</summary><div class="log-toolbar"><span class="dfu-hint">Giữ lại 200 dòng gần nhất</span><div class="flex-group"><button id="exportLogButton" type="button" class="secondary">Tải nhật ký</button><button type="button" class="secondary" onclick="clearLog()">Xóa</button></div></div><div class="log-container" id="log" aria-label="Nhật ký hoạt động"></div></details>
+			<details id="activityLog" class="help-details connection-log"><summary>Nhật ký hoạt động</summary><div class="log-toolbar"><span class="dfu-hint">Giữ lại 200 dòng gần nhất</span><div class="flex-group"><button id="exportLogButton" type="button" class="secondary">Tải nhật ký</button><button type="button" class="secondary" onclick="clearLog()">Xóa</button></div></div><div class="log-container" id="log" aria-label="Nhật ký hoạt động"></div></details>
 		</section>
 		<section id="deviceControls" class="section" aria-labelledby="controlsHeading">
 			<div class="section-heading"><div><p class="section-kicker">CHỌN CHẾ ĐỘ</p><h2 id="controlsHeading">Điều khiển thiết bị</h2></div><span class="device-badge">Đồng bộ giờ</span></div>
@@ -141,7 +141,7 @@
 <p id="digital75Status" class="photo-quick-status" role="status" aria-live="polite"></p>
 <details class="photo-editor-link" id="dashboardPhoto75">
  <summary>Thay ảnh góc trên bên trái</summary>
- <p class="field-hint">Mở trên đồng hồ dùng v5.53 đến v5.67. Ảnh tự chọn hiển thị cố định. Ảnh mặc định đổi trời theo giờ.</p>
+ <p class="field-hint">Mở trên đồng hồ dùng v5.53 đến v5.68. Ảnh tự chọn hiển thị cố định. Ảnh mặc định đổi trời theo giờ.</p>
  <label for="dashboardPhotoFile">Chọn ảnh</label>
  <input id="dashboardPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" data-dashboard-photo disabled>
  <canvas id="dashboardPhotoPreview" width="264" height="138" style="width:100%;max-width:528px;border:1px solid #ccd4df" aria-label="Ảnh góc Đồng hồ chung sau khi căn chỉnh"></canvas>
@@ -192,7 +192,7 @@
 					<select id="ditherMode" onchange="applyDither()"><option value="threeColor" selected>Đen · Trắng · Đỏ</option></select>
 				</div>
 				<div class="flex-group debug">
-					<label for="ditherAlg">Thuật toán tạo hạt :</label>
+					<label for="ditherAlg">Kiểu phối màu :</label>
 					<select id="ditherAlg" onchange="applyDither()">
 						<option value="floydSteinberg">Floyd-Steinberg</option>
 						<option value="atkinson">Atkinson</option>
@@ -216,7 +216,7 @@
 			</div>
 			<div class="flex-container options">
 				<div class="flex-group debug">
-					<label for="mtusize">MTU:</label>
+					<label for="mtusize">Cỡ gói truyền:</label>
 					<input type="number" id="mtusize" value="20" min="0" max="255">
 					<label for="interleavedcount">Khoảng xác nhận :</label>
 					<input type="number" id="interleavedcount" value="50" min="0" max="500">
@@ -395,7 +395,7 @@
 <label for="z75text">Màu chữ năm Can Chi</label><select id="z75text"><option value="black">Đen</option><option value="red">Đỏ</option></select>
 </div>
 <label for="z75sun" style="display:inline-flex;align-items:center;gap:9px;cursor:pointer;padding:10px 0"><input type="checkbox" id="z75sun" style="accent-color:#b71621;width:19px;height:19px;margin:0">Hiển thị mặt trời đỏ</label>
-<p id="z75hint" hidden>Để dùng chữ đỏ, hãy cập nhật đồng hồ lên v5.67.</p>
+<p id="z75hint" hidden>Để dùng chữ đỏ, hãy cập nhật đồng hồ lên v5.68.</p>
 <canvas id="z75sample" width="264" height="56" style="display:block;margin:10px auto;background:white;max-width:100%;height:auto" aria-label="Ví dụ màu chữ Năm Bính Ngọ"></canvas>
 <div id="z75gallery" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:16px 0"></div>
 <p class="field-hint">Chọn một con giáp để giữ tranh yêu thích hoặc để tranh tự đổi vào mùng 1 Tết. Tên năm thư pháp luôn theo năm âm lịch thực tế.</p>
@@ -571,7 +571,7 @@
                 <p id="sleep75Compatibility" class="section-note" hidden>Đồng hồ này cần cập nhật phần mềm để dùng hẹn giờ ngủ tại đây. Với dòng 7.5 đời cũ, dùng mục hẹn giờ ở trang chính.</p>
                 <p class="section-note">Hẹn giờ được lưu trong đồng hồ, không cần mở web mỗi ngày. Sau khi tháo pin, kết nối và đồng bộ giờ để lịch tiếp tục chạy đúng.</p>
             </div>
-			<div id="software75Panel" class="resource-panel"><h3>Cập nhật phần mềm</h3><p>Để cập nhật, dùng Chrome hoặc Edge trên máy tính có Bluetooth, hoặc Chrome trên Android. Bluefy trên iPhone chỉ dùng để kết nối và điều khiển đồng hồ.</p><p>Kiểm tra bản mới, sau đó bấm Bắt đầu cập nhật. Khi đồng hồ chuyển sang chế độ cập nhật, bấm Tiếp tục và chọn DfuTarg. Nếu bị ngắt, giữ nguyên tệp rồi bấm Khôi phục cập nhật bị gián đoạn. Nếu đã đóng trang, hãy chọn lại đúng tệp trước khi khôi phục.</p><div class="external-resource-actions"><button id="software75Check" type="button" class="primary" onclick="Software75.prepare()">Kiểm tra bản cập nhật</button><label class="secondary">Chọn tệp OTA riêng<input id="dfu-file" type="file" accept=".zip"></label></div><p id="software75Status" role="status">Kết nối đồng hồ để kiểm tra bản cập nhật.</p><p id="dfu-package-info">Chưa chọn gói cập nhật.</p><div class="external-resource-actions"><button id="dfu-start-button" type="button" class="primary" disabled>Bắt đầu cập nhật</button><button id="resume75" type="button" class="secondary" disabled>Khôi phục cập nhật bị gián đoạn</button><button id="dfu-new-device-button" type="button" class="secondary" disabled>Chọn lại thiết bị</button><button id="dfu-clear-log-button" type="button" class="secondary">Xóa nhật ký cập nhật</button></div><progress id="dfu-progress" max="100" value="0" style="width:100%" aria-label="Tiến độ cập nhật phần mềm"></progress><p id="dfu-status" role="status"></p><details class="help-details"><summary>Nhật ký cập nhật</summary><textarea id="dfu-log" rows="8" readonly style="width:100%" aria-label="Nhật ký cập nhật"></textarea></details></div><details class="help-details"><summary>Sao lưu và hỗ trợ</summary>
+			<div id="software75Panel" class="resource-panel"><h3>Cập nhật phần mềm</h3><p>Để cập nhật, dùng Chrome hoặc Edge trên máy tính có Bluetooth, hoặc Chrome trên Android. Bluefy trên iPhone chỉ dùng để kết nối và điều khiển đồng hồ.</p><p>Kiểm tra bản mới, sau đó bấm Bắt đầu cập nhật. Khi đồng hồ chuyển sang chế độ cập nhật, bấm Tiếp tục và chọn DfuTarg. Nếu bị ngắt, giữ nguyên tệp rồi bấm Khôi phục cập nhật bị gián đoạn. Nếu đã đóng trang, hãy chọn lại đúng tệp trước khi khôi phục.</p><div class="external-resource-actions"><button id="software75Check" type="button" class="primary" onclick="Software75.prepare()">Kiểm tra bản cập nhật</button><label class="secondary">Chọn tệp cập nhật<input id="dfu-file" type="file" accept=".zip"></label></div><p id="software75Status" role="status">Kết nối đồng hồ để kiểm tra bản cập nhật.</p><p id="dfu-package-info">Chưa chọn gói cập nhật.</p><div class="external-resource-actions"><button id="dfu-start-button" type="button" class="primary" disabled>Bắt đầu cập nhật</button><button id="resume75" type="button" class="secondary" disabled>Khôi phục cập nhật bị gián đoạn</button><button id="dfu-new-device-button" type="button" class="secondary" disabled>Chọn lại thiết bị</button><button id="dfu-clear-log-button" type="button" class="secondary">Xóa nhật ký cập nhật</button></div><progress id="dfu-progress" max="100" value="0" style="width:100%" aria-label="Tiến độ cập nhật phần mềm"></progress><p id="dfu-status" role="status"></p><details class="help-details"><summary>Nhật ký cập nhật</summary><textarea id="dfu-log" rows="8" readonly style="width:100%" aria-label="Nhật ký cập nhật"></textarea></details></div><details class="help-details"><summary>Sao lưu và hỗ trợ</summary>
 			<div class="external-resource-actions">
 				<label for="externalResourceFolder" class="external-resource-picker debug">Chọn thư mục dữ liệu<input id="externalResourceFolder" class="picker-input" type="file" accept=".ers" multiple webkitdirectory directory aria-label="Chọn thư mục dữ liệu "></label>
 				<button id="art75Report" data-art75 type="button" class="secondary" onclick="ArtClock75.downloadReport()" disabled>Tải tệp kiểm tra font</button>
@@ -627,7 +627,7 @@
 				</div>
 				<canvas id="resourceLayoutPreview" width="800" height="480" aria-label="Minh họa bố cục thiết bị"></canvas>
 				<details><summary>Thay dữ liệu phông （Không bắt buộc ）</summary>
-					<p class="dfu-hint">Không chọn để giữ phông hiện tại. Hỗ trợ dữ liệu có kích thước phù hợp ô phông u8g2 .bin Tệp; TTF/BDF cần chuyển thành dữ liệu điểm ảnh trước. </p>
+					<p class="dfu-hint">Không chọn để giữ phông hiện tại. Hỗ trợ dữ liệu có kích thước phù hợp ô phông của đồng hồ. </p>
 					<label>Nội dung đậm 20 px <input id="resourceFont0" type="file" accept=".bin"></label>
 					<label>Nội dung đậm 24 px <input id="resourceFont1" type="file" accept=".bin"></label>
 					<label>Chữ số HELVB18 <input id="resourceFont2" type="file" accept=".bin"></label>
@@ -670,31 +670,31 @@
 <script src="js/font_compact.js?v=540-annotation14"></script>
 	<script src="js/font_sync.js?v=559"></script>
 	<script src="js/todo_sync.js?v=540-annotation14"></script>
-	<script src="resources/bundled-projects.js?v=63.38"></script>
+	<script src="resources/bundled-projects.js?v=63.39"></script>
 	<script type="text/javascript" src="js/resource_installer.js?v=63.34"></script>
 	<script src="js/todo_calendar.js?v=540-annotation14"></script>
-	<script type="text/javascript" src="js/resource_editor.js?v=63.38"></script>
-	<script src="js/clock_setup.js?v=63.38"></script>
+	<script type="text/javascript" src="js/resource_editor.js?v=63.39"></script>
+	<script src="js/clock_setup.js?v=63.39"></script>
 	<script src="js/countdown75.js?v=540-annotation14"></script>
 	<script src="../../clock-image-processing.js?v=v62.20"></script>
 	<script src="js/photo_editor.js?v=540-annotation14"></script>
-	<script src="js/photo_clock.js?v=63.38"></script>
+	<script src="js/photo_clock.js?v=63.39"></script>
 	<script type="text/javascript" src="js/console_ui.js?v=540-annotation14"></script>
 	<script src="js/image_transfer_ui.js?v=540-annotation14"></script>
-	<script type="text/javascript" src="js/main.js?v=63.38"></script>
+	<script type="text/javascript" src="js/main.js?v=63.39"></script>
 	<script src="js/image75_editor.js?v=540-annotation14"></script>
 	<script src="js/photo_codec75.js?v=540-annotation14"></script>
-	<script src="js/album75.js?v=63.38"></script>
-	<script src="js/year_calendar75.js?v=63.38"></script>
-<script src="js/quote75.js?v=63.38"></script>
+	<script src="js/album75.js?v=63.39"></script>
+	<script src="js/year_calendar75.js?v=63.39"></script>
+<script src="js/quote75.js?v=63.39"></script>
 <script src="resources/art-landscape-data.js?v=v62.20"></script>
 <script src="resources/art-gallery-data.js?v=v62.20"></script>
-<script src="js/art_clock75.js?v=63.38"></script>
+<script src="js/art_clock75.js?v=63.39"></script>
  <script src="js/art_upload75.js?v=540-annotation14"></script>
 <script src="resources/season-data.js?v=552-tranh-bon-mua"></script>
-<script src="js/season75.js?v=63.38"></script><script src="js/season_upload75.js?v=540-annotation14"></script><script src="js/annotation_layout75.js?v=540-annotation14"></script>
-<script src="js/dashboard_photo75.js?v=63.38"></script>
-<script src="js/rounded_clock75.js?v=63.38"></script>
-<script src="../../jszip.min.js?v=v62.20"></script><script src="../../crc32.min.js?v=v62.20"></script><script src="../../secure-dfu.js?v=v62.20"></script><script src="../../secure-dfu-package.js?v=v62.20"></script><script src="../../ota-verifier.js?v=v62.20"></script><script src="js/update75.js?v=63.34"></script><script src="../../ota-original75.js?v=63.38"></script><script src="js/software75.js?v=63.38"></script><script src="resources/zodiac75.js?v=63.38"></script><script src="resources/extension75.js?v=63.38"></script><script src="js/zodiac75.js?v=63.38.1"></script></body>
+<script src="js/season75.js?v=63.39"></script><script src="js/season_upload75.js?v=540-annotation14"></script><script src="js/annotation_layout75.js?v=540-annotation14"></script>
+<script src="js/dashboard_photo75.js?v=63.39"></script>
+<script src="js/rounded_clock75.js?v=63.39"></script>
+<script src="../../jszip.min.js?v=v62.20"></script><script src="../../crc32.min.js?v=v62.20"></script><script src="../../secure-dfu.js?v=v62.20"></script><script src="../../secure-dfu-package.js?v=v62.20"></script><script src="../../ota-verifier.js?v=v62.20"></script><script src="js/update75.js?v=63.39"></script><script src="../../ota-original75.js?v=63.39"></script><script src="js/software75.js?v=63.39"></script><script src="resources/zodiac75.js?v=63.39"></script><script src="resources/extension75.js?v=63.39"></script><script src="js/zodiac75.js?v=63.39.1"></script></body>
 
 </html>

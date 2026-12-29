@@ -8,7 +8,13 @@
  const recovery=document.getElementById('resume75');
  const service='0000fe59-0000-1000-8000-00805f9b34fb';
  let busy=false,waiting=false,images=null,meta=null,info=null,phase=0,device=null,appOwner=null,generation=0;
- const status=s=>{ui.status.textContent=s;},log=s=>{ui.log.value+='['+new Date().toLocaleTimeString('vi-VN')+'] '+(typeof t==='function'?t(s):s)+'\n';ui.log.scrollTop=ui.log.scrollHeight;};
+ const friendly=value=>{
+  const s=String(value);
+  if(/GATT|NetworkError|NotSupportedError|Connection attempt failed|disconnected/i.test(s))return 'Kết nối bị gián đoạn. Đưa đồng hồ lại gần và thử kết nối lại.';
+  if(/connected to|characteristic|found DFU|notification|sent DFU|bootloader|byte|[0-9]+\/[0-9]+|\bCRC\b|\bMTU\b/i.test(s))return '';
+  return s.replace(/\bOTA\b/g,'cập nhật').replace(/\bfirmware\b/gi,'phần mềm').replace(/\bDFU\b/g,'cập nhật');
+ };
+ const status=s=>{ui.status.textContent=friendly(s)||'Đang kiểm tra cập nhật…';},log=s=>{s=friendly(s);if(!s)return;ui.log.value+='['+new Date().toLocaleTimeString('vi-VN')+'] '+(typeof t==='function'?t(s):s)+'\n';ui.log.scrollTop=ui.log.scrollHeight;};
  function connectedApp(){
   // Bind packages on the shared small-clock web. The standalone 7.5 flow owns its own selection.
   return window.EpdAutoUpdate&&typeof gattServer!=='undefined'&&gattServer?.connected&&
@@ -58,7 +64,7 @@
  function timeout(p,ms=15000){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new DOMException('Hết thời gian chờ phản hồi.','TimeoutError')),ms);})]).finally(()=>clearTimeout(timer));}
  const alreadyExecuted=e=>/Operation not permitted|Operation is not permitted/i.test(message(e));
  const gattUnknown=e=>e?.name==='NotSupportedError' && /GATT (?:Error )?Unknown/i.test(message(e));
- const uncertain='Chưa xác nhận được khối cuối. Kết nối lại đồng hồ và kiểm tra phiên bản trước khi thử lại. Nếu vẫn thấy DfuTarg, dùng đúng tệp để khôi phục.';
+ const uncertain='Chưa xác nhận cập nhật xong. Kết nối lại đồng hồ và kiểm tra phiên bản trước khi thử lại. Nếu vẫn thấy DfuTarg, dùng đúng tệp để khôi phục.';
  function createDfu(){
   SecureDfu.SERVICE_UUID=service;
   const dfu=new SecureDfu(CRC32.buf,navigator.bluetooth,10),control=dfu.sendControl.bind(dfu);
@@ -72,7 +78,7 @@
    });
   };
   dfu.sendControl=(op,...args)=>{
-   dfu.step=({1:'tạo khối',3:'kiểm tra khối',4:'ghi khối',6:'đọc trạng thái'})[op[0]]||'kết nối';
+   dfu.step=({1:'chuẩn bị',3:'kiểm tra dữ liệu',4:'lưu dữ liệu',6:'đọc trạng thái'})[op[0]]||'kết nối';
    return timeout(control(op,...args),dfu.finalizing?45000:15000);
   };
   dfu.transfer=async function(data,kind,select,create){
@@ -124,7 +130,7 @@
       log('Đang gửi lại phần dữ liệu chưa được xác nhận.');continue;
      }
      if(this.kind==='firmware'&&end===data.byteLength){
-      this.finalizing=true;status('Chờ xác nhận khối cuối. Giữ nguyên pin và cửa sổ web.');
+      this.finalizing=true;status('Chờ đồng hồ xác nhận đã nhận đủ dữ liệu. Giữ nguyên pin và cửa sổ web.');
      }
      await this.sendControl([4]);
      if(this.kind==='firmware'){this.confirmed=end;log('Đã xác nhận '+end+'/'+data.byteLength+' byte.');}
@@ -157,7 +163,7 @@
    if(owner&&!samePeer(owner,connectedApp()))throw Error('Đồng hồ đã đổi trong khi kiểm tra gói. Hãy kiểm tra lại bản cập nhật.');
    const conflict=packageConflict();if(conflict)throw Error(conflict);
    appOwner=owner;
-   images=[base,app].filter(Boolean);ui['package-info'].textContent=name+(meta?' — '+meta.model:'');
+   images=[base,app].filter(Boolean);ui['package-info'].textContent=name.includes('v5.68')?'Đã chọn bản cập nhật 7.5 v5.68.':'Đã chọn tệp cập nhật.';
    ui['start-button'].textContent='Bắt đầu cập nhật';status('Gói đã sẵn sàng. Bấm Bắt đầu cập nhật.');log('Đã kiểm tra gói cập nhật.');return true;
   }catch(e){clearSelection();ui['package-info'].textContent='Chưa có gói hợp lệ.';status('Chưa tải được gói: '+message(e));log(message(e));return false;}
   finally{busy=false;controls();}
@@ -208,15 +214,15 @@
     }
    }
    if(meta){
-    if(!caps)throw Error('Thiết bị chưa hỗ trợ OTA mã hóa. Dùng file OTA riêng cho thiết bị đời cũ.');
+    if(!caps)throw Error('Hãy liên hệ nơi bán để nhận bản cập nhật phù hợp.');
     if(caps.model!==info.model||caps.keyId!==info.keyId)throw Error('Gói dành cho loại đồng hồ khác. Đã dừng trước khi gửi.');
     if(checkFinal&&caps.version===info.version){
-     log('Bộ nạp đã ghi nhận phiên bản mới. Không gửi lại dữ liệu.');
+     log('Đồng hồ đã ghi nhận phiên bản mới. Không gửi lại dữ liệu.');
      clearSelection();ui.progress.value=99;
      status('Đồng hồ đã ghi nhận bản mới. Kết nối lại để xác nhận phiên bản đang chạy.');return;
     }
     if(info.version<=caps.version)throw Error('Cần gói mới hơn bản đang dùng.');
-   }else if(caps)throw Error('Thiết bị này cần file cập nhật mã hóa; không nhận OTA cũ.');
+   }else if(caps)throw Error('Tệp này không phù hợp. Hãy kiểm tra bản cập nhật mới.');
    const image=images[phase];
    if(checkFinal){
     // Read only until both the device and the cached package have been identified.
@@ -229,7 +235,7 @@
     if(n>image.imageData.byteLength||!dfu.checkCrc(image.imageData.slice(0,n),ack.getInt32(8,true)))throw Error('Dữ liệu không khớp. Đã dừng trước khi ghi lại.');
     log('Kiểm tra sau gián đoạn cuối · '+n+'/'+image.imageData.byteLength+' byte.');
     if(n===image.imageData.byteLength)throw Error(uncertain);
-    log(n?'Đã kiểm tra phần còn lưu. Tiếp tục nạp.':'Đồng hồ báo 0 byte và còn ở bản cũ. Gửi lại từ đầu.');
+    log(n?'Đã kiểm tra phần còn lưu. Tiếp tục nạp.':'Đồng hồ báo chưa lưu được phần cập nhật. Gửi lại từ đầu.');
     checkFinal=false;
    }
    let disconnected=false;
@@ -244,7 +250,7 @@
    try{
     log('Đã kiểm tra thiết bị. Gửi thông tin cập nhật.');
     await Promise.race([session.transferInit(image.initData),linkLost]);
-    log('Gửi phần mềm và kiểm tra từng khối.');
+    log('Gửi phần mềm và kiểm tra từng phần.');
     await Promise.race([session.transferFirmware(image.imageData),linkLost]);
    }catch(error){
     session.stopped=true;
@@ -254,7 +260,7 @@
     if(!transport&&!gattUnknown(error))throw error;
     if(round>=2||info?.model!==0x0752)throw session.finalizing?Error(uncertain):error;
     checkFinal=!!session.finalizing;
-    if(checkFinal)log('Mất phản hồi khi ghi khối cuối. Sẽ đọc lại phiên bản và dữ liệu trước khi quyết định gửi tiếp.');
+    if(checkFinal)log('Mất phản hồi khi lưu phần cuối. Sẽ đọc lại phiên bản và dữ liệu trước khi quyết định gửi tiếp.');
     if(device.gatt.connected)device.gatt.disconnect();
     log('Tự kết nối lại đúng thiết bị · '+(round+1)+'/2. Sẽ kiểm tra lại dữ liệu trên đồng hồ.');
     status('Tạm ngắt. Đang kết nối lại, giữ nguyên pin và trang web.');

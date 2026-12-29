@@ -27,7 +27,7 @@ function picture(i,ink='color',text='black',sun=false){
 function extend(b){
  const model=B.decodeCalendar(b)
  if(model.year_max===2050)return b
- if(model.year_min!==2025||model.year_max!==2035)throw Error('Bộ lịch này chưa phù hợp. Hãy cài tài nguyên v5.67.')
+ if(model.year_min!==2025||model.year_max!==2035)throw Error('Bộ lịch này chưa phù hợp. Hãy cài lại dữ liệu lịch từ trang này.')
  const e=root.LunarExtension75,src=new DataView(b.buffer,b.byteOffset,b.length),dst=new Uint8Array(b.length+165),v=new DataView(dst.buffer)
  let end=src.getUint32(24,true),n=end
  dst.set(b.subarray(0,n));v.setUint16(10,2050,true)
@@ -58,7 +58,7 @@ let updatingCalendar=false
 const say=s=>{if(updatingCalendar)$('calmsg').textContent=s;$('status').textContent=s;root.addLog?.('12 con giáp · '+s)}
 const progress=(n,t,d)=>{$('progress').value=(d??n)/t}
 let busy=false
-const ready=()=>typeof appVersion!=='undefined'&&[0x7c,0x7d].includes(appVersion)&&typeof gattServer!=='undefined'&&gattServer?.connected
+const ready=()=>typeof appVersion!=='undefined'&&[0x7c,0x7d,0x7e].includes(appVersion)&&typeof gattServer!=='undefined'&&gattServer?.connected
 $('updateButton').onclick=()=>{
  const panel=document.getElementById('software75Panel')
  const title=panel.querySelector('h3')
@@ -90,7 +90,7 @@ function controls(){
  for(const id of ['apply','cal'])$(id).disabled=off
 }
 async function install(client,check,write,calendar,i,ink=$('ink').value,text=$('text').value,sun=$('sun').checked){
- if(!calendar&&text==='red'&&appVersion!==0x7d)throw Error('Chữ đỏ cần phiên bản v5.67.')
+ if(!calendar&&text==='red'&&![0x7d,0x7e].includes(appVersion))throw Error('Hãy cập nhật đồng hồ để chọn chữ đỏ.')
  let parts=await client.partitions();check()
  if(!calendar&&!A.compact(parts)){
   if(!confirm('Cần chuẩn bị bộ tranh bốn mùa trước. Tiếp tục theo các bước sao lưu ảnh trên trang?'))return false

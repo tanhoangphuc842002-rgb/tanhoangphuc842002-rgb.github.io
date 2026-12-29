@@ -7,7 +7,7 @@
   const entries = `
 设备未接受传图复位|Thiết bị chưa nhận lệnh bắt đầu phiên truyền ảnh
 传图已取消：蓝牙连接已变化|Đã hủy truyền ảnh vì kết nối Bluetooth thay đổi
-MTU过小|MTU quá nhỏ
+MTU过小|Kết nối chưa sẵn sàng
 块，超过512上限|khối, vượt giới hạn 512
 ”暂不支持，请使用基本平面的文字，避免控制字符或表情|” chưa được hỗ trợ. Hãy dùng chữ thông thường, không dùng emoji hoặc ký tự điều khiển.
 请先连接设备，再读取或保存日期标注。|Kết nối thiết bị trước khi đọc hoặc lưu đánh dấu ngày.
@@ -42,12 +42,12 @@ MTU过小|MTU quá nhỏ
 当前固件不支持右上角标注，请升级到 0x2A 或更高，或把位置改回日期下方|Phần mềm chưa hỗ trợ nhãn góc trên phải. Cần phiên bản 0x2A trở lên hoặc chuyển nhãn xuống dưới ngày.
 个字模并加载到设备|ký tự và nạp vào thiết bị
 标注分片发送失败|Gửi khối đánh dấu thất bại
-设备未确认标注已写入外置 Flash，请重试|Thiết bị chưa xác nhận lưu đánh dấu vào flash ngoài. Hãy thử lại.
-条日期标注到外置 Flash|đánh dấu ngày vào flash ngoài
+设备未确认标注已写入外置 Flash，请重试|Thiết bị chưa xác nhận lưu đánh dấu vào bộ nhớ đồng hồ. Hãy thử lại.
+条日期标注到外置 Flash|đánh dấu ngày vào bộ nhớ đồng hồ
 已下发|Đã gửi
 保存后回读失败，请再读一次核对|Đã lưu nhưng không đọc lại được. Hãy đọc lại để đối chiếu.
-设备未确认清除结果已写入外置 Flash，请重试|Thiết bị chưa xác nhận lưu kết quả xóa vào flash ngoài. Hãy thử lại.
-已清除设备标注并写入外置 Flash|Đã xóa đánh dấu và lưu vào flash ngoài
+设备未确认清除结果已写入外置 Flash，请重试|Thiết bị chưa xác nhận lưu kết quả xóa vào bộ nhớ đồng hồ. Hãy thử lại.
+已清除设备标注并写入外置 Flash|Đã xóa đánh dấu và lưu vào bộ nhớ đồng hồ
 已清除设备标注|Đã xóa đánh dấu trên thiết bị
 正在初始化设备|Đang khởi tạo thiết bị
 正在传送图片|Đang truyền ảnh
@@ -57,20 +57,20 @@ MTU过小|MTU quá nhỏ
 图片裁剪失败，请重新选择图片。|Cắt ảnh thất bại. Hãy chọn lại ảnh.
 未找到 manifest.json，固件包格式不正确|Không tìm thấy manifest.json; gói cập nhật sai định dạng
 manifest.json 缺少 manifest 字段|manifest.json thiếu trường manifest
-获取DFU服务超时|Hết thời gian chờ dịch vụ DFU
-获取DFU特征超时|Hết thời gian chờ đặc tính DFU
+获取DFU服务超时|Hết thời gian chờ kết nối cập nhật
+获取DFU特征超时|Hết thời gian chờ phản hồi từ đồng hồ
 连接或服务发现尚未稳定，等待后重试（第|Kết nối hoặc dịch vụ chưa ổn định, đợi rồi thử lại (lần
-正在自动查找 DFU 设备|Đang tự tìm thiết bị DFU
-提示: 若设备是 unbonded buttonless DFU，切换到 Bootloader 后 MAC 地址可能会变化。根据浏览器安全策略，网页必须再次通过设备选择框授权该新设备。若您以前升级时已选择过此 DfuTarg 并授权，浏览器才可自动识别。|Lưu ý: địa chỉ Bluetooth có thể thay đổi khi vào bộ nạp DFU. Trình duyệt có thể yêu cầu chọn và cấp quyền lại cho DfuTarg; chỉ tự nhận diện được nếu trước đó trang đã được cấp quyền.
+正在自动查找 DFU 设备|Đang tự tìm đồng hồ ở chế độ cập nhật
+提示: 若设备是 unbonded buttonless DFU，切换到 Bootloader 后 MAC 地址可能会变化。根据浏览器安全策略，网页必须再次通过设备选择框授权该新设备。若您以前升级时已选择过此 DfuTarg 并授权，浏览器才可自动识别。|Khi trình duyệt hỏi lại, hãy chọn DfuTarg để tiếp tục cập nhật.
 配置PRN失败，继续使用默认行为|Không đặt được PRN; tiếp tục với thiết lập mặc định
 字节兼容分片进行传输|byte mỗi khối trong chế độ truyền tương thích
-GATT 操作进行中，等待 50ms 并重试（第|GATT đang bận; đợi 50 ms rồi thử lại (lần
+GATT 操作进行中，等待 50ms 并重试（第|Bluetooth đang bận; đợi 50 ms rồi thử lại (lần
 writeWithoutResponse 不稳定，切换到 writeValue 模式|writeWithoutResponse không ổn định; chuyển sang writeValue
 分片大小|Kích thước khối
 写入失败，回退到|ghi thất bại, chuyển về
 PRN 等待异常，禁用后续 PRN 流控并回退到兼容模式|Lỗi chờ PRN; tắt kiểm soát PRN cho phần còn lại và dùng chế độ tương thích
-应用态未发现DFU服务，尝试在应用服务中查找Buttonless特征|Không thấy dịch vụ DFU; thử tìm lệnh vào DFU trong dịch vụ ứng dụng
-设备已处于 DFU 模式，跳过切换|Thiết bị đã ở DFU, không cần chuyển chế độ
+应用态未发现DFU服务，尝试在应用服务中查找Buttonless特征|Đang thử chuyển đồng hồ sang chế độ cập nhật.
+设备已处于 DFU 模式，跳过切换|Thiết bị đã ở cập nhật, không cần chuyển chế độ
 首轮高速传输未稳定，切换到兼容模式（delay=10ms）后重试|Truyền nhanh chưa ổn định; thử lại với chế độ tương thích, chờ 10 ms mỗi khối
 安全上下文(HTTPS/localhost)|Môi trường an toàn (HTTPS/localhost)
 离线ZIP解压(DecompressionStream)|Giải nén ZIP ngoại tuyến (DecompressionStream)
@@ -221,10 +221,10 @@ requestDevice 接口|Giao diện chọn thiết bị requestDevice
 起始 0x|bắt đầu 0x
 错误: 应用镜像超过工程配置应用区上限，当前MCU无法容纳该固件|Lỗi: phần mềm vượt vùng ứng dụng, chip không đủ bộ nhớ để chứa
 基础镜像|Ảnh chương trình cơ sở
-提示: 该镜像已接近/超过当前工程常见可用 DFU 缓存估算|Lưu ý: ảnh chương trình gần hoặc vượt dung lượng đệm DFU ước tính
+提示: 该镜像已接近/超过当前工程常见可用 DFU 缓存估算|Lưu ý: ảnh chương trình gần hoặc vượt dung lượng đệm cập nhật ước tính
 能否放下还取决于设备当前固件实际占用|khả năng chứa còn tùy dung lượng phần mềm hiện tại trên thiết bị
 提示: 组合包是否能放下仍取决于设备当前固件实际占用，网页只能做近似预检查|Lưu ý: khả năng chứa gói kết hợp còn tùy phần mềm hiện tại. Trang web chỉ kiểm tra gần đúng.
-预警: 包版本低于设备版本，可能被Bootloader拒绝(疑似降级)|Cảnh báo: phiên bản gói thấp hơn thiết bị, bộ nạp có thể từ chối hạ cấp
+预警: 包版本低于设备版本，可能被Bootloader拒绝(疑似降级)|Cảnh báo: phiên bản gói thấp hơn thiết bị, chế độ cập nhật có thể từ chối hạ cấp
 手动接管按钮已强制显示|Đã hiện nút tiếp tục thủ công
 浏览器不支持离线ZIP解压(DecompressionStream缺失)|Trình duyệt không hỗ trợ giải nén ZIP ngoại tuyến (thiếu DecompressionStream)
 ZIP本地头校验失败|Phần đầu tệp ZIP không hợp lệ
@@ -234,33 +234,33 @@ ZIP压缩方法不支持|Không hỗ trợ phương thức nén ZIP
 正在升级|Đang cập nhật
 复用当前已连接应用设备|Dùng thiết bị đang kết nối
 请在弹窗中选择应用设备|Chọn thiết bị đang chạy trong hộp thoại
-未检测到现有连接，按官方 unbonded buttonless DFU 流程选择应用设备|Chưa có kết nối. Chọn thiết bị đang chạy theo quy trình DFU chính thức của Nordic.
-请在弹窗中选择 DFU 设备（如 DfuTarg）|Chọn thiết bị DFU trong hộp thoại, ví dụ DfuTarg
-等待用户选择 DfuTarg/DFU Bootloader 设备；为兼容部分浏览器，这里会显示全部蓝牙设备|Đợi chọn DfuTarg hoặc bộ nạp DFU. Để tương thích trình duyệt, danh sách sẽ hiện tất cả thiết bị Bluetooth.
-名称符合 DFU Bootloader，先执行一次宽松预校验|tên phù hợp với bộ nạp DFU, đang kiểm tra sơ bộ
+未检测到现有连接，按官方 unbonded buttonless DFU 流程选择应用设备|Hãy kết nối đồng hồ trước khi cập nhật.
+请在弹窗中选择 DFU 设备（如 DfuTarg）|Chọn đồng hồ ở chế độ cập nhật trong hộp thoại, ví dụ DfuTarg
+等待用户选择 DfuTarg/DFU Bootloader 设备；为兼容部分浏览器，这里会显示全部蓝牙设备|Đợi chọn DfuTarg hoặc chế độ cập nhật. Để tương thích trình duyệt, danh sách sẽ hiện tất cả thiết bị Bluetooth.
+名称符合 DFU Bootloader，先执行一次宽松预校验|tên phù hợp với chế độ cập nhật, đang kiểm tra sơ bộ
 名称符合|Tên phù hợp
-但预校验未稳定通过；仍将继续尝试正式 DFU 连接|nhưng kiểm tra sơ bộ chưa ổn định; sẽ thử kết nối DFU chính thức
-名称不像 DfuTarg，正在校验其是否为 DFU Bootloader|tên không giống DfuTarg; đang kiểm tra dịch vụ bộ nạp DFU
+但预校验未稳定通过；仍将继续尝试正式 DFU 连接|nhưng kiểm tra sơ bộ chưa ổn định; sẽ thử kết nối cập nhật chính thức
+名称不像 DfuTarg，正在校验其是否为 DFU Bootloader|tên không giống DfuTarg; đang kiểm tra dịch vụ chế độ cập nhật
 校验|Kiểm tra
-不是可连接的 DFU Bootloader（第|không phải bộ nạp DFU có thể kết nối (lần
+不是可连接的 DFU Bootloader（第|không phải chế độ cập nhật có thể kết nối (lần
 所选设备|Thiết bị đã chọn
-不是 DFU Bootloader，请选择 DfuTarg 后重试|không phải bộ nạp DFU. Hãy chọn DfuTarg rồi thử lại.
-DFU 设备选择仍可继续|Vẫn có thể tiếp tục chọn thiết bị DFU
-请选择名称为 DfuTarg 的 DFU 设备后重试|Hãy chọn thiết bị DFU có tên DfuTarg rồi thử lại
-请先让设备进入 DfuTarg，再在弹窗中选择 DFU 设备|Đưa thiết bị vào DfuTarg trước, sau đó chọn thiết bị DFU trong hộp thoại
-当前会话已切换为“手动进入 DFU 模式”流程，直接选择 DfuTarg|Đã chuyển sang vào DFU thủ công. Hãy chọn trực tiếp DfuTarg.
-正在查找已授权 DFU 设备（|Đang tìm thiết bị DFU đã được cấp quyền (
-尝试在当前网页已授权的设备中查找 DFU 目标（|Tìm thiết bị DFU trong danh sách được cấp quyền cho trang này (
+不是 DFU Bootloader，请选择 DfuTarg 后重试|không phải chế độ cập nhật. Hãy chọn DfuTarg rồi thử lại.
+DFU 设备选择仍可继续|Vẫn có thể tiếp tục chọn đồng hồ ở chế độ cập nhật
+请选择名称为 DfuTarg 的 DFU 设备后重试|Hãy chọn đồng hồ ở chế độ cập nhật có tên DfuTarg rồi thử lại
+请先让设备进入 DfuTarg，再在弹窗中选择 DFU 设备|Đưa thiết bị vào DfuTarg trước, sau đó chọn đồng hồ ở chế độ cập nhật trong hộp thoại
+当前会话已切换为“手动进入 DFU 模式”流程，直接选择 DfuTarg|Đã chuyển sang vào cập nhật thủ công. Hãy chọn trực tiếp DfuTarg.
+正在查找已授权 DFU 设备（|Đang tìm đồng hồ ở chế độ cập nhật đã được cấp quyền (
+尝试在当前网页已授权的设备中查找 DFU 目标（|Tìm đồng hồ ở chế độ cập nhật trong danh sách được cấp quyền cho trang này (
 正在等待 DfuTarg 出现（|Đang đợi DfuTarg xuất hiện (
 秒）... 如果系统里已显示“已配对”，但当前网页还未授权该 DfuTarg，稍后仍可能需要你手动再选一次。|giây)... Dù hệ thống đã ghép đôi, bạn vẫn có thể phải chọn lại DfuTarg để cấp quyền cho trang web.
-已配置关闭自动识别 DFU 设备，直接弹出设备选择框|Đã tắt tự nhận diện DFU; mở hộp chọn thiết bị
-系统可能已经配对 DfuTarg，但当前网页尚未获得该设备授权，请点击“手动选择DFU设备并继续”并重新选择 DfuTarg|Hệ thống có thể đã ghép đôi DfuTarg nhưng trang web chưa được cấp quyền. Bấm “Chọn thiết bị DFU thủ công và tiếp tục” rồi chọn lại DfuTarg.
+已配置关闭自动识别 DFU 设备，直接弹出设备选择框|Đã tắt tự nhận diện cập nhật; mở hộp chọn thiết bị
+系统可能已经配对 DfuTarg，但当前网页尚未获得该设备授权，请点击“手动选择DFU设备并继续”并重新选择 DfuTarg|Hệ thống có thể đã ghép đôi DfuTarg nhưng trang web chưa được cấp quyền. Bấm “Chọn đồng hồ ở chế độ cập nhật thủ công và tiếp tục” rồi chọn lại DfuTarg.
 正在等待设备重启，准备继续升级|Đợi thiết bị khởi động lại để tiếp tục cập nhật
-当前镜像已完成，准备重新连接 DFU 设备继续|Đã xong ảnh chương trình hiện tại. Chuẩn bị kết nối lại DFU để tiếp tục
-检测到未完成的 DFU 会话，正在继续选择 DFU 设备|Phát hiện phiên DFU chưa xong. Tiếp tục chọn thiết bị DFU
-检测到可恢复 DFU 会话，主按钮将直接继续升级流程|Có phiên DFU có thể tiếp tục. Nút chính sẽ tiếp tục phiên này.
-请先选择 DFU 固件包(.zip)|Hãy chọn gói cập nhật DFU (.zip) trước
-请先选择 DFU 固件包|Hãy chọn gói cập nhật DFU trước
+当前镜像已完成，准备重新连接 DFU 设备继续|Đã xong ảnh chương trình hiện tại. Chuẩn bị kết nối lại cập nhật để tiếp tục
+检测到未完成的 DFU 会话，正在继续选择 DFU 设备|Phát hiện phiên cập nhật chưa xong. Tiếp tục chọn đồng hồ ở chế độ cập nhật
+检测到可恢复 DFU 会话，主按钮将直接继续升级流程|Có phiên cập nhật có thể tiếp tục. Nút chính sẽ tiếp tục phiên này.
+请先选择 DFU 固件包(.zip)|Hãy chọn gói cập nhật cập nhật (.zip) trước
+请先选择 DFU 固件包|Hãy chọn gói cập nhật cập nhật trước
 固件包中未找到可升级镜像|Không tìm thấy ảnh chương trình có thể cập nhật trong gói
 预检查失败|Kiểm tra sơ bộ thất bại
 固件包应用镜像过大，超过当前工程应用区上限|Ảnh ứng dụng trong gói quá lớn, vượt giới hạn vùng ứng dụng
@@ -268,81 +268,81 @@ DFU 设备选择仍可继续|Vẫn có thể tiếp tục chọn thiết bị DF
 预检查提示：检测到疑似降级，设备可能拒绝升级|Kiểm tra sơ bộ: có thể đang hạ cấp, thiết bị có thể từ chối
 预检查提示|Lưu ý kiểm tra sơ bộ
 预警: 包版本低于设备版本，可能被拒绝|Cảnh báo: phiên bản gói thấp hơn thiết bị, có thể bị từ chối
-正在切换到 DFU 模式|Đang chuyển sang chế độ DFU
-正在按 unbonded buttonless DFU 流程切换到 Bootloader|Đang chuyển sang bộ nạp theo quy trình DFU không cần nút bấm
-当前固件未暴露Buttonless DFU切换能力，请先手动让设备进入DFU模式(DfuTarg)后，再重新点击“选择设备并升级”。|Phần mềm hiện tại chưa hỗ trợ lệnh vào DFU. Đưa thiết bị vào DfuTarg thủ công rồi bấm “Chọn thiết bị và cập nhật”.
-自动切DFU失败：固件不支持Buttonless切换，请手动让设备进入DfuTarg后再升级|Không tự vào được DFU. Hãy đưa thiết bị vào DfuTarg thủ công rồi cập nhật.
+正在切换到 DFU 模式|Đang chuyển sang chế độ cập nhật
+正在按 unbonded buttonless DFU 流程切换到 Bootloader|Đang chuyển sang chế độ cập nhật theo quy trình cập nhật không cần nút bấm
+当前固件未暴露Buttonless DFU切换能力，请先手动让设备进入DFU模式(DfuTarg)后，再重新点击“选择设备并升级”。|Phần mềm hiện tại chưa hỗ trợ lệnh vào cập nhật. Đưa thiết bị vào DfuTarg thủ công rồi bấm “Chọn thiết bị và cập nhật”.
+自动切DFU失败：固件不支持Buttonless切换，请手动让设备进入DfuTarg后再升级|Không tự vào được cập nhật. Hãy đưa thiết bị vào DfuTarg thủ công rồi cập nhật.
 请先手动让设备进入DfuTarg，再重新点击升级|Đưa thiết bị vào DfuTarg thủ công rồi bấm cập nhật lại
-等待用户手动选择 DFU 设备继续|Đợi chọn thiết bị DFU thủ công để tiếp tục
+等待用户手动选择 DFU 设备继续|Đợi chọn đồng hồ ở chế độ cập nhật thủ công để tiếp tục
 系统已配对不代表网页已授权，请手动重新选择 DfuTarg|Ghép đôi trong hệ thống chưa có nghĩa trang web đã được cấp quyền. Hãy chọn lại DfuTarg.
 请手动选择 DfuTarg 继续|Chọn DfuTarg thủ công để tiếp tục
-DFU设备选择已取消，但会话仍可继续|Đã hủy chọn thiết bị DFU, nhưng vẫn có thể tiếp tục phiên
-DFU 已取消：用户关闭了设备选择窗口|Đã hủy DFU vì người dùng đóng hộp chọn thiết bị
-可尝试点击“手动选择DFU设备并继续”重试|Có thể bấm “Chọn thiết bị DFU thủ công và tiếp tục” để thử lại
+DFU设备选择已取消，但会话仍可继续|Đã hủy chọn đồng hồ ở chế độ cập nhật, nhưng vẫn có thể tiếp tục phiên
+DFU 已取消：用户关闭了设备选择窗口|Đã hủy cập nhật vì người dùng đóng hộp chọn thiết bị
+可尝试点击“手动选择DFU设备并继续”重试|Có thể bấm “Chọn đồng hồ ở chế độ cập nhật thủ công và tiếp tục” để thử lại
 保留会话，等待用户手动重试|Giữ phiên, đợi người dùng thử lại thủ công
 可手动选择设备重试|Có thể chọn thiết bị thủ công để thử lại
 收到手动接管按钮点击|Đã bấm nút tiếp tục thủ công
-DFU 正在执行，请稍候后再试|DFU đang chạy. Vui lòng đợi rồi thử lại.
-没有待继续的DFU会话，请先点击“选择设备并升级”|Không có phiên DFU đang chờ. Hãy bấm “Chọn thiết bị và cập nhật” trước.
+DFU 正在执行，请稍候后再试|cập nhật đang chạy. Vui lòng đợi rồi thử lại.
+没有待继续的DFU会话，请先点击“选择设备并升级”|Không có phiên cập nhật đang chờ. Hãy bấm “Chọn thiết bị và cập nhật” trước.
 已取消手动选择，可再次点击继续|Đã hủy chọn thủ công. Có thể bấm tiếp tục để chọn lại.
-DFU 手动选择已取消，当前会话保留，可再次点击继续|Đã hủy chọn DFU thủ công nhưng vẫn giữ phiên. Có thể bấm tiếp tục để chọn lại.
-可尝试再次点击“手动选择DFU设备并继续”重试|Có thể bấm lại “Chọn thiết bị DFU thủ công và tiếp tục” để thử lại
+DFU 手动选择已取消，当前会话保留，可再次点击继续|Đã hủy chọn cập nhật thủ công nhưng vẫn giữ phiên. Có thể bấm tiếp tục để chọn lại.
+可尝试再次点击“手动选择DFU设备并继续”重试|Có thể bấm lại “Chọn đồng hồ ở chế độ cập nhật thủ công và tiếp tục” để thử lại
 保留会话，等待用户手动再次重试|Giữ phiên, đợi người dùng thử lại thủ công
 可再次手动选择设备重试|Có thể chọn lại thiết bị thủ công để thử lại
-环境自检通过，可执行离线 DFU|Môi trường đạt yêu cầu; có thể cập nhật DFU ngoại tuyến
-DFU 环境自检通过|Môi trường DFU đạt yêu cầu
+环境自检通过，可执行离线 DFU|Môi trường đạt yêu cầu; có thể cập nhật cập nhật ngoại tuyến
+DFU 环境自检通过|Môi trường cập nhật đạt yêu cầu
 通过|Đạt
 自检|Tự kiểm tra
 请在弹窗中选择要切换的应用设备|Chọn thiết bị cần chuyển chế độ trong hộp thoại
-开始手动切换 DFU 模式：请选择要重启到 DfuTarg 的应用设备|Bắt đầu chuyển DFU thủ công: chọn thiết bị cần khởi động vào DfuTarg
-正在连接设备并发送 DFU 切换指令|Đang kết nối và gửi lệnh chuyển sang DFU
+开始手动切换 DFU 模式：请选择要重启到 DfuTarg 的应用设备|Bắt đầu chuyển cập nhật thủ công: chọn thiết bị cần khởi động vào DfuTarg
+正在连接设备并发送 DFU 切换指令|Đang kết nối và gửi lệnh chuyển sang cập nhật
 正在发送切换指令|Đang gửi lệnh chuyển chế độ
-手动切换 DFU 模式成功！|Đã chuyển sang DFU thủ công!
-手动切换 DFU 指令发送成功！设备应已重启进入 DfuTarg。升级流程已自动切换为“手动进入 DFU 模式”流程，请直接点击“选择设备并升级”选择 DfuTarg 设备。|Đã gửi lệnh vào DFU. Thiết bị sẽ khởi động vào DfuTarg. Bấm “Chọn thiết bị và cập nhật” rồi chọn DfuTarg để tiếp tục.
+手动切换 DFU 模式成功！|Đã chuyển sang cập nhật thủ công!
+手动切换 DFU 指令发送成功！设备应已重启进入 DfuTarg。升级流程已自动切换为“手动进入 DFU 模式”流程，请直接点击“选择设备并升级”选择 DfuTarg 设备。|Đã gửi lệnh vào cập nhật. Thiết bị sẽ khởi động vào DfuTarg. Bấm “Chọn thiết bị và cập nhật” rồi chọn DfuTarg để tiếp tục.
 切换成功，请在设备重启后点击“选择设备并升级”|Đã chuyển chế độ. Đợi thiết bị khởi động lại rồi bấm “Chọn thiết bị và cập nhật”.
 手动切换已取消：用户关闭了设备选择窗口|Đã hủy chuyển thủ công vì người dùng đóng hộp chọn thiết bị
 手动切换失败|Chuyển chế độ thủ công thất bại
 固件包加载失败|Không nạp được gói cập nhật
 已恢复默认升级流程，请从应用设备重新开始|Đã khôi phục quy trình mặc định. Hãy bắt đầu lại từ thiết bị đang chạy.
-已恢复默认 DFU 流程：后续将先选择应用设备再切换到 DfuTarg|Đã khôi phục quy trình DFU mặc định: chọn thiết bị đang chạy rồi chuyển sang DfuTarg
+已恢复默认 DFU 流程：后续将先选择应用设备再切换到 DfuTarg|Đã khôi phục quy trình cập nhật mặc định: chọn thiết bị đang chạy rồi chuyển sang DfuTarg
 已放弃当前可恢复会话|Đã hủy phiên có thể tiếp tục
-已放弃当前可恢复的 DFU 会话|Đã hủy phiên DFU có thể tiếp tục
+已放弃当前可恢复的 DFU 会话|Đã hủy phiên cập nhật có thể tiếp tục
 暂无可导出的升级日志|Chưa có nhật ký cập nhật để tải xuống
 升级日志已导出|Đã tải nhật ký cập nhật xuống
 分步升级流程|Quy trình cập nhật từng bước
-当前存在待继续的 DFU 会话。请在“步骤 3”中点击“继续升级”或“手动选择 DFU 设备并继续”。|Có phiên DFU đang chờ. Tại Bước 3, bấm “Tiếp tục cập nhật” hoặc “Chọn thiết bị DFU thủ công và tiếp tục”.
-当前推荐分步流程：请先在“步骤 2”选择并重启设备，等设备进入 DFU 模式后，在“步骤 3”选择 DfuTarg 升级。|Nên cập nhật từng bước: tại Bước 2, chọn và khởi động lại thiết bị; khi đã vào DFU, sang Bước 3 chọn DfuTarg.
+当前存在待继续的 DFU 会话。请在“步骤 3”中点击“继续升级”或“手动选择 DFU 设备并继续”。|Có phiên cập nhật đang chờ. Tại Bước 3, bấm “Tiếp tục cập nhật” hoặc “Chọn đồng hồ ở chế độ cập nhật thủ công và tiếp tục”.
+当前推荐分步流程：请先在“步骤 2”选择并重启设备，等设备进入 DFU 模式后，在“步骤 3”选择 DfuTarg 升级。|Nên cập nhật từng bước: tại Bước 2, chọn và khởi động lại thiết bị; khi đã vào cập nhật, sang Bước 3 chọn DfuTarg.
 当前处于分步升级模式，且有未完成的会话。请勿重新开始，直接在“步骤 3”点击“继续升级”即可。|Đang có phiên cập nhật từng bước chưa xong. Không bắt đầu lại; bấm “Tiếp tục cập nhật” tại Bước 3.
 系统受浏览器安全规则限制无法自动重连；分步手动流程可确保每次弹窗都有合法的用户手势交互，避免被浏览器拦截。|Quy tắc an toàn của trình duyệt có thể chặn tự kết nối lại. Quy trình từng bước cho phép bạn chủ động bấm chọn thiết bị ở mỗi giai đoạn.
-当前按 Nordic 官方 unbonded buttonless DFU 流程执行：先选择应用设备，再切换到 DfuTarg。|Dùng quy trình DFU chính thức của Nordic: chọn thiết bị đang chạy trước, sau đó chuyển sang DfuTarg.
-当前仍有一个可恢复的 DFU 会话。此时主按钮已切换为“继续升级”，点击后会直接继续选择 DFU 设备，不会重新走应用设备选择。|Vẫn có phiên DFU có thể tiếp tục. Nút chính “Tiếp tục cập nhật” sẽ cho chọn thiết bị DFU, không quay lại bước chọn thiết bị đang chạy.
-页面跳转不会继承浏览器中的 GATT 连接，所以从主界面跳到本页后，升级阶段会重新选择应用设备；切到 Bootloader 后，即使系统蓝牙里已经显示 DfuTarg“已配对”，只要当前网页还没有该设备授权，页面仍会提示你再次手动确认。|Trang cập nhật không kế thừa kết nối GATT từ trang trước. Bạn cần chọn lại thiết bị; khi vào DfuTarg, hãy cấp quyền lại cho trang nếu được hỏi, dù hệ thống đã ghép đôi.
+当前按 Nordic 官方 unbonded buttonless DFU 流程执行：先选择应用设备，再切换到 DfuTarg。|Hãy kết nối đồng hồ trước khi cập nhật.
+当前仍有一个可恢复的 DFU 会话。此时主按钮已切换为“继续升级”，点击后会直接继续选择 DFU 设备，不会重新走应用设备选择。|Vẫn có phiên cập nhật có thể tiếp tục. Nút chính “Tiếp tục cập nhật” sẽ cho chọn đồng hồ ở chế độ cập nhật, không quay lại bước chọn thiết bị đang chạy.
+页面跳转不会继承浏览器中的 GATT 连接，所以从主界面跳到本页后，升级阶段会重新选择应用设备；切到 Bootloader 后，即使系统蓝牙里已经显示 DfuTarg“已配对”，只要当前网页还没有该设备授权，页面仍会提示你再次手动确认。|Trang cập nhật không kế thừa kết nối Bluetooth từ trang trước. Bạn cần chọn lại thiết bị; khi vào DfuTarg, hãy cấp quyền lại cho trang nếu được hỏi, dù hệ thống đã ghép đôi.
 独立打开|Mở trực tiếp
 当前页面未检测到主界面跳转状态。由于页面之间不能继承 Web Bluetooth 的 GATT 连接，升级时会重新选择应用设备或 DfuTarg。|Trang được mở trực tiếp. Do không kế thừa kết nối Bluetooth giữa các trang, hãy chọn lại thiết bị đang chạy hoặc DfuTarg để cập nhật.
-未检测到主界面跳转状态，按独立 DFU 页面处理|Không có trạng thái từ trang điều khiển; dùng trang DFU độc lập
+未检测到主界面跳转状态，按独立 DFU 页面处理|Không có trạng thái từ trang điều khiển; dùng trang cập nhật độc lập
 主界面跳转|Mở từ trang điều khiển
 未知来源|Không rõ nguồn mở trang
-已从主界面进入 DFU 升级页。跳转前已断开设备|Đã mở trang cập nhật DFU từ trang điều khiển. Đã ngắt kết nối thiết bị
+已从主界面进入 DFU 升级页。跳转前已断开设备|Đã mở trang cập nhật cập nhật từ trang điều khiển. Đã ngắt kết nối thiết bị
 的主连接；进入本页后需要重新选择应用设备或 DfuTarg 才能升级。|trước khi chuyển trang. Hãy chọn lại thiết bị đang chạy hoặc DfuTarg để cập nhật.
-已从主界面进入 DFU 升级页。浏览器不会跨页面保留蓝牙连接；进入本页后需要重新选择应用设备或 DfuTarg 才能升级。|Đã mở trang DFU. Trình duyệt không giữ kết nối giữa các trang; hãy chọn lại thiết bị đang chạy hoặc DfuTarg.
-从主界面进入 DFU 页，原连接设备|Mở trang DFU từ trang điều khiển, thiết bị trước đó
-已从主界面进入 DFU 升级页。主界面当时没有活动蓝牙连接，本页将从选择设备开始执行 DFU。|Đã mở trang DFU khi chưa có kết nối Bluetooth. Bắt đầu bằng cách chọn thiết bị.
-从主界面进入 DFU 页，未携带活动连接|Mở trang DFU từ trang điều khiển, không có kết nối đang hoạt động
-DFU 升级进行中，请先等待完成或失败后再返回|DFU đang chạy. Đợi kết thúc trước khi quay lại.
-已阻止返回主界面：当前 DFU 正在进行中|Chưa thể về trang điều khiển vì DFU đang chạy
-当前有可恢复的 DFU 会话，离开页面后将无法继续。确定返回主界面吗？|Có phiên DFU đang chờ tiếp tục. Rời trang sẽ mất phiên này. Vẫn về trang điều khiển?
-已取消返回主界面：保留当前可恢复的 DFU 会话|Đã hủy quay lại; giữ phiên DFU đang chờ
-DFU 升级进行中，暂时不能放弃当前会话|DFU đang chạy, chưa thể hủy phiên
-已阻止放弃当前会话：当前 DFU 正在进行中|Chưa thể hủy phiên vì DFU đang chạy
-当前没有可放弃的 DFU 会话|Không có phiên DFU để hủy
-放弃后将无法继续当前 DFU 会话。确定要放弃吗？|Sau khi hủy sẽ không thể tiếp tục phiên DFU này. Bạn có chắc muốn hủy?
-已取消放弃当前 DFU 会话|Đã giữ lại phiên DFU hiện tại
-已放弃当前 DFU 会话|Đã hủy phiên DFU hiện tại
-当前仍有进行中或待继续的 DFU 会话，暂时不能恢复默认流程|Còn phiên DFU đang chạy hoặc chờ tiếp tục; chưa thể khôi phục quy trình mặc định
-已阻止恢复默认流程：当前仍存在活动或待继续的 DFU 会话|Chưa thể khôi phục mặc định vì còn phiên DFU đang hoạt động hoặc chờ tiếp tục
+已从主界面进入 DFU 升级页。浏览器不会跨页面保留蓝牙连接；进入本页后需要重新选择应用设备或 DfuTarg 才能升级。|Đã mở trang cập nhật. Trình duyệt không giữ kết nối giữa các trang; hãy chọn lại thiết bị đang chạy hoặc DfuTarg.
+从主界面进入 DFU 页，原连接设备|Mở trang cập nhật từ trang điều khiển, thiết bị trước đó
+已从主界面进入 DFU 升级页。主界面当时没有活动蓝牙连接，本页将从选择设备开始执行 DFU。|Đã mở trang cập nhật khi chưa có kết nối Bluetooth. Bắt đầu bằng cách chọn thiết bị.
+从主界面进入 DFU 页，未携带活动连接|Mở trang cập nhật từ trang điều khiển, không có kết nối đang hoạt động
+DFU 升级进行中，请先等待完成或失败后再返回|cập nhật đang chạy. Đợi kết thúc trước khi quay lại.
+已阻止返回主界面：当前 DFU 正在进行中|Chưa thể về trang điều khiển vì cập nhật đang chạy
+当前有可恢复的 DFU 会话，离开页面后将无法继续。确定返回主界面吗？|Có phiên cập nhật đang chờ tiếp tục. Rời trang sẽ mất phiên này. Vẫn về trang điều khiển?
+已取消返回主界面：保留当前可恢复的 DFU 会话|Đã hủy quay lại; giữ phiên cập nhật đang chờ
+DFU 升级进行中，暂时不能放弃当前会话|cập nhật đang chạy, chưa thể hủy phiên
+已阻止放弃当前会话：当前 DFU 正在进行中|Chưa thể hủy phiên vì cập nhật đang chạy
+当前没有可放弃的 DFU 会话|Không có phiên cập nhật để hủy
+放弃后将无法继续当前 DFU 会话。确定要放弃吗？|Sau khi hủy sẽ không thể tiếp tục phiên cập nhật này. Bạn có chắc muốn hủy?
+已取消放弃当前 DFU 会话|Đã giữ lại phiên cập nhật hiện tại
+已放弃当前 DFU 会话|Đã hủy phiên cập nhật hiện tại
+当前仍有进行中或待继续的 DFU 会话，暂时不能恢复默认流程|Còn phiên cập nhật đang chạy hoặc chờ tiếp tục; chưa thể khôi phục quy trình mặc định
+已阻止恢复默认流程：当前仍存在活动或待继续的 DFU 会话|Chưa thể khôi phục mặc định vì còn phiên cập nhật đang hoạt động hoặc chờ tiếp tục
 已恢复默认升级流程|Đã khôi phục quy trình cập nhật mặc định
 连接正常运行的设备，将它重启到 DfuTarg。设备已处于 DfuTarg 时，可直接进入下一步。|Kết nối thiết bị đang chạy để khởi động vào DfuTarg. Nếu đã ở DfuTarg, chuyển thẳng sang bước tiếp theo.
-页面跳转不会继承浏览器中的 GATT 连接，所以从主界面跳到本页后，升级阶段会重新选择应用设备；切到 Bootloader 后，如果浏览器尚未持有 DfuTarg 授权，页面会提示你再次确认。|Trang mới không kế thừa kết nối Bluetooth. Bạn cần chọn lại thiết bị; sau khi vào bộ nạp, trình duyệt có thể yêu cầu cấp quyền cho DfuTarg lần nữa.
+页面跳转不会继承浏览器中的 GATT 连接，所以从主界面跳到本页后，升级阶段会重新选择应用设备；切到 Bootloader 后，如果浏览器尚未持有 DfuTarg 授权，页面会提示你再次确认。|Trang mới không kế thừa kết nối Bluetooth. Bạn cần chọn lại thiết bị; sau khi vào chế độ cập nhật, trình duyệt có thể yêu cầu cấp quyền cho DfuTarg lần nữa.
 请在浏览器中选择设备，连接完成后可开始操作。|Chọn thiết bị trong trình duyệt. Khi kết nối xong, bạn có thể bắt đầu sử dụng.
 设备正在处理操作，请等待完成。|Thiết bị đang xử lý. Vui lòng đợi hoàn tất.
 设备已连接|Đã kết nối thiết bị
@@ -406,9 +406,9 @@ DFU 升级进行中，暂时不能放弃当前会话|DFU đang chạy, chưa th�
 °)。将按默认方向(-90°)适配。|°). Sẽ xoay theo hướng mặc định (-90°).
 是否继续发送？|Tiếp tục gửi?
 检测到画布方向与驱动不一致，发送前自动旋转适配为|Hướng ảnh không khớp màn hình. Tự xoay ảnh trước khi gửi thành
-尚未收到MTU，发送一次INIT用于协商（不作为常规传图步骤）|Chưa nhận được MTU. Gửi một yêu cầu khởi tạo để thương lượng, không lặp bước này ở mỗi lần truyền ảnh.
+尚未收到MTU，发送一次INIT用于协商（不作为常规传图步骤）|Đang chờ kết nối sẵn sàng để gửi ảnh.
 屏幕初始化失败，取消发送|Khởi tạo màn hình thất bại; đã hủy gửi
-MTU仍为默认20，取消发送以免超过512块上限导致花屏|MTU vẫn là 20. Hủy gửi để tránh vượt 512 khối và làm lỗi ảnh.
+MTU仍为默认20，取消发送以免超过512块上限导致花屏|Đường truyền chưa sẵn sàng. Hãy kết nối lại rồi gửi ảnh.
 CRC 传图模块未加载，请刷新网页后重试|Chưa nạp mô-đun truyền ảnh CRC. Hãy tải lại trang rồi thử lại.
 使用CRC校验传输模式|Đang dùng truyền ảnh có kiểm tra CRC
 当前固件不支持此颜色模式。|Phần mềm thiết bị không hỗ trợ chế độ màu này.
@@ -458,8 +458,8 @@ CRC 传图模块未加载，请刷新网页后重试|Chưa nạp mô-đun truy�
 正在重连|Đang kết nối lại
 设备刷新失败（状态|Thiết bị làm mới thất bại (trạng thái
 ），请检查屏幕或稍后重试|), hãy kiểm tra màn hình hoặc thử lại sau
-配置写入外置 Flash 失败（状态|Ghi cấu hình vào flash ngoài thất bại (trạng thái
-MTU 已更新为|MTU đã đổi thành
+配置写入外置 Flash 失败（状态|Ghi cấu hình vào bộ nhớ đồng hồ thất bại (trạng thái
+MTU 已更新为|Cỡ gói dữ liệu đã đổi thành
 远端时间|Giờ trên thiết bị
 收到配置|Đã nhận cấu hình
 英寸|inch
@@ -468,7 +468,7 @@ MTU 已更新为|MTU đã đổi thành
 检测到UC8179，已启用全屏时钟按钮|Đã nhận diện màn 7.5; đã bật nút đồng hồ toàn màn
 连接流程进行中，请稍候|Đang kết nối, vui lòng đợi
 连接已取消或设备状态已变化|Kết nối đã hủy hoặc trạng thái thiết bị đã thay đổi
-复用已有 GATT 连接|Sử dụng kết nối GATT hiện có
+复用已有 GATT 连接|Sử dụng kết nối Bluetooth hiện có
 获取特征超时|Hết thời gian chờ đọc dịch vụ
 准备重试|Chuẩn bị thử lại
 连接初始化已中断，请重新连接设备|Khởi tạo kết nối bị gián đoạn. Hãy kết nối lại thiết bị.
@@ -479,8 +479,8 @@ MTU 已更新为|MTU đã đổi thành
 等待上报|Đợi thiết bị phản hồi
 连接后初始化失败：INIT 命令未完成|Khởi tạo kết nối thất bại: thiết bị chưa hoàn tất lệnh khởi tạo
 连接后自动时间同步失败|Không tự đồng bộ được giờ sau khi kết nối
-传图MTU已就绪|MTU truyền ảnh đã sẵn sàng
-尚未收到设备MTU，发图前会再等待一次|Chưa nhận được MTU. Sẽ đợi lại trước khi gửi ảnh.
+传图MTU已就绪|Cỡ gói dữ liệu truyền ảnh đã sẵn sàng
+尚未收到设备MTU，发图前会再等待一次|Đang chờ kết nối sẵn sàng để gửi ảnh.
 已重新连接，历史日志已清空。|Đã kết nối lại và xóa nhật ký cũ.
 连接初始化失败|Khởi tạo kết nối thất bại
 开启|Bật
