@@ -14,7 +14,7 @@
   const big=nrf52PanelProfile===41,p=position(),width=big?120:104,height=48;
   return {x:p&1?(big?296:250)-width:0,y:p&2?128-height:0,width,height};
  };
- const selected=()=>known()&&$('art-clock-layout').value==='art';
+ const selected=()=>!root.ZSmall?.active()&&known()&&$('art-clock-layout').value==='art';
  const en=()=>root.EpdWebsiteI18n?.current()==='en';
  const text=s=>root.EpdWebsiteI18n?.translate(s)||s;
  const wording=(vi,english)=>en()?english:vi;
@@ -27,7 +27,7 @@
    title:wording('Đồng hồ tranh','Art clock'),description:stacked()?wording('Giờ đỏ phía trên, phút đen phía dưới; tranh ở bên phải.','Red hours above black minutes, with art on the right.'):movable()?wording('Tranh phủ toàn màn hình. Chọn một trong bốn góc để đặt giờ.','Full-screen art. Choose one of four corners for the time.'):full()?wording('Tranh phủ toàn màn hình; ô trắng góc trên bên phải hiển thị giờ và ngày tháng năm.','Full-screen art with time and date in a white top-right corner.'):wording('Tranh bên trái; giờ, ngày và thứ bên phải. Giờ tự cập nhật mỗi phút.','Art on the left; time, date and weekday on the right. Time updates every minute.')};
  };
  function controls(){
-  const ok=known(),key=ok?T.key()+'|'+nrf52FirmwareVersion:'';
+  const ok=known()&&!root.ZSmall?.active(),key=ok?T.key()+'|'+nrf52FirmwareVersion:'';
   if(key!==deviceKey){deviceKey=key;positionRead=false;positionDirty=false;$('art-clock-position').value='1';if(ok&&!root.SmallClockAlbum?.hasRetry())$('art-clock-layout').value=nrf52DisplayMode===15?'art':'classic';}
   const active=selected(),locked=busy()||loading;
   $('art-clock-controls').hidden=!ok;$('art-clock-gallery').hidden=!active;

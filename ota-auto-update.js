@@ -28,11 +28,11 @@ if(typeof deviceProtocol==='undefined'||deviceProtocol!==PROTOCOL_NRF52||!gattSe
  const say=s=>{note.textContent=s;};
  function unrecognizedMessage(){
   if(typeof deviceProtocol==='undefined'||deviceProtocol!==PROTOCOL_NRF52||!gattServer?.connected)
-   return 'Kết nối đồng hồ 2.13 hoặc 2.9 CE/no CE để kiểm tra. Với 7.5 Original-VI, kết nối trong Đồng hồ 7.5 rồi mở mục cập nhật từ đó. Đồng hồ đời cũ vẫn dùng mục chọn file bên dưới.';
+   return 'Hãy kết nối đồng hồ 2.13 hoặc 2.9 để kiểm tra. Với màn 7.5, hãy mở mục Đồng hồ 7.5 và kết nối tại đó.';
   const version=typeof nrf52FirmwareVersion==='number'&&Number.isInteger(nrf52FirmwareVersion)&&nrf52FirmwareVersion>0?nrf52FirmwareVersion:'chưa đọc được';
   const profile=typeof nrf52PanelProfile==='number'&&Number.isInteger(nrf52PanelProfile)?'0x'+nrf52PanelProfile.toString(16).toUpperCase():'chưa nhận được';
   const panel=nrf52PanelProfile===0x21?'2.13':nrf52PanelProfile===0x29?'2.9':'chưa xác định';
-  return 'Bluetooth đã kết nối nhưng web chưa xác định được đúng gói OTA. Thông tin kiểm tra: firmware '+version+'; màn '+panel+'; mã màn '+profile+'. Hãy gửi nguyên thông báo này cho hỗ trợ. Chưa chọn hoặc gửi firmware; thiết bị đời cũ có thể cần file OTA riêng.';
+  return 'Chưa nhận diện được đồng hồ. Hãy kết nối lại. Nếu vẫn gặp lỗi, liên hệ nơi bán để nhận đúng tệp cập nhật.';
  }
  async function read(url){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
@@ -73,14 +73,14 @@ if(typeof deviceProtocol==='undefined'||deviceProtocol!==PROTOCOL_NRF52||!gattSe
    const matches=cat.products.filter(p=>p.id===identity.id);if(matches.length!==1)throw Error('Chưa có bản tự động cho loại đồng hồ này. Hãy dùng file được cung cấp.');
    const p=matches[0],model=identity.model;
    if(p.model!==model||p.resource_profile!==identity.profile||!Number.isInteger(p.version)||p.version<1||p.version>4294967295||!/^updates\/[a-zA-Z0-9_.-]+\.zip$/.test(p.url)||!/^[0-9a-f]{64}$/.test(p.sha256))throw Error('Thông tin gói cập nhật không phù hợp.');
-   if(identity.version>=p.version){say('Phần mềm đã có bản mới nhất trong trang này (đồng hồ: '+identity.version+'; danh mục: '+p.version+'). Nếu đồng hồ hiện NO DATA, bấm Khôi phục đồng hồ bên dưới.');return;}
+   if(identity.version>=p.version){say('Đồng hồ đang dùng bản mới nhất. Nếu màn hình chưa hiển thị lịch, hãy chọn Khôi phục đồng hồ.');return;}
    const bytes=await read(new URL(p.url,base)),digest=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
    if([...digest].map(v=>v.toString(16).padStart(2,'0')).join('')!==p.sha256)throw Error('Gói tải xuống chưa đầy đủ hoặc đã bị thay đổi.');
    const now=current();if(!now||now.id!==identity.id||now.device!==identity.device||now.version!==identity.version)throw Error('Thiết bị đã đổi. Kết nối lại đúng đồng hồ và kiểm tra lần nữa.');
    if(!await window.EpdDfu.load(bytes,p.label))throw Error('Chưa kiểm tra được gói cập nhật.');
    const info=window.EpdDfu.info();if(!info||info.model!==p.model||info.version!==p.version){window.EpdDfu.unload();throw Error('Gói không khớp danh sách cập nhật.');}
    pending={...identity,target:p.version,model:p.model,sent:false};
-   say('Đã chọn đúng bản cho '+p.label+'. Bấm Bắt đầu cập nhật bên dưới; khi được yêu cầu, bấm tiếp và chọn DfuTarg. Đồng hồ đời cũ hãy dùng file OTA riêng.');
+   say('Đã chọn đúng bản cho '+p.label+'. Bấm Bắt đầu cập nhật bên dưới; khi được yêu cầu, bấm tiếp và chọn DfuTarg.');
   }catch(e){say((location.protocol==='file:'?'Hãy mở trang GitHub để tải bản tự động, hoặc chọn file ZIP bên dưới. ':'Chưa kiểm tra được bản cập nhật. Thử lại hoặc chọn file ZIP bên dưới. ')+(e.name==='AbortError'?'Kết nối tải file quá chậm.':e.message));}
   finally{busy=false;check.disabled=false;window.EpdDfu.refresh?.();}
  }

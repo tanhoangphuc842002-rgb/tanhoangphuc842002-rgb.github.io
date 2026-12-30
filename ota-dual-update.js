@@ -7,7 +7,15 @@
  const ui=Object.fromEntries(ids.map(n=>[n,document.getElementById('dfu-'+n)]));
  const service='0000fe59-0000-1000-8000-00805f9b34fb';
  let busy=false,waiting=false,images=null,meta=null,info=null,phase=0,device=null,appOwner=null,generation=0;
- const status=s=>{ui.status.textContent=s;},log=s=>{ui.log.value+='['+new Date().toLocaleTimeString('vi-VN')+'] '+(typeof t==='function'?t(s):s)+'\n';ui.log.scrollTop=ui.log.scrollHeight;};
+ function customer(s){
+ s=String(s);
+ if(/cancelled|canceled/i.test(s))return 'Bạn đã đóng cửa sổ chọn thiết bị.';
+ if(/GATT|NetworkError|disconnected|connection attempt/i.test(s))return 'Kết nối bị gián đoạn. Đưa đồng hồ lại gần rồi thử lại.';
+ if(/characteristic|notification|service|buttonless|^sent DFU|^connecting/i.test(s))return '';
+ if(/\b(DFU|OTA|firmware|CRC|MTU|UUID|byte|offset|nRF52|bootloader|BLE|hex)\b|0x[0-9a-f]+/i.test(s))return 'Kiểm tra kết nối và chọn đúng tệp cập nhật rồi thử lại.';
+ return s;
+ }
+ const status=s=>{ui.status.textContent=customer(s);},log=s=>{s=customer(s);if(!s)return;ui.log.value+='['+new Date().toLocaleTimeString('vi-VN')+'] '+(typeof t==='function'?t(s):s)+'\n';ui.log.scrollTop=ui.log.scrollHeight;};
  function connectedApp(){
   // Bind packages on the shared small-clock web. The standalone 7.5 flow owns its own selection.
   return window.EpdAutoUpdate&&typeof gattServer!=='undefined'&&gattServer?.connected&&
@@ -119,16 +127,16 @@
    if(!base&&!app)throw Error('File không chứa dữ liệu cập nhật.');
    const encrypted=manifest.dh_encrypted_ota;
    if(encrypted){
-    if(encrypted.format!=='DHE1'||base||!app||Object.keys(manifest.manifest).length!==1||app.imageData.byteLength>(encrypted.model_id===0x0752?0x11000:encrypted.model_id===0x0751?0x10000:0xd000)||app.initData.byteLength>256)throw Error('Gói mã hóa không hợp lệ.');
+    if(encrypted.format!=='DHE1'||base||!app||Object.keys(manifest.manifest).length!==1||app.imageData.byteLength>(encrypted.model_id===0x0752?0x11000:encrypted.model_id===0x0751?0x10000:0xd000)||app.initData.byteLength>256)throw Error('Tệp cập nhật không hợp lệ.');
     info=await DHOtaVerify(app,encrypted);meta=encrypted;
    }else{
-    for(const image of [base,app].filter(Boolean))if(DHOtaInspect(image))throw Error('Gói mã hóa thiếu thông tin xác thực. Đã dừng trước khi gửi.');
+    for(const image of [base,app].filter(Boolean))if(DHOtaInspect(image))throw Error('Không thể kiểm tra tệp này. Hãy chọn lại tệp từ nơi bán.');
    }
    if(token!==generation)return false;
    if(owner&&!samePeer(owner,connectedApp()))throw Error('Đồng hồ đã đổi trong khi kiểm tra gói. Hãy kiểm tra lại bản cập nhật.');
    const conflict=packageConflict();if(conflict)throw Error(conflict);
    appOwner=owner;
-   images=[base,app].filter(Boolean);ui['package-info'].textContent=name+(meta?' — '+meta.model:'');
+   images=[base,app].filter(Boolean);ui['package-info'].textContent=/^Đồng hồ [0-9.]+ v[0-9.]+$/.test(name)?name:'Đã chọn tệp cập nhật.';
    ui['start-button'].textContent='Bắt đầu cập nhật';status('Gói đã sẵn sàng. Bấm Bắt đầu cập nhật.');log('Đã kiểm tra gói cập nhật.');return true;
   }catch(e){clearSelection();ui['package-info'].textContent='Chưa có gói hợp lệ.';status('Chưa tải được gói: '+message(e));log(message(e));return false;}
   finally{busy=false;controls();}
@@ -149,7 +157,7 @@
   controls();
   if(busy||!images)return;
   if(window.VNDataBusy?.()||window.EpdAutoUpdate?.busy()||window.countdownOperationBusy||(typeof clockImageUploadBusy!=='undefined'&&clockImageUploadBusy)){status('Chờ thao tác hiện tại hoàn tất rồi cập nhật.');return;}
-  if(!navigator.bluetooth?.requestDevice){status('Để cập nhật, dùng Chrome hoặc Edge trên máy tính có Bluetooth, hoặc Chrome trên Android. Bluefy trên iPhone chỉ dùng để kết nối và điều khiển đồng hồ.');return;}
+  if(!navigator.bluetooth?.requestDevice){status('Dùng Chrome/Edge trên máy tính, Chrome trên Android hoặc Bluefy trên iPhone.');return;}
   busy=true;controls();let mark=null;
   try{
    const dfu=createDfu();
@@ -157,13 +165,13 @@
     if(typeof deviceProtocol!=='undefined'&&deviceProtocol!==PROTOCOL_NRF52)throw Error('Thiết bị không hỗ trợ mục cập nhật này.');
     device=await timeout(dfu.setDfuMode(bleDevice));
    }else device=await dfu.requestDevice(!waiting,waiting?[{services:[service]}]:[{namePrefix:'NRF_EPD'},{services:[service]}]);
-   if(!device){waiting=true;ui['start-button'].textContent='Chọn DFUTAG và cập nhật';status('Đồng hồ đã chuyển sang DFU. Bấm nút lần nữa và chọn DFUTAG để nạp.');return;}
+   if(!device){waiting=true;ui['start-button'].textContent='Chọn DfuTarg và cập nhật';status('Bấm nút lần nữa và chọn DfuTarg để tiếp tục cập nhật.');return;}
    waiting=true;await timeout(dfu.connect(device));const caps=await probe(dfu);
    if(meta){
-    if(!caps)throw Error('Thiết bị chưa hỗ trợ OTA mã hóa. Dùng file OTA riêng cho thiết bị đời cũ.');
+    if(!caps)throw Error('Hãy liên hệ nơi bán để nhận bản cập nhật dành cho đồng hồ đời cũ.');
     if(caps.model!==info.model||caps.keyId!==info.keyId)throw Error('Gói dành cho loại đồng hồ khác. Đã dừng trước khi gửi.');
     if(info.version<=caps.version)throw Error('Cần gói mới hơn bản đang dùng.');
-   }else if(caps)throw Error('Thiết bị này cần file cập nhật mã hóa; không nhận OTA cũ.');
+   }else if(caps)throw Error('Hãy chọn tệp cập nhật mới dành cho đồng hồ này.');
    const image=images[phase];let disconnected=false;mark=()=>{disconnected=true;};device.addEventListener('gattserverdisconnected',mark);
    await dfu.transferInit(image.initData);await dfu.transferFirmware(image.imageData);
    // A reset after the last successfully acknowledged EXECUTE is expected.
@@ -171,7 +179,7 @@
    if(!disconnected&&device.gatt.connected)await new Promise(resolve=>{let timer;const done=()=>{clearTimeout(timer);device.removeEventListener('gattserverdisconnected',done);resolve();};device.addEventListener('gattserverdisconnected',done);timer=setTimeout(done,8000);});
    if(device.gatt.connected)throw Error('Đã gửi dữ liệu nhưng chưa xác nhận được đồng hồ khởi động lại. Kết nối lại để kiểm tra.');
    device.removeEventListener('gattserverdisconnected',mark);mark=null;phase++;ui.progress.value=100;
-   if(phase<images.length){waiting=true;ui['start-button'].textContent='Chọn DFUTAG và tiếp tục';status('Đã gửi thành phần hệ thống. Bấm nút và chọn DFUTAG để gửi phần mềm đồng hồ.');}
+   if(phase<images.length){waiting=true;ui['start-button'].textContent='Chọn DfuTarg và tiếp tục';status('Đã gửi thành phần hệ thống. Bấm nút và chọn DfuTarg để gửi phần mềm đồng hồ.');}
    else{
     const sent=info;
     if(appOwner){clearSelection();ui.progress.value=100;}
@@ -179,7 +187,7 @@
     status('Đã gửi cập nhật. Đồng hồ đang khởi động lại; hãy kết nối lại để kiểm tra.');
     window.dispatchEvent?.(new CustomEvent('dh-ota-sent',{detail:sent}));
    }
-  }catch(e){status('Cập nhật chưa hoàn tất: '+message(e));log(message(e));ui['start-button'].textContent=waiting?'Chọn DFUTAG và thử lại':'Thử lại';}
+  }catch(e){status('Cập nhật chưa hoàn tất: '+message(e));log(message(e));ui['start-button'].textContent=waiting?'Chọn DfuTarg và thử lại':'Thử lại';}
   finally{if(mark&&device)device.removeEventListener('gattserverdisconnected',mark);release();busy=false;controls();}
  }
  ui.file.addEventListener('change',async e=>{const f=e.target.files[0];if(f&&!busy&&!window.EpdAutoUpdate?.busy()){window.dispatchEvent?.(new CustomEvent('dh-ota-reset'));await load(f,f.name);}});

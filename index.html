@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta name="epd-web-release" content="63.39">
+    <meta name="epd-web-release" content="63.40">
     <meta charset="utf-8">
     <meta http-equiv="content-type" content="text/html; charset=utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1264,7 +1264,7 @@
                 "Clear All Canvas Elements": "Xóa toàn bộ phần tử trên khung vẽ",
                 "Apply Template & Go to Transfer": "Áp dụng mẫu & sang phần truyền ảnh",
                 "Log:": "Nhật ký:",
-                "Click again to toggle clock faces on nRF52": "Bấm lại để đổi mặt đồng hồ trên nRF52",
+                "Bấm tiếp để đổi mặt đồng hồ": "Bấm lại để đổi mặt đồng hồ trên nRF52",
                 "Click to switch to calendar mode": "Hiển thị lịch tháng",
                 "Click to toggle clock color": "Bấm để đổi màu đồng hồ",
                 "DA14585 restores image mode; nRF52 opens Image Transfer for a new upload": "DA14585 khôi phục chế độ ảnh; nRF52 mở phần truyền ảnh để tải ảnh mới",
@@ -1346,7 +1346,7 @@
             "Màn hình hiện NO DATA": "The screen shows NO DATA",
             "Kết nối lại bằng tên thường ngày của đồng hồ. Vào thẻ tương ứng, bấm Cài đặt đồng hồ để cài dữ liệu hiển thị rồi chờ thông báo hoàn tất. Riêng trang Đồng hồ 4.2, vào Cài chữ và mặt đồng hồ rồi bấm Cài vào đồng hồ.": "Reconnect using the clock’s usual name. On its page, choose Set up clock to install the display data and wait for completion. On the 4.2 clock page, open Install fonts and clock faces, then choose Install on clock.",
             "Cập nhật bị gián đoạn hoặc chỉ thấy DfuTarg": "Update interrupted or only DfuTarg appears",
-            "Giữ trang đang cập nhật. Bấm Thử lại cập nhật, Chọn DfuTarg và thử lại hoặc nút tiếp tục đang hiện, rồi chọn lại DfuTarg trong danh sách Bluetooth. Nếu web yêu cầu chọn loại đồng hồ, hãy chọn đúng kích thước màn và đúng CE hoặc no CE nếu có lựa chọn đó.": "Keep the update page open. Choose Retry update, Select DfuTarg and retry, or the continue button shown, then select DfuTarg again in the Bluetooth list. If asked for your clock type, choose the correct display size and CE or no CE where offered.",
+            "Giữ trang đang cập nhật. Bấm Thử lại cập nhật, Chọn DfuTarg và thử lại hoặc nút tiếp tục đang hiện, rồi chọn lại DfuTarg trong danh sách Bluetooth. Nếu web yêu cầu chọn loại đồng hồ, hãy chọn đúng kích thước màn và dùng tệp cập nhật do nơi bán cung cấp.": "Keep the update page open. Choose Retry update, Select DfuTarg and retry, or the continue button shown, then select DfuTarg again in the Bluetooth list. If asked for your clock type, choose the correct display size and CE or no CE where offered.",
             "Cập nhật bằng tệp .zip được cung cấp": "Update using a supplied .zip file",
             "Nếu trang không có bản cập nhật tự động, dùng tệp .zip dành đúng cho đồng hồ của anh/chị. Chọn tệp ở phần cập nhật trên trang tương ứng rồi làm theo bước 3 và 4.": "If there is no automatic update, use the .zip file supplied for your exact clock. Select it in the update section on the correct page, then follow steps 3 and 4."
 });
@@ -1462,7 +1462,7 @@
         </div>
 
         <div class="button-group">
-            <button type="button" onclick="switchDisplayMode(2)" title="Click again to toggle clock faces on nRF52">Switch to Clock Mode</button>
+            <button type="button" onclick="switchDisplayMode(2)" title="Bấm tiếp để đổi mặt đồng hồ">Switch to Clock Mode</button>
             <button type="button" onclick="switchDisplayMode(1)" title="Click to switch to calendar mode">Monthly calendar</button>
         </div>
 
@@ -1481,7 +1481,15 @@
                 </div>
                 <label for="clock-face-select">Giao diện muốn dùng</label>
                 <select id="clock-face-select" style="max-width:480px;width:100%"></select>
-                <div><img id="clock-face-preview" alt="Hình minh họa giao diện đã chọn" width="592" height="256" style="max-width:100%;height:auto;border:1px solid #ddd;margin:12px 0;background:white"></div>
+                <fieldset id="zbox" hidden style="margin:14px 0;border:1px solid #cfdbd3;border-radius:12px;padding:12px;min-width:0">
+<legend>Tranh 12 con giáp</legend>
+<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+<label>Con giáp <select id="zpick"><option value="auto">Theo năm âm lịch khi gửi</option></select></label>
+<label>Nơi lưu <select id="zslot"></select></label></div>
+<div style="display:flex;flex-wrap:wrap;gap:20px;margin:12px 0"><label><input type="checkbox" id="zcolor" checked> Tranh có màu đỏ</label><label><input type="checkbox" id="zred"> Chữ thư pháp đỏ</label></div>
+<canvas id="zcanvas" style="width:100%;max-width:592px;display:block;border:1px solid #ddd;image-rendering:pixelated"></canvas>
+<p id="zinfo"></p><small>Chọn một ô ảnh để lưu tranh. Nếu ô đã có ảnh, web sẽ hỏi trước khi thay. Lựa chọn này sẽ dừng chế độ ảnh luân phiên.</small>
+</fieldset><div><img id="clock-face-preview" alt="Hình minh họa giao diện đã chọn" width="592" height="256" style="max-width:100%;height:auto;border:1px solid #ddd;margin:12px 0;background:white"></div>
                 <p id="clock-face-preview-status" role="status"></p>
                 <p id="clock-face-description"></p>
                 <button id="clock-face-apply" type="button">Hiển thị trên đồng hồ</button>
@@ -1996,7 +2004,7 @@
         <button id="vn-check">Kiểm tra / Đọc lại nội dung</button>
         <button id="vn-go-setup" type="button">Đi tới Cài đặt đồng hồ</button>
         <label id="vn-enable-label"><input type="checkbox" id="vn-enable"> Hiện danh sách bên cạnh đồng hồ (bỏ chọn để hiện lịch tháng)</label>
-        <p>Toàn màn hình: tối đa 8 việc, mỗi việc một dòng vừa khung và tối đa 64 byte nội dung. Nếu danh sách dài, hãy rút ngắn nội dung để lưu đủ các việc. Bên cạnh đồng hồ: tối đa 4 việc, mỗi việc 28 ký tự. Việc quan trọng hiển thị đỏ, việc đã xong có dấu tích.</p>
+        <p>Toàn màn hình: tối đa 8 việc, mỗi việc một dòng vừa khung. Nếu danh sách dài, hãy rút ngắn nội dung để lưu đủ các việc. Bên cạnh đồng hồ: tối đa 4 việc, mỗi việc 28 ký tự. Việc quan trọng hiển thị đỏ, việc đã xong có dấu tích.</p>
         <div id="vn-schedule-settings" hidden>
           <div style="display:flex;gap:12px;flex-wrap:wrap">
             <label>Số việc hiển thị<input id="vn-show-count" type="number" min="1" max="8" value="5"></label>
@@ -2056,7 +2064,7 @@
                     </details>
                     <details class="fw-guide-extra">
                         <summary>Cập nhật bị gián đoạn hoặc chỉ thấy DfuTarg</summary>
-                        <p>Giữ trang đang cập nhật. Bấm Thử lại cập nhật, Chọn DfuTarg và thử lại hoặc nút tiếp tục đang hiện, rồi chọn lại DfuTarg trong danh sách Bluetooth. Nếu web yêu cầu chọn loại đồng hồ, hãy chọn đúng kích thước màn và đúng CE hoặc no CE nếu có lựa chọn đó.</p>
+                        <p>Giữ trang đang cập nhật. Bấm Thử lại cập nhật, Chọn DfuTarg và thử lại hoặc nút tiếp tục đang hiện, rồi chọn lại DfuTarg trong danh sách Bluetooth. Nếu web yêu cầu chọn loại đồng hồ, hãy chọn đúng kích thước màn và dùng tệp cập nhật do nơi bán cung cấp.</p>
                     </details>
                     <details class="fw-guide-extra">
                         <summary>Cập nhật bằng tệp .zip được cung cấp</summary>
@@ -2104,7 +2112,7 @@
             <p>Chọn file cập nhật <strong>.zip</strong> được cung cấp cho đồng hồ của bạn.</p>
 
             <div class="dfu-note">
-                Cách cập nhật: chọn file .zip → bấm Bắt đầu cập nhật → chọn đồng hồ. Khi được yêu cầu chọn lại, bấm nút lần nữa và chọn DFUTAG để tiếp tục.
+                Cách cập nhật: chọn file .zip → bấm Bắt đầu cập nhật → chọn đồng hồ. Khi được yêu cầu chọn lại, bấm nút lần nữa và chọn DfuTarg để tiếp tục.
             </div>
 
             <div class="dfu-warning">
@@ -3455,8 +3463,8 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
         let nrf52HourBit = null;
         function supportsHourFormat(){
             return nrf52ModelDetected && nrf52ModelId===2 && nrf52HourBit!==null &&
-                ((nrf52PanelProfile===0x21 && [496,497,500,501,504,505,508,509,512,513,516,517,520,521].includes(nrf52ReportedFirmwareVersion)) ||
-                 (nrf52PanelProfile===0x29 && [498,499,502,503,506,507,510,511,514,515,518,519,522,523].includes(nrf52ReportedFirmwareVersion)));
+                ((nrf52PanelProfile===0x21 && [496,497,500,501,504,505,508,509,512,513,516,517,520,521,524,525,528,529,532,533,540,541,545,549,553,556].includes(nrf52ReportedFirmwareVersion)) ||
+                 (nrf52PanelProfile===0x29 && [498,499,502,503,506,507,510,511,514,515,518,519,522,523,526,527,530,531,534,535,539,542,543,547,551,555,558].includes(nrf52ReportedFirmwareVersion)));
         }
         let nrf52WeekStartConfirmed = null;
         let nrf52WeekStartLastSent = null;
@@ -5780,7 +5788,7 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
                 if (![1,4].includes(appVersionValue.byteLength)) throw Error('Phiên bản đồng hồ không hợp lệ.');
                 nrf52ReportedFirmwareVersion = appVersionValue.byteLength===4 ? appVersionValue.getUint32(0,true) : appVersionValue.getUint8(0);
                 // These releases preserve the resource and feature profiles of 371/373.
-                const compatibilityVersions = {375: 371, 377: 373, 379: 371, 381: 371, 383: 371, 385: 371, 387: 373, 389: 373, 391: 371, 393: 373, 395: 371, 397: 373, 399: 371, 401: 373, 403: 371, 405: 373, 407: 371, 409: 373, 411: 371, 413: 373, 415: 371, 417: 373, 419: 371, 421: 371, 423: 371, 425: 371, 427: 371, 429: 371, 431: 371, 433: 371, 435: 371, 436: 371, 437: 371, 438: 371, 439: 371, 440: 371, 441: 373, 442: 371, 443: 373, 444: 373, 445: 371, 446: 373, 447: 372, 448: 370, 449: 371, 450: 372, 451: 373, 452: 370, 453: 371, 454: 371, 455: 373, 456: 371, 457: 373, 458: 371, 459: 373, 460: 373, 461: 373, 462: 370, 463: 371, 464: 372, 465: 373, 466: 370, 467: 371, 468: 372, 469: 373, 470: 370, 471: 371, 472: 372, 473: 373, 474: 370, 475: 371, 476: 372, 477: 373, 480: 370, 481: 371, 482: 372, 483: 373, 484: 370, 485: 371, 486: 372, 487: 373, 488: 370, 489: 371, 490: 372, 491: 373, 492: 370, 493: 371, 494: 372, 495: 373, 496: 370, 497: 371, 498: 372, 499: 373, 500: 370, 501: 371, 502: 372, 503: 373, 504: 370, 505: 371, 506: 372, 507: 373, 508: 370, 509: 371, 510: 372, 511: 373, 512: 370, 513: 371, 514: 372, 515: 373, 516: 370, 517: 371, 518: 372, 519: 373, 520: 370, 521: 371, 522: 372, 523: 373};
+                const compatibilityVersions = {375: 371, 377: 373, 379: 371, 381: 371, 383: 371, 385: 371, 387: 373, 389: 373, 391: 371, 393: 373, 395: 371, 397: 373, 399: 371, 401: 373, 403: 371, 405: 373, 407: 371, 409: 373, 411: 371, 413: 373, 415: 371, 417: 373, 419: 371, 421: 371, 423: 371, 425: 371, 427: 371, 429: 371, 431: 371, 433: 371, 435: 371, 436: 371, 437: 371, 438: 371, 439: 371, 440: 371, 441: 373, 442: 371, 443: 373, 444: 373, 445: 371, 446: 373, 447: 372, 448: 370, 449: 371, 450: 372, 451: 373, 452: 370, 453: 371, 454: 371, 455: 373, 456: 371, 457: 373, 458: 371, 459: 373, 460: 373, 461: 373, 462: 370, 463: 371, 464: 372, 465: 373, 466: 370, 467: 371, 468: 372, 469: 373, 470: 370, 471: 371, 472: 372, 473: 373, 474: 370, 475: 371, 476: 372, 477: 373, 480: 370, 481: 371, 482: 372, 483: 373, 484: 370, 485: 371, 486: 372, 487: 373, 488: 370, 489: 371, 490: 372, 491: 373, 492: 370, 493: 371, 494: 372, 495: 373, 496: 370, 497: 371, 498: 372, 499: 373, 500: 370, 501: 371, 502: 372, 503: 373, 504: 370, 505: 371, 506: 372, 507: 373, 508: 370, 509: 371, 510: 372, 511: 373, 512: 370, 513: 371, 514: 372, 515: 373, 516: 370, 517: 371, 518: 372, 519: 373, 520: 370, 521: 371, 522: 372, 523: 373, 524: 370, 525: 371, 526: 372, 527: 373, 528: 370, 529: 371, 530: 372, 531: 373, 532: 370, 533: 371, 534: 372, 535: 373, 539: 373, 540: 370, 541: 371, 542: 372, 543: 373, 545: 371, 547: 373, 549: 371, 551: 373, 553: 371, 555: 373, 556: 370, 558: 372};
                 nrf52FirmwareVersion = compatibilityVersions[nrf52ReportedFirmwareVersion] ?? nrf52ReportedFirmwareVersion;
                 addLog(`> nRF52 firmware version: ${nrf52ReportedFirmwareVersion}`);
             } catch (versionError) {
@@ -7392,10 +7400,10 @@ function toggleSwitch(e) {
 <script src="secure-dfu-package.js?v=v62.24"></script>
 <script src="secure-dfu.js?v=v62.24"></script>
 <script src="ota-verifier.js?v=v62.24"></script>
-<script src="ota-dual-update.js?v=v63.12"></script>
+<script src="ota-dual-update.js?v=63.40"></script>
 <script src="update-entry.js?v=v62.24"></script>
 <script src="ota-original75.js?v=63.39"></script>
-<script src="ota-auto-update.js?v=v63.05"></script>
+<script src="ota-auto-update.js?v=63.40"></script>
 <script src="countdown-nrf52.js?v=v62.24"></script>
 <script src="countdown-da14585.js?v=v62.24"></script>
 <script src="led-effects.js?v=v62.86"></script>
@@ -7411,10 +7419,11 @@ function toggleSwitch(e) {
 <script src="rounded-clock-font-data.js?v=v62.24"></script><script src="art-clock-font-data.js?v=v62.24"></script>
 <script src="vn-operation.js?v=v62.24"></script><script src="todo-schedule-codec.js?v=v62.24"></script><script src="cartoon-clock-font-data.js?v=v62.24"></script><script src="portrait-clock-font-data.js?v=v62.24"></script><script src="personal-clock-font-data.js?v=v62.24"></script><script src="reminder-portrait-font-data.js?v=v62.24"></script><script src="big-clock-portrait-font-data.js?v=v62.24"></script><script src="portrait-calendar-font-data.js?v=v62.24"></script><script src="portrait-reference-font-data.js?v=v62.24"></script><script src="portrait-inner-border-font-data.js?v=v62.24"></script><script src="four-portrait-calendar-font-data.js?v=v62.54"></script><script src="full-month-font-data.js?v=v62.55"></script><script src="vn-todo.js?v=v63.12"></script><script src="date-marks.js?v=v62.24"></script><script src="daily-quotes-data.js?v=v62.24"></script><script src="calendar-month-213-data.js?v=v62.24"></script><script src="calendar-month-290-data.js?v=v62.24"></script><script src="outline-213-data.js?v=v62.24"></script><script src="outline-290-data.js?v=v62.24"></script><script src="serif-213-data.js?v=v62.24"></script><script src="serif-290-data.js?v=v62.24"></script><script src="daily-quotes.js?v=v62.85"></script><script src="daily-quote-panel.js?v=v63.12"></script>
 <script src="photo-album.js?v=v62.93"></script>
-<script src="clock-image-album.js?v=v62.94"></script>
-<script src="art-clock.js?v=v62.85"></script>
+<script src="clock-image-album.js?v=63.40"></script>
+<script src="art-clock.js?v=63.40"></script>
 <script src="art-clock-name.js?v=v62.24"></script>
-<script src="clock-face-picker.js?v=v63.25"></script>
+<script src="zsmall.js?v=63.40"></script>
+<script src="clock-face-picker.js?v=63.40"></script>
 <script src="calendar-face-picker.js?v=v62.85"></script>
 <script src="event-clock-data.js?v=v62.24"></script>
 <script src="event-clock-290-data.js?v=v62.24"></script>

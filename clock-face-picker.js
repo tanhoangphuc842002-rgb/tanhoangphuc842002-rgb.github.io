@@ -34,8 +34,8 @@ const segmentRow = {
 function analogStyle() {
  const build = typeof nrf52ReportedFirmwareVersion === 'undefined' ? 0 : nrf52ReportedFirmwareVersion;
  const styles = nrf52PanelProfile === 0x21
-   ? {462:1,463:1,466:2,467:2,470:3,471:3,474:4,475:4,480:5,481:5,484:5,485:5,488:5,489:5,492:5,493:5,496:5,497:5,500:5,501:5,504:5,505:5,508:5,509:5,512:5,513:5,516:5,517:5,520:5,521:5}
-   : nrf52PanelProfile === 0x29 ? {464:1,465:1,468:2,469:2,472:3,473:3,476:4,477:4,482:5,483:5,486:5,487:5,490:5,491:5,494:5,495:5,498:5,499:5,502:5,503:5,506:5,507:5,510:5,511:5,514:5,515:5,518:5,519:5,522:5,523:5} : {};
+   ? {462:1,463:1,466:2,467:2,470:3,471:3,474:4,475:4,480:5,481:5,484:5,485:5,488:5,489:5,492:5,493:5,496:5,497:5,500:5,501:5,504:5,505:5,508:5,509:5,512:5,513:5,516:5,517:5,520:5,521:5,524:5,525:5,528:6,529:6,532:6,533:6,540:6,541:6,545:6,549:6,553:6,556:6}
+   : nrf52PanelProfile === 0x29 ? {464:1,465:1,468:2,469:2,472:3,473:3,476:4,477:4,482:5,483:5,486:5,487:5,490:5,491:5,494:5,495:5,498:5,499:5,502:5,503:5,506:5,507:5,510:5,511:5,514:5,515:5,518:5,519:5,522:5,523:5,526:5,527:5,530:6,531:6,534:6,535:6,539:6,542:6,543:6,547:6,551:6,555:6,558:6} : {};
  return styles[build] || 0;
 }
 function segmentSupported() {
@@ -45,7 +45,11 @@ function segmentSupported() {
         nrf52PanelProfile === 0x29 && [450, 451, 455, 457, 459, 460, 461].includes(build);
 }
 function availableRows() {
- const faces = standardRows();
+ const faces = standardRows().slice();
+ if(device()&&window.ZSmall?.active()){
+ const i=faces.indexOf(rows[2]);if(i>=0)faces.splice(i,1,{name:'Đồng hồ kim 12 con giáp',z:4,modes:[4,4]});
+ faces.push({name:'Đồng hồ số 12 con giáp',z:15,modes:[15,15]});
+ }
  return device() && segmentSupported() ? [...faces, segmentRow] : faces;
 }
 function standardRows(){if(personal())return [...rows.slice(0,5),[274,276,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,333,334,335,336,337,338,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373].includes(nrf52FirmwareVersion)?calendarPortraitRow:artRow,...([270,272,274,276,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,333,334,335,336,337,338,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373].includes(nrf52FirmwareVersion)?[bigRow]:[]),...(calendar3Supported()?[calendar3Row]:[])];if(portrait())return rows.slice(0,6);return rows.slice(0,!device()||[205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,242,243,244,241,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,266,268,270,272,274,276,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,333,334,335,336,337,338,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373].includes(nrf52FirmwareVersion)?7:6);}
@@ -63,10 +67,11 @@ function unavailable(){
 }
 function blocked(){return !!(window.VNDataBusy?.()||window.EpdDfuBusy?.()||window.EpdAutoUpdate?.busy?.()||window.countdownOperationBusy||(typeof clockImageUploadBusy!=='undefined'&&clockImageUploadBusy));}
 function preview(){const n=Number($('clock-face-select').value),row=availableRows()[n];if(!row)return;
+ window.ZSmall?.show(row.z||0);if(row.z)return;
  if(kimMonth(row)){
  const image=$('clock-face-preview');
  image.style.maxWidth='100%';
- image.src=new URL('kim-month-'+(device().big?'290':'213')+'.png',previewBase).href;
+ image.src=new URL((analogStyle()===6?'kim-sharp-month-':'kim-month-')+(device().big?'290':'213')+'.png',previewBase).href;
  image.alt=label(row);
  $('clock-face-preview-status').textContent='';
  $('clock-face-description').textContent='Đồng hồ kim và lịch tháng. Thứ Bảy và Chủ nhật màu đỏ.';
@@ -133,7 +138,7 @@ async function saveFormat(same){
 $('format-save')?.addEventListener('click',async()=>{
  if(busy||blocked()||!formatReady())return;
  const ch=epdCharacteristic;
- busy=true;refresh();
+ busy=true;refresh();$('zbox').disabled=true;
  try{
   await T.run(async()=>{
    const token=T.current(),same=()=>{T.guard(token);if(ch!==epdCharacteristic||!formatReady())throw Error('Kết nối đã thay đổi.');};
@@ -141,7 +146,7 @@ $('format-save')?.addEventListener('click',async()=>{
    $('format-state').textContent='Đã chọn '+(nrf52HourBit?'12 giờ':'24 giờ')+'. Mở lại mặt đồng hồ để áp dụng.';
   });
  }catch(e){if(ch===epdCharacteristic)$('format-state').textContent=e.message;}
- finally{busy=false;refresh();}
+ finally{busy=false;$('zbox').disabled=false;refresh();}
 });
 
 function refresh(){
@@ -154,12 +159,17 @@ function refresh(){
 async function apply(){
  if(busy||blocked())return;
  const d=device(),n=Number($('clock-face-select').value),row=availableRows()[n];if(!d||!row)return;
- busy=true;refresh();$('clock-face-status').textContent='Đang kiểm tra dữ liệu trên đồng hồ…';
+ busy=true;refresh();$('zbox').disabled=true;$('clock-face-status').textContent='Đang kiểm tra dữ liệu trên đồng hồ…';
  try{
   await T.run(async()=>{
    const token=T.current(),same=()=>{T.guard(token);if(device()?.key!==d.key||epdCharacteristic!==d.ch)throw Error('Kết nối đã thay đổi. Hãy chọn lại sau khi kết nối.');};
    same();if(!await T.facesReady())throw Error('Cần vào Cập nhật phần mềm → Cài đặt đồng hồ trước khi chọn giao diện.');same();
    await saveFormat(same); same();
+   if(row.z){
+     const plan=window.ZSmall.prepare(row.z);
+     await window.SmallClockAlbum.zodiac(plan,same);
+     return;
+   }
    const mode=row.modes[d.big?1:0],stamp=Math.floor(Date.now()/1000),zone=Math.round(-new Date().getTimezoneOffset()/60);
    const packet=new Uint8Array([0x20,stamp>>>24&255,stamp>>>16&255,stamp>>>8&255,stamp&255,zone&255,mode|0x40]);
    await T.wait(window.EpdGattWrites.run(d.ch,async()=>{same();if(d.ch.writeValueWithResponse)await d.ch.writeValueWithResponse(packet);else await d.ch.writeValue(packet);}),token);
@@ -167,7 +177,7 @@ async function apply(){
    $('clock-face-status').textContent='Đã gửi lựa chọn “'+label(row)+'”. Chờ màn hình làm mới xong; ngày giờ hiển thị theo thời điểm hiện tại.';
   });
  }catch(e){if(device()?.key===d.key)$('clock-face-status').textContent='Chưa hoàn tất: '+e.message;}
- finally{busy=false;refresh();}
+ finally{busy=false;$('zbox').disabled=false;refresh();}
 }
 $('clock-face-select').addEventListener('change',preview);$('clock-face-apply').addEventListener('click',apply);
 $('clock-face-preview').onload=()=>{$('clock-face-preview-status').textContent='';};

@@ -1219,7 +1219,7 @@
                 "Clear All Canvas Elements": "Xóa toàn bộ phần tử trên khung vẽ",
                 "Apply Template & Go to Transfer": "Áp dụng mẫu & sang phần truyền ảnh",
                 "Log:": "Nhật ký:",
-                "Click again to toggle clock faces on nRF52": "Bấm lại để đổi mặt đồng hồ trên nRF52",
+                "Bấm tiếp để đổi mặt đồng hồ": "Bấm lại để đổi mặt đồng hồ trên nRF52",
                 "Click to switch to calendar mode": "Hiển thị lịch tháng",
                 "Click to toggle clock color": "Bấm để đổi màu đồng hồ",
                 "DA14585 restores image mode; nRF52 opens Image Transfer for a new upload": "DA14585 khôi phục chế độ ảnh; nRF52 mở phần truyền ảnh để tải ảnh mới",
@@ -1364,7 +1364,7 @@
         </div>
 
         <div class="button-group">
-            <button type="button" onclick="switchDisplayMode(2)" title="Click again to toggle clock faces on nRF52">Switch to Clock Mode</button>
+            <button type="button" onclick="switchDisplayMode(2)" title="Bấm tiếp để đổi mặt đồng hồ">Switch to Clock Mode</button>
             <button type="button" onclick="switchDisplayMode(1)" title="Click to switch to calendar mode">Monthly calendar</button>
         </div>
 
@@ -1383,7 +1383,15 @@
                 </div>
                 <label for="clock-face-select">Giao diện muốn dùng</label>
                 <select id="clock-face-select" style="max-width:480px;width:100%"></select>
-                <div><img id="clock-face-preview" alt="Hình minh họa giao diện đã chọn" width="592" height="256" style="max-width:100%;height:auto;border:1px solid #ddd;margin:12px 0;background:white"></div>
+                <fieldset id="zbox" hidden style="margin:14px 0;border:1px solid #cfdbd3;border-radius:12px;padding:12px;min-width:0">
+<legend>Tranh 12 con giáp</legend>
+<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+<label>Con giáp <select id="zpick"><option value="auto">Theo năm âm lịch khi gửi</option></select></label>
+<label>Nơi lưu <select id="zslot"></select></label></div>
+<div style="display:flex;flex-wrap:wrap;gap:20px;margin:12px 0"><label><input type="checkbox" id="zcolor" checked> Tranh có màu đỏ</label><label><input type="checkbox" id="zred"> Chữ thư pháp đỏ</label></div>
+<canvas id="zcanvas" style="width:100%;max-width:592px;display:block;border:1px solid #ddd;image-rendering:pixelated"></canvas>
+<p id="zinfo"></p><small>Chọn một ô ảnh để lưu tranh. Nếu ô đã có ảnh, web sẽ hỏi trước khi thay. Lựa chọn này sẽ dừng chế độ ảnh luân phiên.</small>
+</fieldset><div><img id="clock-face-preview" alt="Hình minh họa giao diện đã chọn" width="592" height="256" style="max-width:100%;height:auto;border:1px solid #ddd;margin:12px 0;background:white"></div>
                 <p id="clock-face-preview-status" role="status"></p>
                 <p id="clock-face-description"></p>
                 <button id="clock-face-apply" type="button">Hiển thị trên đồng hồ</button>
@@ -1898,7 +1906,7 @@
         <button id="vn-check">Kiểm tra / Đọc lại nội dung</button>
         <button id="vn-go-setup" type="button">Đi tới Cài đặt đồng hồ</button>
         <label id="vn-enable-label"><input type="checkbox" id="vn-enable"> Hiện danh sách bên cạnh đồng hồ (bỏ chọn để hiện lịch tháng)</label>
-        <p>Toàn màn hình: tối đa 8 việc, mỗi việc một dòng vừa khung và tối đa 64 byte nội dung. Nếu danh sách dài, hãy rút ngắn nội dung để lưu đủ các việc. Bên cạnh đồng hồ: tối đa 4 việc, mỗi việc 28 ký tự. Việc quan trọng hiển thị đỏ, việc đã xong có dấu tích.</p>
+        <p>Toàn màn hình: tối đa 8 việc, mỗi việc một dòng vừa khung. Nếu danh sách dài, hãy rút ngắn nội dung để lưu đủ các việc. Bên cạnh đồng hồ: tối đa 4 việc, mỗi việc 28 ký tự. Việc quan trọng hiển thị đỏ, việc đã xong có dấu tích.</p>
         <div id="vn-schedule-settings" hidden>
           <div style="display:flex;gap:12px;flex-wrap:wrap">
             <label>Số việc hiển thị<input id="vn-show-count" type="number" min="1" max="8" value="5"></label>
@@ -1963,7 +1971,7 @@
             <p>Chọn file cập nhật <strong>.zip</strong> được cung cấp cho đồng hồ của bạn.</p>
 
             <div class="dfu-note">
-                Cách cập nhật: chọn file .zip → bấm Bắt đầu cập nhật → chọn đồng hồ. Khi được yêu cầu chọn lại, bấm nút lần nữa và chọn DFUTAG để tiếp tục.
+                Cách cập nhật: chọn file .zip → bấm Bắt đầu cập nhật → chọn đồng hồ. Khi được yêu cầu chọn lại, bấm nút lần nữa và chọn DfuTarg để tiếp tục.
             </div>
 
             <div class="dfu-warning">
@@ -3312,8 +3320,8 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
         let nrf52HourBit = null;
         function supportsHourFormat(){
             return nrf52ModelDetected && nrf52ModelId===2 && nrf52HourBit!==null &&
-                ((nrf52PanelProfile===0x21 && [496,497,500,501,504,505,508,509,512,513,516,517,520,521].includes(nrf52ReportedFirmwareVersion)) ||
-                 (nrf52PanelProfile===0x29 && [498,499,502,503,506,507,510,511,514,515,518,519,522,523].includes(nrf52ReportedFirmwareVersion)));
+                ((nrf52PanelProfile===0x21 && [496,497,500,501,504,505,508,509,512,513,516,517,520,521,524,525,528,529,532,533,540,541,545,549,553,556].includes(nrf52ReportedFirmwareVersion)) ||
+                 (nrf52PanelProfile===0x29 && [498,499,502,503,506,507,510,511,514,515,518,519,522,523,526,527,530,531,534,535,539,542,543,547,551,555,558].includes(nrf52ReportedFirmwareVersion)));
         }
         let nrf52WeekStartConfirmed = null;
         let nrf52WeekStartLastSent = null;
@@ -5587,7 +5595,7 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
                 if (![1,4].includes(appVersionValue.byteLength)) throw Error('Phiên bản đồng hồ không hợp lệ.');
                 nrf52ReportedFirmwareVersion = appVersionValue.byteLength===4 ? appVersionValue.getUint32(0,true) : appVersionValue.getUint8(0);
                 // These releases preserve the resource and feature profiles of 371/373.
-                const compatibilityVersions = {375: 371, 377: 373, 379: 371, 381: 371, 383: 371, 385: 371, 387: 373, 389: 373, 391: 371, 393: 373, 395: 371, 397: 373, 399: 371, 401: 373, 403: 371, 405: 373, 407: 371, 409: 373, 411: 371, 413: 373, 415: 371, 417: 373, 419: 371, 421: 371, 423: 371, 425: 371, 427: 371, 429: 371, 431: 371, 433: 371, 435: 371, 436: 371, 437: 371, 438: 371, 439: 371, 440: 371, 441: 373, 442: 371, 443: 373, 444: 373, 445: 371, 446: 373, 447: 372, 448: 370, 449: 371, 450: 372, 451: 373, 452: 370, 453: 371, 454: 371, 455: 373, 456: 371, 457: 373, 458: 371, 459: 373, 460: 373, 461: 373, 462: 370, 463: 371, 464: 372, 465: 373, 466: 370, 467: 371, 468: 372, 469: 373, 470: 370, 471: 371, 472: 372, 473: 373, 474: 370, 475: 371, 476: 372, 477: 373, 480: 370, 481: 371, 482: 372, 483: 373, 484: 370, 485: 371, 486: 372, 487: 373, 488: 370, 489: 371, 490: 372, 491: 373, 492: 370, 493: 371, 494: 372, 495: 373, 496: 370, 497: 371, 498: 372, 499: 373, 500: 370, 501: 371, 502: 372, 503: 373, 504: 370, 505: 371, 506: 372, 507: 373, 508: 370, 509: 371, 510: 372, 511: 373, 512: 370, 513: 371, 514: 372, 515: 373, 516: 370, 517: 371, 518: 372, 519: 373, 520: 370, 521: 371, 522: 372, 523: 373};
+                const compatibilityVersions = {375: 371, 377: 373, 379: 371, 381: 371, 383: 371, 385: 371, 387: 373, 389: 373, 391: 371, 393: 373, 395: 371, 397: 373, 399: 371, 401: 373, 403: 371, 405: 373, 407: 371, 409: 373, 411: 371, 413: 373, 415: 371, 417: 373, 419: 371, 421: 371, 423: 371, 425: 371, 427: 371, 429: 371, 431: 371, 433: 371, 435: 371, 436: 371, 437: 371, 438: 371, 439: 371, 440: 371, 441: 373, 442: 371, 443: 373, 444: 373, 445: 371, 446: 373, 447: 372, 448: 370, 449: 371, 450: 372, 451: 373, 452: 370, 453: 371, 454: 371, 455: 373, 456: 371, 457: 373, 458: 371, 459: 373, 460: 373, 461: 373, 462: 370, 463: 371, 464: 372, 465: 373, 466: 370, 467: 371, 468: 372, 469: 373, 470: 370, 471: 371, 472: 372, 473: 373, 474: 370, 475: 371, 476: 372, 477: 373, 480: 370, 481: 371, 482: 372, 483: 373, 484: 370, 485: 371, 486: 372, 487: 373, 488: 370, 489: 371, 490: 372, 491: 373, 492: 370, 493: 371, 494: 372, 495: 373, 496: 370, 497: 371, 498: 372, 499: 373, 500: 370, 501: 371, 502: 372, 503: 373, 504: 370, 505: 371, 506: 372, 507: 373, 508: 370, 509: 371, 510: 372, 511: 373, 512: 370, 513: 371, 514: 372, 515: 373, 516: 370, 517: 371, 518: 372, 519: 373, 520: 370, 521: 371, 522: 372, 523: 373, 524: 370, 525: 371, 526: 372, 527: 373, 528: 370, 529: 371, 530: 372, 531: 373, 532: 370, 533: 371, 534: 372, 535: 373, 539: 373, 540: 370, 541: 371, 542: 372, 543: 373, 545: 371, 547: 373, 549: 371, 551: 373, 553: 371, 555: 373, 556: 370, 558: 372};
                 nrf52FirmwareVersion = compatibilityVersions[nrf52ReportedFirmwareVersion] ?? nrf52ReportedFirmwareVersion;
                 addLog(`> nRF52 firmware version: ${nrf52ReportedFirmwareVersion}`);
             } catch (versionError) {
@@ -7196,10 +7204,10 @@ function toggleSwitch(e) {
 <script src="secure-dfu-package.js?v=v62.24&quick=1.3.0"></script>
 <script src="secure-dfu.js?v=v62.24&quick=1.3.0"></script>
 <script src="ota-verifier.js?v=v62.24&quick=1.3.0"></script>
-<script src="../ota-dual-update.js?v=v63.12&quick=1.3.0"></script>
+<script src="../ota-dual-update.js?v=63.40"></script>
 <script src="update-entry.js?v=v62.24&quick=1.3.0"></script>
 <script src="ota-original75.js?v=5.40&quick=1.3.0"></script>
-<script src="../ota-auto-update.js?v=v63.05&quick=1.3.5"></script>
+<script src="../ota-auto-update.js?v=63.40"></script>
 <script src="countdown-nrf52.js?v=v62.24&quick=1.3.0"></script>
 <script src="countdown-da14585.js?v=v62.24&quick=1.3.0"></script>
 <script src="led-effects.js?v=v62.56&quick=1.3.0"></script>
@@ -7213,12 +7221,13 @@ function toggleSwitch(e) {
     <script src="language-290-resources-data.js?v=v62.24&quick=1.3.0"></script>
 <script src="language-resources-data.js?v=v62.24&quick=1.3.0"></script>
 <script src="rounded-clock-font-data.js?v=v62.24&quick=1.3.0"></script><script src="art-clock-font-data.js?v=v62.24&quick=1.3.0"></script>
-<script src="vn-operation.js?v=v62.24&quick=1.3.0"></script><script src="todo-schedule-codec.js?v=v62.24&quick=1.3.0"></script><script src="cartoon-clock-font-data.js?v=v62.24&quick=1.3.0"></script><script src="portrait-clock-font-data.js?v=v62.24&quick=1.3.0"></script><script src="personal-clock-font-data.js?v=v62.24&quick=1.3.0"></script><script src="reminder-portrait-font-data.js?v=v62.24&quick=1.3.0"></script><script src="big-clock-portrait-font-data.js?v=v62.24&quick=1.3.0"></script><script src="portrait-calendar-font-data.js?v=v62.24&quick=1.3.0"></script><script src="portrait-reference-font-data.js?v=v62.24&quick=1.3.0"></script><script src="portrait-inner-border-font-data.js?v=v62.24&quick=1.3.0"></script><script src="four-portrait-calendar-font-data.js?v=v62.54&quick=1.3.0"></script><script src="full-month-font-data.js?v=v62.56&quick=1.3.0"></script><script src="vn-todo.js?v=1.3.6&quick=1.3.6"></script><script src="date-marks.js?v=v62.24&quick=1.3.0"></script><script src="daily-quotes-data.js?v=v62.24&quick=1.3.0"></script><script src="calendar-month-213-data.js?v=v62.24&quick=1.3.0"></script><script src="calendar-month-290-data.js?v=v62.24&quick=1.3.0"></script><script src="outline-213-data.js?v=v62.24&quick=1.3.0"></script><script src="outline-290-data.js?v=v62.24&quick=1.3.0"></script><script src="serif-213-data.js?v=v62.24&quick=1.3.0"></script><script src="serif-290-data.js?v=v62.24&quick=1.3.0"></script><script src="daily-quotes.js?v=v62.85&quick=1.3.5"></script><script src="daily-quote-panel.js?v=v63.12&quick=1.3.0"></script>
+<script src="vn-operation.js?v=v62.24&quick=1.3.0"></script><script src="todo-schedule-codec.js?v=v62.24&quick=1.3.0"></script><script src="cartoon-clock-font-data.js?v=v62.24&quick=1.3.0"></script><script src="portrait-clock-font-data.js?v=v62.24&quick=1.3.0"></script><script src="personal-clock-font-data.js?v=v62.24&quick=1.3.0"></script><script src="reminder-portrait-font-data.js?v=v62.24&quick=1.3.0"></script><script src="big-clock-portrait-font-data.js?v=v62.24&quick=1.3.0"></script><script src="portrait-calendar-font-data.js?v=v62.24&quick=1.3.0"></script><script src="portrait-reference-font-data.js?v=v62.24&quick=1.3.0"></script><script src="portrait-inner-border-font-data.js?v=v62.24&quick=1.3.0"></script><script src="four-portrait-calendar-font-data.js?v=v62.54&quick=1.3.0"></script><script src="full-month-font-data.js?v=v62.56&quick=1.3.0"></script><script src="vn-todo.js?v=63.40"></script><script src="date-marks.js?v=v62.24&quick=1.3.0"></script><script src="daily-quotes-data.js?v=v62.24&quick=1.3.0"></script><script src="calendar-month-213-data.js?v=v62.24&quick=1.3.0"></script><script src="calendar-month-290-data.js?v=v62.24&quick=1.3.0"></script><script src="outline-213-data.js?v=v62.24&quick=1.3.0"></script><script src="outline-290-data.js?v=v62.24&quick=1.3.0"></script><script src="serif-213-data.js?v=v62.24&quick=1.3.0"></script><script src="serif-290-data.js?v=v62.24&quick=1.3.0"></script><script src="daily-quotes.js?v=v62.85&quick=1.3.5"></script><script src="daily-quote-panel.js?v=v63.12&quick=1.3.0"></script>
 <script src="photo-album.js?v=v62.56&quick=1.3.0"></script>
-<script src="clock-image-album.js?v=v62.56&quick=1.3.0"></script>
-<script src="art-clock.js?v=v62.56&quick=1.3.0"></script>
+<script src="../clock-image-album.js?v=63.40"></script>
+<script src="../art-clock.js?v=63.40"></script>
 <script src="art-clock-name.js?v=v62.24&quick=1.3.0"></script>
-<script src="../clock-face-picker.js?v=v63.25"></script>
+<script src="../zsmall.js?v=63.40"></script>
+<script src="../clock-face-picker.js?v=63.40"></script>
 <script src="calendar-face-picker.js?v=v62.56&quick=1.3.0"></script>
 <script src="event-clock-data.js?v=v62.24&quick=1.3.0"></script>
 <script src="event-clock-290-data.js?v=v62.24&quick=1.3.0"></script>
@@ -7230,20 +7239,20 @@ function toggleSwitch(e) {
 <main id="quick-app">
   <header class="q-header">
     <div class="q-brand"><i data-lucide="panels-top-left" aria-hidden="true"></i><strong>DH EPD</strong><span>Cài đặt nhanh</span></div>
-    <span class="q-version">Bản riêng 1.3.6</span>
+    <span class="q-version">Cài đặt nhanh</span>
   </header>
   <div class="q-workspace">
     <section class="q-heading"><h1>Cài đặt thiết bị</h1><span id="q-connection" class="q-badge">Chưa kết nối</span></section>
     <section class="q-device" aria-label="Thiết bị">
       <div class="q-device-icon"><i data-lucide="radio" aria-hidden="true"></i></div>
-      <div class="q-device-details"><h2 id="q-name">Chưa chọn đồng hồ</h2><p id="q-model">nRF52 · 2.13 / 2.9 · CE và no CE</p></div>
+      <div class="q-device-details"><h2 id="q-name">Chưa chọn đồng hồ</h2><p id="q-model">Đồng hồ 2.13 và 2.9</p></div>
       <div class="q-computer-time"><span>Giờ máy tính</span><time id="q-clock"></time></div>
     </section>
     <ol class="q-steps" aria-label="Tiến độ cài đặt">
       <li data-step="connect"><span>1</span><div>Kết nối<small>Chờ chọn thiết bị</small></div></li>
       <li data-step="resources"><span>2</span><div>Tài nguyên<small>Chưa cài</small></div></li>
       <li data-step="time"><span>3</span><div>Ngày giờ<small>Chưa gửi</small></div></li>
-      <li data-step="disconnect"><span>4</span><div>Ngắt kết nối<small>Chưa thực hiện</small></div></li>
+      <li data-step="disconnect"><span>4</span><div>Kết nối sau khi cài<small>Chưa thực hiện</small></div></li>
     </ol>
     <section class="q-status-area" aria-label="Trạng thái">
       <div class="q-status-line"><strong id="q-status" role="status" aria-live="polite">Sẵn sàng</strong><span id="q-elapsed"></span></div>
@@ -7252,6 +7261,7 @@ function toggleSwitch(e) {
     </section>
     <div class="q-primary-actions">
       <button id="q-start" class="q-primary" type="button"><i data-lucide="play" aria-hidden="true"></i>Cài đặt nhanh</button>
+      <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:14px"><input id="q-keep" type="checkbox" style="width:17px;height:17px;accent-color:#126658">Giữ kết nối để thử mặt</label>
       <button id="q-stop" class="q-danger" type="button" hidden><i data-lucide="square" aria-hidden="true"></i>Dừng</button>
       <span id="q-count">Hoàn tất trong phiên: 0</span>
     </div>
@@ -7260,6 +7270,8 @@ function toggleSwitch(e) {
       <button id="q-reconnect" type="button" disabled title="Kết nối lại đồng hồ vừa chọn trong phiên này"><i data-lucide="rotate-cw" aria-hidden="true"></i>Kết nối lại</button>
       <button id="q-install" type="button" disabled><i data-lucide="package" aria-hidden="true"></i>Cài tài nguyên</button>
       <button id="q-sync" type="button" disabled><i data-lucide="clock-arrow-up" aria-hidden="true"></i>Đồng bộ giờ</button>
+      <button id="q-next-clock" type="button" disabled><i data-lucide="clock" aria-hidden="true"></i>Chuyển đồng hồ</button>
+      <button id="q-next-calendar" type="button" disabled><i data-lucide="calendar-days" aria-hidden="true"></i>Chuyển lịch</button>
       <a id="q-firmware-update" class="q-update-link" data-no-i18n href="../#tab-dfu"><i data-lucide="download" aria-hidden="true"></i>Cập nhật phần mềm</a>
       <button id="q-disconnect" type="button" disabled><i data-lucide="unplug" aria-hidden="true"></i>Ngắt kết nối</button>
     </div>
@@ -7267,12 +7279,12 @@ function toggleSwitch(e) {
       <p id="q-empty">Chưa có thiết bị hoàn tất.</p><ul id="q-history-list"></ul>
     </section>
     <details class="q-logs"><summary>Nhật ký thao tác</summary><pre id="q-log" aria-label="Nhật ký"></pre></details>
-    <footer>DH EPD · Nguồn tài nguyên web v62.56 · Không cập nhật firmware</footer>
+    <footer>Cài đặt nhanh · Đồng hồ 2.13 và 2.9</footer>
   </div>
 </main>
 
 <script src="lucide.min.js?quick=1.3.0"></script>
-<script src="quick-adapter.js?v=1.3.6&quick=1.3.6"></script>
-<script src="quick.js?v=1.3.6&quick=1.3.6"></script>
+<script src="quick-adapter.js?v=63.40"></script>
+<script src="quick.js?v=63.40"></script>
 </body>
 </html>

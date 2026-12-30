@@ -2,7 +2,7 @@
 (function(root){
  'use strict';
  const $=id=>root.document.getElementById(id),T=root.VNTransport,A=root.PhotoAlbumShared;
- let locked=false,pending=null,ownRunning=false,reconnecting=false;
+ let doingZ=false,locked=false,pending=null,ownRunning=false,reconnecting=false;
  const identity=()=>T.key()+'|'+nrf52PanelProfile+'|'+nrf52FirmwareVersion;
  const hasRetry=()=>!!pending&&pending.identity===identity();
  function recoveryControls(){
@@ -13,7 +13,7 @@
   ((nrf52PanelProfile===0x21&&[242,243,246,247,250,251,254,255,256,257,258,259,260,261,262,263,264,266,268,270,272,274,276,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,333,334,335,336,337,338,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373].includes(nrf52FirmwareVersion))||(nrf52PanelProfile===0x29&&[244,245,248,249,252,253,254,255,256,257,258,259,260,261,262,263,264,266,268,270,272,274,276,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,333,334,335,336,337,338,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373].includes(nrf52FirmwareVersion)))&&!!gattServer?.connected;
  function controls(value=false){locked=!!value||!!A.busy()||!!T.busy();for(const e of root.document.querySelectorAll('#clock-album-controls button,#clock-album-controls input,#clock-album-controls select'))e.disabled=locked||!supported();root.ArtClock?.controls();recoveryControls();}
  function status(s){A.say(s);$('clock-image-status').textContent=root.ArtClock?.text(s)||s;}
- function progress(n){$('clock-album-progress').value=n;if(root.ArtClock?.selected())$('clock-image-progress').value=n;}
+ function progress(n){if(doingZ)$('clock-face-status').textContent='Đang gửi tranh và lưu mặt đồng hồ · '+Math.round(n)+'%';$('clock-album-progress').value=n;if(root.ArtClock?.selected())$('clock-image-progress').value=n;}
  function assert(){if(!supported())throw Error('Hãy kết nối đồng hồ đã cập nhật chức năng ảnh luân phiên. Chưa gửi thay đổi.');}
  async function read(loadSettings=false){
   assert();const r=await A.caps(false),slots=[];for(let i=0;i<8;i++)if(r[7]&(1<<i))slots.push(i+1);
@@ -75,8 +75,9 @@
   const minutes=Number($('clock-album-interval').value);
   if(kind==='cycle'&&(!Number.isInteger(minutes)||minutes<1||minutes>1440))throw Error('Khoảng đổi ảnh từ 1 đến 1440 phút.');
   if(!await A.permitWrite())return false;
-  const b=new Uint8Array(20);b.fill(255,4);b[0]=1;b[1]=root.ArtClock?.selected()?(kind==='cycle'?7:6):(kind==='cycle'?3:5);b[2]=(kind==='cycle'?minutes:30)&255;b[3]=(kind==='cycle'?minutes:30)>>8;if(b[1]===5||b[1]===6)b[4]=chosen;
+  const b=new Uint8Array(20);b.fill(255,4);b[0]=1;b[1]=prepared?.z?6:root.ArtClock?.selected()?(kind==='cycle'?7:6):(kind==='cycle'?3:5);b[2]=(kind==='cycle'?minutes:30)&255;b[3]=(kind==='cycle'?minutes:30)>>8;if(b[1]===5||b[1]===6)b[4]=chosen;
   if(root.ArtClock?.selected()&&root.ArtClock.movable())b[19]=prepared?.corner??root.ArtClock.position();
+  if(prepared?.z)b[19]=prepared.z===4?2:1;
   if(prepared?.retry){
    const base=new DataView(r.buffer,r.byteOffset).getUint32(12,true),start=A.geometry().schedule;
    if(base===start||base===start+0x1000){
@@ -96,7 +97,7 @@
   await A.upload(20,[...A.u32(0xc0decafe),...A.u32(T.crc32(b))],b,progress);
   const reply=await A.caps(false),base=new DataView(reply.buffer,reply.byteOffset).getUint32(12,true),start=A.geometry().schedule;
   if(base!==start&&base!==start+0x1000)throw Error('Chưa xác nhận được lịch đổi ảnh.');
-  await A.verify(base,b,0x31534856);nrf52DisplayMode=root.ArtClock?.selected()?15:14;progress(100);
+  await A.verify(base,b,0x31534856);nrf52DisplayMode=prepared?.z||(root.ArtClock?.selected()?15:14);progress(100);
   status(kind==='cycle'?'Đã bật đồng hồ và ảnh luân phiên. Bạn có thể ngắt kết nối web.':'Đã giữ một ảnh cùng đồng hồ. Giờ vẫn tiếp tục chạy.');
  }
  async function applyPosition(){
@@ -146,7 +147,22 @@
   if(intent.art&&root.ArtClock?.movable())$('art-clock-position').value=String(intent.corner);
   return run(()=>perform(intent,true));
  };
- root.SmallClockAlbum={controls,supported,hasRetry,hasSelection:()=>!!pending,saveAndShow:()=>start(true),loadPosition:()=>run(()=>read(true)),applyPosition:()=>run(applyPosition),discardSelection:()=>{if(!ownRunning&&!locked){pending=null;recoveryControls();}}};controls();
+ async function zodiac(plan,same){
+  assert();same();
+  if(!root.ZSmall.active()||![4,15].includes(plan.mode)||!Number.isInteger(plan.index)||plan.index<0||plan.index>7||plan.bytes.length!==A.geometry().width*32)throw Error('Kiểm tra lại mẫu và ô ảnh đã chọn.');
+  const intent={identity:identity(),index:plan.index,bytes:plan.bytes,z:plan.mode,approved:false};
+  doingZ=true;controls(true);
+  try{
+   const current=await read();same();
+   if(!await committedPhoto(intent)){
+    if(await savePhoto(intent)===false){$('clock-face-status').textContent='Đã hủy lưu tranh.';return;}
+   }
+   same();
+   if(await schedule('show',intent)===false){$('clock-face-status').textContent='Chưa đổi mặt đồng hồ.';return;}
+   same();$('clock-face-status').textContent='Đã lưu mẫu và tranh ở ô '+(plan.index+1)+'. Chờ màn hình làm mới xong.';
+  }finally{doingZ=false;controls(false)}
+ }
+ root.SmallClockAlbum={zodiac,controls,supported,hasRetry,hasSelection:()=>!!pending,saveAndShow:()=>start(true),loadPosition:()=>run(()=>read(true)),applyPosition:()=>run(applyPosition),discardSelection:()=>{if(!ownRunning&&!locked){pending=null;recoveryControls();}}};controls();
  const batteryButton=$('shared-battery-retry'),batteryStatus=$('shared-battery-read-status');
  let readingBattery=false;
  const batteryText=(vi,en)=>root.EpdWebsiteI18n?.current?.()==='en'?en:vi;
@@ -189,6 +205,7 @@
    return false;
   }finally{readingBattery=false;batteryControls();}
  }
+ if (!batteryButton || !batteryStatus) return;
  batteryButton.onclick=readBattery;
  root.SmallClockBattery={read:readBattery,updateControls:batteryControls};
  batteryControls();

@@ -35,6 +35,9 @@
     $('q-reconnect').disabled = busy || !device.reconnectAvailable;
     $('q-install').disabled = busy || !device.supported;
     $('q-sync').disabled = busy || !device.supported;
+    $('q-keep').disabled = busy;
+    $('q-next-clock').disabled = $('q-next-calendar').disabled =
+      busy || !device.connected || !device.supported || !!window.VNTransport?.busy() || !!window.EpdDfuBusy?.();
     $('q-disconnect').disabled = busy || !device.connected;
     $('q-clear').disabled = busy || rows.length === 0;
     $('q-stop').hidden = !busy;
@@ -43,11 +46,11 @@
     $('q-connection').classList.toggle('connected', device.connected);
     if (device.connected) {
       $('q-name').textContent = device.name;
-      $('q-model').textContent = device.panel + ' · Firmware ' + device.firmware + (device.supported ? ' · Đã nhận diện tài nguyên' : ' · Chưa có bộ cài phù hợp');
+      $('q-model').textContent = device.panel + (device.supported ? ' · Đã nhận diện tài nguyên' : ' · Chưa có bộ cài phù hợp');
       observedId = device.id;
     } else if (!observedId) {
       $('q-name').textContent = 'Chưa chọn đồng hồ';
-      $('q-model').textContent = 'nRF52 · 2.13 / 2.9 · CE và no CE';
+      $('q-model').textContent = 'Đồng hồ 2.13 và 2.9';
     }
   }
   function guard(run) {
@@ -124,7 +127,7 @@
       const item = document.createElement('li'), info = document.createElement('div');
       const name = document.createElement('strong'), meta = document.createElement('small'), result = document.createElement('div');
       name.textContent = row.name;
-      meta.textContent = row.panel + ' · Firmware ' + row.firmware;
+      meta.textContent = row.panel;
       result.className = 'q-result'; result.textContent = 'Hoàn tất';
       const time = document.createElement('small'); time.textContent = row.time.toLocaleTimeString('vi-VN');
       result.append(time); info.append(name, meta); item.append(info, result); $('q-history-list').append(item);
@@ -133,6 +136,7 @@
   async function run(kind) {
     if (active) return;
     const session = {id: ++sequence, started: Date.now(), cancelled: false, device: null, step: 'connect'};
+    session.keep = kind==='quick' && $('q-keep').checked;
     active = session; resetSteps(); controls();
     try {
       if (kind === 'quick' || kind === 'connect' || kind === 'reconnect') await connect(session, kind === 'reconnect');
@@ -144,11 +148,14 @@
       guard(session);
       if (kind === 'quick' || kind === 'resources') await resources(session, kind === 'quick');
       if (kind === 'quick' || kind === 'time') await sync(session);
-      if (kind === 'quick' || kind === 'disconnect') await disconnect(session);
+      if (session.keep) step('disconnect','done','Đã giữ kết nối');
+      else if (kind === 'quick' || kind === 'disconnect') await disconnect(session);
       guard(session);
       if (kind === 'quick') {
         addHistory(session);
-        status('Hoàn tất', session.device.name + ' · Đã kiểm tra tài nguyên, gửi giờ và ngắt kết nối.');
+        status('Hoàn tất', session.device.name + (session.keep
+          ? ' · Chờ màn hình hiện xong, rồi bấm Chuyển đồng hồ hoặc Chuyển lịch.'
+          : ' · Đã kiểm tra tài nguyên, gửi giờ và ngắt kết nối.'));
       } else {
         status('Hoàn tất thao tác', ({connect: 'Đã kết nối đồng hồ.', reconnect: 'Đã kết nối lại đồng hồ vừa chọn.', resources: 'Đã kiểm tra tài nguyên đã lưu.', time: 'Đã gửi ngày giờ hiện tại.', disconnect: 'Đã ngắt kết nối.'})[kind]);
       }
@@ -165,6 +172,29 @@
       controls(); $('q-start').focus({preventScroll: true});
     }
   }
+  async function tryFace(mode) {
+    if (active) return;
+    const device=api.snapshot();
+    if (!device.connected || !device.supported) return;
+    const session={device, started:Date.now(), cancelled:false};
+    active=session; controls();
+    const label=mode===2?'mặt đồng hồ':'mặt lịch';
+    try {
+      status('Đang chuyển '+label,device.name);
+      await api.nextFace(device.id,mode);
+      guard(session);
+      status('Đã gửi yêu cầu chuyển '+label,'Chờ màn hình hiện xong trước khi bấm lần nữa.');
+      log($('q-status').textContent);
+    } catch(e) {
+      status(session.cancelled?'Đã dừng':'Chưa chuyển được '+label,
+        session.cancelled?'Kết nối lại để tiếp tục.':'Kiểm tra kết nối và chờ màn hình hiện xong rồi thử lại.',true);
+      log($('q-status').textContent);
+    } finally {
+      active=null;controls();
+    }
+  }
+  $('q-next-clock').onclick=()=>tryFace(2);
+  $('q-next-calendar').onclick=()=>tryFace(1);
   $('q-start').onclick = () => run('quick');
   $('q-connect').onclick = () => run('connect');
   $('q-reconnect').onclick = () => run('reconnect');
