@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta name="epd-web-release" content="63.41">
+    <meta name="epd-web-release" content="63.42">
     <meta charset="utf-8">
     <meta http-equiv="content-type" content="text/html; charset=utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1055,7 +1055,7 @@
     <script src="website-en-2.js?v=v62.52"></script>
     <script src="website-en-3.js?v=v62.24"></script>
     <script src="website-en-clock-album.js?v=v62.24"></script>
-    <script src="website-i18n.js?v=v62.24"></script>
+    <script src="website-i18n.js?v=63.42"></script>
     <script src="clock-image-processing.js?v=v62.24"></script>
     <script src="shared-battery.js?v=v62.24"></script>
     <script>
@@ -1485,10 +1485,10 @@
 <legend>Tranh 12 con giáp</legend>
 <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
 <label>Con giáp <select id="zpick"><option value="auto">Theo năm âm lịch khi gửi</option></select></label>
-<label>Nơi lưu <select id="zslot"></select></label></div>
+<label>Chữ dưới tranh <select id="zlang"><option value="auto">Theo đồng hồ</option><option value="vi">Tiếng Việt</option><option value="en">English</option></select></label><label>Nơi lưu <select id="zslot"></select></label></div>
 <div style="display:flex;flex-wrap:wrap;gap:20px;margin:12px 0"><label><input type="checkbox" id="zcolor" checked> Tranh có màu đỏ</label><label><input type="checkbox" id="zred"> Chữ thư pháp đỏ</label></div>
 <canvas id="zcanvas" style="width:100%;max-width:592px;display:block;border:1px solid #ddd;image-rendering:pixelated"></canvas>
-<p id="zinfo"></p><small>Chọn một ô ảnh để lưu tranh. Nếu ô đã có ảnh, web sẽ hỏi trước khi thay. Lựa chọn này sẽ dừng chế độ ảnh luân phiên.</small>
+<p id="zinfo" data-no-i18n></p><small id="zhelp" data-no-i18n></small><br><small>Chọn một ô ảnh để lưu tranh. Nếu ô đã có ảnh, web sẽ hỏi trước khi thay. Lựa chọn này sẽ dừng chế độ ảnh luân phiên.</small>
 </fieldset><div><img id="clock-face-preview" alt="Hình minh họa giao diện đã chọn" width="592" height="256" style="max-width:100%;height:auto;border:1px solid #ddd;margin:12px 0;background:white"></div>
                 <p id="clock-face-preview-status" role="status"></p>
                 <p id="clock-face-description"></p>
@@ -7417,13 +7417,13 @@ function toggleSwitch(e) {
     <script src="language-290-resources-data.js?v=v62.24"></script>
 <script src="language-resources-data.js?v=v62.24"></script>
 <script src="rounded-clock-font-data.js?v=v62.24"></script><script src="art-clock-font-data.js?v=v62.24"></script>
-<script src="vn-operation.js?v=v62.24"></script><script src="todo-schedule-codec.js?v=v62.24"></script><script src="cartoon-clock-font-data.js?v=v62.24"></script><script src="portrait-clock-font-data.js?v=v62.24"></script><script src="personal-clock-font-data.js?v=v62.24"></script><script src="reminder-portrait-font-data.js?v=v62.24"></script><script src="big-clock-portrait-font-data.js?v=v62.24"></script><script src="portrait-calendar-font-data.js?v=v62.24"></script><script src="portrait-reference-font-data.js?v=v62.24"></script><script src="portrait-inner-border-font-data.js?v=v62.24"></script><script src="four-portrait-calendar-font-data.js?v=v62.54"></script><script src="full-month-font-data.js?v=v62.55"></script><script src="vn-todo.js?v=v63.12"></script><script src="date-marks.js?v=v62.24"></script><script src="daily-quotes-data.js?v=v62.24"></script><script src="calendar-month-213-data.js?v=v62.24"></script><script src="calendar-month-290-data.js?v=v62.24"></script><script src="outline-213-data.js?v=v62.24"></script><script src="outline-290-data.js?v=v62.24"></script><script src="serif-213-data.js?v=v62.24"></script><script src="serif-290-data.js?v=v62.24"></script><script src="daily-quotes.js?v=v62.85"></script><script src="daily-quote-panel.js?v=v63.12"></script>
+<script src="vn-operation.js?v=v62.24"></script><script src="todo-schedule-codec.js?v=v62.24"></script><script src="cartoon-clock-font-data.js?v=v62.24"></script><script src="portrait-clock-font-data.js?v=v62.24"></script><script src="personal-clock-font-data.js?v=v62.24"></script><script src="reminder-portrait-font-data.js?v=v62.24"></script><script src="big-clock-portrait-font-data.js?v=v62.24"></script><script src="portrait-calendar-font-data.js?v=v62.24"></script><script src="portrait-reference-font-data.js?v=v62.24"></script><script src="portrait-inner-border-font-data.js?v=v62.24"></script><script src="four-portrait-calendar-font-data.js?v=v62.54"></script><script src="full-month-font-data.js?v=v62.55"></script><script src="vn-todo.js?v=63.42"></script><script src="date-marks.js?v=v62.24"></script><script src="daily-quotes-data.js?v=v62.24"></script><script src="calendar-month-213-data.js?v=v62.24"></script><script src="calendar-month-290-data.js?v=v62.24"></script><script src="outline-213-data.js?v=v62.24"></script><script src="outline-290-data.js?v=v62.24"></script><script src="serif-213-data.js?v=v62.24"></script><script src="serif-290-data.js?v=v62.24"></script><script src="daily-quotes.js?v=v62.85"></script><script src="daily-quote-panel.js?v=v63.12"></script>
 <script src="photo-album.js?v=v62.93"></script>
 <script src="clock-image-album.js?v=63.40"></script>
 <script src="art-clock.js?v=63.40"></script>
 <script src="art-clock-name.js?v=v62.24"></script>
-<script src="zsmall.js?v=63.40"></script>
-<script src="clock-face-picker.js?v=63.40"></script>
+<script src="zsmall.js?v=63.42"></script>
+<script src="clock-face-picker.js?v=63.42"></script>
 <script src="calendar-face-picker.js?v=v62.85"></script>
 <script src="event-clock-data.js?v=v62.24"></script>
 <script src="event-clock-290-data.js?v=v62.24"></script>

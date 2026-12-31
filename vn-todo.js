@@ -37,7 +37,31 @@ function titleWidth(){return resourceProfile()===0x29?228:184;}
 function u32(n){const b=new Uint8Array(4);new DataView(b.buffer).setUint32(0,n,true);return b;}
 function crc32(b){let c=0xffffffff;for(const v of b){c^=v;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return (c^0xffffffff)>>>0;}
 function usesFullMonthFonts(){return [318,319,320,321,332,333,334,335,336,337,338,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373].includes(nrf52FirmwareVersion);}
+function compactEnglish213(bytes){
+ const b=bytes.slice(),v=new DataView(b.buffer,b.byteOffset,b.length);
+ let f=512;
+ for(let i=0;i<3;i++)f+=v.getUint32(f+4,true);
+ const base=f+v.getUint32(f+8,true),end=f+v.getUint32(f+4,true);
+ if(v.getUint32(base,true)!==0x31474e4c||b[base+4]!==1)throw Error('Invalid language data.');
+ const count=b[base+5],idx=base+8;
+ let pos=v.getUint16(idx,true);
+ for(let i=0;i<count;i++){
+  const start=v.getUint16(idx+2*i,true),stop=v.getUint16(idx+2*i+2,true);
+  const word=String.fromCharCode(...bytes.subarray(base+start,base+stop-1));
+  const size=/^(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|January|February|March|April|June|July|August|September|October|November|December)$/.test(word)?3:stop-start-1;
+  v.setUint16(idx+2*i,pos,true);
+  b.set(bytes.subarray(base+start,base+start+size),base+pos);
+  pos+=size;b[base+pos++]=0;
+ }
+ v.setUint16(idx+2*count,pos,true);v.setUint16(base+6,pos,true);
+ v.setUint32(f+4,base+pos-f,true);
+ b.set(bytes.subarray(end),base+pos);
+ return b.slice(0,b.length-end+base+pos);
+}
+
+function compactPanel(){return typeof nrf52ReportedFirmwareVersion==='number'&&[553,556].includes(nrf52ReportedFirmwareVersion)&&resourceProfile()===33}
 function fullMonthBundle(profile,language){
+ if(language===1&&compactPanel())return compactEnglish213(window.FullMonthFontBundles[33][1]);
  const bundle=window.FullMonthFontBundles?.[profile]?.[language];
  if(!bundle)throw Error('Thiếu bộ chữ Lịch tháng. Hãy tải lại trang.');
  return bundle;
@@ -144,22 +168,6 @@ function notify(e){const d=Uint8Array.from(new Uint8Array(e.target.value.buffer,
  if(d.length<6||d[0]!==0xea||d[1]!==0x56||d[2]!==0x4e)return;
  if(pending&&d[3]===pending.op&&d[4]===pending.seq){const p=pending;pending=null;clearTimeout(p.timer);p.resolve(d);}}
 async function request(op,body=[],options={}) {
- const token=operation.current();
- // Retry only read-only requests after the GATT write itself completed.
- if (!token?.checkingClock || ![0,1,14].includes(op)) return exchange(op,body,options);
- for(let attempt=0;;attempt++){
-  operation.guard(token);
-  if(operation.current()!==token || epdCharacteristic!==token.channel) throw Error('Kết nối đã đổi.');
-  try{return await exchange(op,body,{...options,replyTimeout:2200});}
-  catch(error){
-   if(attempt || !(error.replyTimedOut || error.deviceStatus===5)) throw error;
-   operation.guard(token);
-   if(token.connectionCheck) $('clock-check-text').textContent='Đồng hồ chưa phản hồi. Đang thử lại…';
-   await operation.wait(new Promise(resolve=>setTimeout(resolve,400)),token);
-  }
- }
-}
-async function exchange(op,body,options) {
  const token=operation.current();operation.guard(token);
  const ch=connection(),seq=(++packetSeq)&255,pkt=Uint8Array.from([0xea,0x56,0x4e,op,seq,...body]);
  const job=window.EpdGattWrites.run(ch,async()=>{
@@ -171,7 +179,7 @@ async function exchange(op,body,options) {
     ?ch.writeValueWithoutResponse(pkt):(ch.writeValueWithResponse?ch.writeValueWithResponse(pkt):ch.writeValue(pkt));
    const sent=Promise.resolve(write).then(()=>{
     if(options.replyTimeout&&pending===entry)entry.timer=setTimeout(()=>{
-     const error=Error('Đồng hồ chưa trả kết quả. Hãy thử lại. Nếu màn hiện NO DATA, vào Cài đặt để khôi phục đồng hồ.');
+     const error=Error('Đồng hồ chưa trả kết quả.');
      error.replyTimedOut=true;
      entry.reject(error);
     },options.replyTimeout);
@@ -199,6 +207,7 @@ if(cap.length!==14||![1,2,3,4,5,6,7,8].includes(cap[6])||cap[9]<14)throw Error('
   let at=new DataView(cap.buffer,cap.byteOffset).getUint32(10,true)+528;resourceLanguage=0;
   const bankEnd=at-528+65536;
   for(let slot=0;slot<(resourceProfile()===0x29?8:4);slot++){const h=await read(at,16),v=new DataView(h.buffer,h.byteOffset);if(h[0]!==slot)break;const n=v.getUint32(4,true);if(n<16||at+n>bankEnd)throw Error('Dữ liệu giao diện chưa hợp lệ.');if(slot===(resourceProfile()===0x29?7:3)&&v.getUint32(12,true)===0x31474e4c){const off=v.getUint32(8,true);if(off>n-8)throw Error('Dữ liệu ngôn ngữ chưa hợp lệ.');const l=await read(at+off,8);if(new DataView(l.buffer).getUint32(0,true)!==0x31474e4c||l[4]>1)throw Error('Ngôn ngữ chưa hợp lệ.');resourceLanguage=l[4];}at+=n;}
+  window.ZSmall?.detected(deviceKey(),resourceLanguage);
  }
  return cap;}
 function unpackRead(d,limit){
@@ -419,9 +428,7 @@ $('vn-save').onclick=()=>action(async()=>{const mode=todoMode(),bytes=draft();aw
 $('vn-face2').onclick=()=>action(async()=>{const mode=todoMode();await probe();requireReady();await sendNrf52Mode(mode);status(mode===16?'Đã mở danh sách toàn màn hình.':mode===11?'Đã mở công việc và lịch tháng.':'Đã mở giao diện bên cạnh đồng hồ.');});
 $('vn-controls').addEventListener('input',render);
 function ownControls(target){return document.getElementById('clock-image-recovery')?.contains(target)||$('vn-controls').contains(target)||$('vn-setup-controls').contains(target)||document.getElementById('photo-album-controls')?.contains(target)||document.getElementById('clock-album-controls')?.contains(target)||document.getElementById('calendar213-controls')?.contains(target)||document.getElementById('date-mark-controls')?.contains(target)||document.getElementById('daily-quote-controls')?.contains(target);}
-document.addEventListener('click',e=>{
- if(operation.current()?.checkingClock && e.target.closest('button.tab-button[data-tab]')) return;
- if(work&&!ownControls(e.target)){e.preventDefault();e.stopImmediatePropagation();(setupWork?setupStatus:status)('Đang truyền dữ liệu. Chờ hoàn tất trước khi dùng mục khác.');}},true);
+document.addEventListener('click',e=>{if(work&&!ownControls(e.target)){e.preventDefault();e.stopImmediatePropagation();(setupWork?setupStatus:status)('Đang truyền dữ liệu. Chờ hoàn tất trước khi dùng mục khác.');}},true);
 document.addEventListener('change',e=>{if(work&&!ownControls(e.target)){e.preventDefault();e.stopImmediatePropagation();}},true);
 window.VNDataBusy=()=>work;
 window.VNCountdownSupport=()=>!!resourceProfile();
@@ -429,17 +436,7 @@ window.VNTransport={
  request,probe,probeBasic:()=>probe({language:false,readiness:true}),read,verify:verifyRange,key:deviceKey,crc32,recoverClock,recoverySupported,
  languageSupported,language:()=>languageSupported()?resourceLanguage:0,
  wait:operation.wait,
- async facesReady(options={}){
-  const token=operation.current();
-  if(!token || options.readiness) await probe(options);
-  else {
-   token.channel=epdCharacteristic;
-   token.checkingClock=true;
-   try{await probe(options);}
-   finally{token.checkingClock=false;}
-  }
-  return !!cap[7]&&!cap[8]&&await bundleMatches(clockBundle());
- },
+ async facesReady(options={}){await probe(options);return !!cap[7]&&!cap[8]&&await bundleMatches(clockBundle());},
  busy:()=>work,cancel:()=>operation.cancel(),current:operation.current,guard:operation.guard,
  writeCalendarConfig:bytes=>uploadConfig(bytes,true,false),
  run:runWork,
@@ -532,7 +529,12 @@ function marksTail(bytes){
  if(!((resourceProfile()===0x21&&[180,181,182,185,186,189,190,193,194,197,198,199,200,203,204,205,206,209,210,213,214,217,218,219,220,223,224,227,228,229,232,233,236,237,242,243,246,247,250,251,254,255,256,257,258,259,260,261,262,263,264,266,268,270,272,274,276,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,333,334,335,336,337,338,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373].includes(nrf52FirmwareVersion))||(resourceProfile()===0x29&&[183,184,187,188,191,192,195,196,207,208,211,212,215,216,221,222,225,226,230,231,234,235,238,239,244,241,245,248,249,252,253,254,255,256,257,258,259,260,261,262,263,264,266,268,270,272,274,276,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,333,334,335,336,337,338,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373].includes(nrf52FirmwareVersion)))||bytes.length<256)return null;
  const tail=bytes.slice(-256),v=new DataView(tail.buffer);return v.getUint32(0,true)===0x314b4d44&&tail[4]===1&&tail[5]<=3?tail:null;
 }
-async function bundleMatches(bytes){
+async function bundleMatches(bytes,installing=false){
+ if(await matchesExact(bytes))return true;
+ if(!installing&&resourceLanguage===1&&compactPanel())return matchesExact(DailyQuotes.defaults(window.FullMonthFontBundles[33][1]));
+ return false;
+}
+async function matchesExact(bytes){
  if(!cap[7])return false;const base=bankAddress(),h=await read(base,16),v=new DataView(h.buffer);
  if(window.DailyQuotes?.supported()){
   const size=v.getUint32(8,true),prefix=window.DailyQuotes.locate(bytes).prefix;
@@ -551,7 +553,7 @@ async function installUnified(force=false){
  connection();if(!eventSupport())return install(force);
  await probe();if(cap[8])throw Error('Có lần cài đặt chưa hoàn tất. Mở phần Trợ giúp cài đặt để thử lại.');
  let bytes=clockBundle();const key=deviceKey();
- if(!force&&await bundleMatches(bytes)){await request(10);setupStatus('Đồng hồ đã có đầy đủ dữ liệu mới nhất. Bạn có thể sử dụng ngay.');return;}
+ if(!force&&await bundleMatches(bytes,true)){await request(10);setupStatus('Đồng hồ đã có đầy đủ dữ liệu mới nhất. Bạn có thể sử dụng ngay.');return;}
  let old=null,base=0,header=null,blank=false;
  if(cap[7]){
   base=bankAddress();header=await read(base,16);const v=new DataView(header.buffer),size=v.getUint32(8,true);

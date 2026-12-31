@@ -71,7 +71,7 @@ function preview(){const n=Number($('clock-face-select').value),row=availableRow
  if(kimMonth(row)){
  const image=$('clock-face-preview');
  image.style.maxWidth='100%';
- image.src=new URL((analogStyle()===6?'kim-sharp-month-':'kim-month-')+(device().big?'290':'213')+'.png',previewBase).href;
+ image.src=new URL((analogStyle()===6&&window.EpdWebsiteI18n?.current()==='en'?'en/':'')+(analogStyle()===6?'kim-sharp-month-':'kim-month-')+(device().big?'290':'213')+'.png',previewBase).href;
  image.alt=label(row);
  $('clock-face-preview-status').textContent='';
  $('clock-face-description').textContent='Đồng hồ kim và lịch tháng. Thứ Bảy và Chủ nhật màu đỏ.';
@@ -81,7 +81,7 @@ function preview(){const n=Number($('clock-face-select').value),row=availableRow
   const style=analogStyle(), size=device().big?'290':'213';
   const image=$('clock-face-preview');
   image.style.maxWidth='100%';
-  image.src=new URL('analog-'+style+'-'+size+'.png?v=63.13',previewBase).href;
+  image.src=new URL((style===6&&window.EpdWebsiteI18n?.current()==='en'?'en/':'')+'analog-'+style+'-'+size+'.png?v=63.13',previewBase).href;
   image.alt='Đồng hồ kim — hình minh họa';
   $('clock-face-preview-status').textContent='';
   $('clock-face-description').textContent='Đồng hồ kim, ngày lớn, âm lịch, số tuần'+(style>=3?', nhiệt độ':'')+' và điện áp pin.';

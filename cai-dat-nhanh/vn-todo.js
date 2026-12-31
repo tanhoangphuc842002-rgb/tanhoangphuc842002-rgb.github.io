@@ -438,11 +438,34 @@ window.startVNCountdown=async(date,title)=>{
  });}catch(e){window.updateCountdownStatus?.(e.message,true);status(e.message);if(typeof addLog==='function')addLog('Đếm ngược tiếng Việt: '+e.message);}
 };
 function eventSupport(){const p=resourceProfile();return (p===0x21&&[151,152,153,154,155,156,159,160,161,162,163,164,165,166,174,175,178,179,180,181,182,185,186,189,190,193,194,197,198,199,200,203,204,205,206,209,210,213,214,217,218,219,220,223,224,227,228,229,232,233,236,237,242,243,246,247,250,251,254,255,256,257,258,259,260,261,262,263,264,266,268,270,272,274,276,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,336,333,337,334,338,335,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373].includes(nrf52FirmwareVersion))||(p===0x29&&[157,158,167,168,170,171,172,173,176,177,183,184,187,188,191,192,195,196,207,208,211,212,215,216,221,222,225,226,230,231,234,235,238,239,244,241,245,248,249,252,253,254,255,256,257,258,259,260,261,262,263,264,266,268,270,272,274,276,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,336,333,337,334,338,335,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373].includes(nrf52FirmwareVersion));}
+function compactEnglish213(bytes){
+ const b=bytes.slice(),v=new DataView(b.buffer,b.byteOffset,b.length);
+ let f=512;
+ for(let i=0;i<3;i++)f+=v.getUint32(f+4,true);
+ const base=f+v.getUint32(f+8,true),end=f+v.getUint32(f+4,true);
+ if(v.getUint32(base,true)!==0x31474e4c||b[base+4]!==1)throw Error('Invalid language data.');
+ const count=b[base+5],idx=base+8;
+ let pos=v.getUint16(idx,true);
+ for(let i=0;i<count;i++){
+  const start=v.getUint16(idx+2*i,true),stop=v.getUint16(idx+2*i+2,true);
+  const word=String.fromCharCode(...bytes.subarray(base+start,base+stop-1));
+  const size=/^(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|January|February|March|April|June|July|August|September|October|November|December)$/.test(word)?3:stop-start-1;
+  v.setUint16(idx+2*i,pos,true);
+  b.set(bytes.subarray(base+start,base+start+size),base+pos);
+  pos+=size;b[base+pos++]=0;
+ }
+ v.setUint16(idx+2*count,pos,true);v.setUint16(base+6,pos,true);
+ v.setUint32(f+4,base+pos-f,true);
+ b.set(bytes.subarray(end),base+pos);
+ return b.slice(0,b.length-end+base+pos);
+}
+
+function compactPanel(){return typeof nrf52ReportedFirmwareVersion==='number'&&[553,556].includes(nrf52ReportedFirmwareVersion)&&resourceProfile()===33}
 function clockBundle(){
  if([318,319,320,321,332,336,333,337,334,338,335,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373].includes(nrf52FirmwareVersion)){
   const bundle=window.FullMonthFontBundles?.[resourceProfile()]?.[resourceLanguage];
   if(!bundle)throw Error('Thiếu bộ chữ Lịch tháng. Hãy tải lại trang.');
-  return DailyQuotes.defaults(bundle);
+  return DailyQuotes.defaults(resourceLanguage===1&&compactPanel()?compactEnglish213(bundle):bundle);
  }
 
  if([285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,336,333,337,334,338,335,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373].includes(nrf52FirmwareVersion))return DailyQuotes.defaults(window.BoldPortraitBundles[resourceProfile()][resourceLanguage]);
@@ -503,7 +526,12 @@ function marksTail(bytes){
  if(!((resourceProfile()===0x21&&[180,181,182,185,186,189,190,193,194,197,198,199,200,203,204,205,206,209,210,213,214,217,218,219,220,223,224,227,228,229,232,233,236,237,242,243,246,247,250,251,254,255,256,257,258,259,260,261,262,263,264,266,268,270,272,274,276,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,336,333,337,334,338,335,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373].includes(nrf52FirmwareVersion))||(resourceProfile()===0x29&&[183,184,187,188,191,192,195,196,207,208,211,212,215,216,221,222,225,226,230,231,234,235,238,239,244,241,245,248,249,252,253,254,255,256,257,258,259,260,261,262,263,264,266,268,270,272,274,276,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,336,333,337,334,338,335,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373].includes(nrf52FirmwareVersion)))||bytes.length<256)return null;
  const tail=bytes.slice(-256),v=new DataView(tail.buffer);return v.getUint32(0,true)===0x314b4d44&&tail[4]===1&&tail[5]<=3?tail:null;
 }
-async function bundleMatches(bytes){
+async function bundleMatches(bytes,installing=false){
+ if(await matchesExact(bytes))return true;
+ if(!installing&&resourceLanguage===1&&compactPanel())return matchesExact(DailyQuotes.defaults(window.FullMonthFontBundles[33][1]));
+ return false;
+}
+async function matchesExact(bytes){
  if(!cap[7])return false;const base=bankAddress(),h=await read(base,16),v=new DataView(h.buffer);
  if(window.DailyQuotes?.supported()){
   const size=v.getUint32(8,true),prefix=window.DailyQuotes.locate(bytes).prefix;
@@ -522,7 +550,7 @@ async function installUnified(force=false){
  connection();if(!eventSupport())return install(force);
  await probe();if(cap[8])throw Error('Có lần cài đặt chưa hoàn tất. Mở phần Trợ giúp cài đặt để thử lại.');
  let bytes=clockBundle();const key=deviceKey();
- if(!force&&await bundleMatches(bytes)){await activateResources();setupStatus('Đồng hồ đã có đầy đủ dữ liệu mới nhất. Bạn có thể sử dụng ngay.');return;}
+ if(!force&&await bundleMatches(bytes,true)){await activateResources();setupStatus('Đồng hồ đã có đầy đủ dữ liệu mới nhất. Bạn có thể sử dụng ngay.');return;}
  let old=null,base=0,header=null,blank=false;
  if(cap[7]){
   base=bankAddress();header=await read(base,16);const v=new DataView(header.buffer),size=v.getUint32(8,true);
