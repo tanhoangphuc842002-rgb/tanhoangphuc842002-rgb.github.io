@@ -1558,6 +1558,7 @@ async function connect() {
       const versionCharacteristic = await epdService.getCharacteristic('62750003-d828-918d-fb46-b6c11c675aec');
       const versionData = await versionCharacteristic.readValue();
       appVersion = versionData.getUint8(0);
+      window.dispatchEvent(new CustomEvent('verified75',{detail:{id:targetDevice.id,version:appVersion}}));
       updateFirmwareVersionDisplay(appVersion);
       addLog(`固件版本: 0x${appVersion.toString(16)}`);
       addLog(`APP版本: v${APP_VERSION} (${APP_BUILD_DATE})`);
