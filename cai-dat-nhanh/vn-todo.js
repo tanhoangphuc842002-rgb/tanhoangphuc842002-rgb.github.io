@@ -135,6 +135,82 @@ async function request(op,body=[],options={}) {
  });
  return operation.wait(job,token,options.timeout||15000);
 }
+let dualPaired=false;
+function shared(){
+ return typeof nrf52ReportedFirmwareVersion==='number'&&([574,575,576,577][nrf52FirmwareVersion-370]===nrf52ReportedFirmwareVersion||[570,571,572,573][nrf52FirmwareVersion-370]===nrf52ReportedFirmwareVersion||[564,565,566,567][nrf52FirmwareVersion-370]===nrf52ReportedFirmwareVersion||[568,569][nrf52FirmwareVersion-370]===nrf52ReportedFirmwareVersion)&&resourceProfile()===(nrf52FirmwareVersion<372?33:41);
+}
+function numberAt(b,k){return new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(k,true)}
+async function personalAddress(){
+ const r=await request(24);
+ if(r.length!==10||![0,0x6e000,0x7e000].includes(numberAt(r,6)))throw Error('Không nhận diện được nơi lưu dữ liệu cá nhân.');
+ return numberAt(r,6);
+}
+function splitPrivate(bytes){
+ const n=bytes[520]+256*bytes[521],quote=bytes.slice(512,512+n),marks=bytes.slice(512+n);
+ if(quote[6]!==0||marks.length&&!(marks.length===256&&numberAt(marks,0)===0x314b4d44&&marks[4]===1&&marks[5]<=3))throw Error('Dữ liệu cá nhân không hợp lệ.');
+ return {bytes,quote,marks,config:bytes.slice(0,512),saved:DailyQuotes.decode(quote)};
+}
+function compactQuote(q){
+ if(!q)return Uint8Array.of(81,84,69,49,1,1,0,0,16,0,0,0,0,0,0,0);
+ DailyQuotes.decode(q);
+ const v=new DataView(q.buffer,q.byteOffset,q.length),k=q[6],m=q[7],offset=m?v.getUint16(16+2*k,true):q.length;
+ const b=DailyQuotes.concat(q.slice(0,16),new Uint8Array(2*m),q.slice(offset)),w=new DataView(b.buffer);
+ b[6]=0;w.setUint16(8,b.length,true);
+ for(let j=0;j<m;j++)w.setUint16(16+j*2,16+m*2+v.getUint16(16+(j+k)*2,true)-offset,true);
+ return b;
+}
+function extractPrivate(old){
+ const tail=DailyQuotes.locate(old);
+ return DailyQuotes.concat(old.slice(0,512),compactQuote(tail.quote),tail.marks);
+}
+async function personalRead(optional=false){
+ const a=await personalAddress();
+ if(!a){if(optional)return null;throw Error('Bấm Cài đặt đồng hồ một lần để giữ và dùng chung dữ liệu cá nhân.');}
+ const h=await read(a,16),n=numberAt(h,8);
+ if(numberAt(h,0)!==0x31525350||n<528||n>8176)throw Error('Chưa đọc được dữ liệu cá nhân.');
+ const bytes=await read(a+16,n);
+ if(crc32(bytes)!==numberAt(h,12))throw Error('Dữ liệu cá nhân chưa khớp. Hãy kết nối lại.');
+ return {...splitPrivate(bytes),a,h,key:deviceKey()};
+}
+async function personalWrite(bytes,prev){
+ const key=deviceKey();
+ if(!shared()||bytes.length>8176||!cap[7]||cap[8])throw Error('Chưa thể lưu dữ liệu cá nhân.');
+ splitPrivate(bytes);
+ if(await personalAddress()!==(prev?.a||0)||prev&&(key!==prev.key||crc32(await read(prev.a,16))!==crc32(prev.h))||deviceKey()!==key)throw Error('Dữ liệu đã thay đổi. Hãy đọc lại.');
+ if(prev&&prev.bytes.length===bytes.length&&prev.bytes.every((x,i)=>x===bytes[i]))return prev;
+ await request(6,[...u32(0xc0decafe),bytes.length&255,bytes.length>>8,...u32(crc32(bytes))]);
+ const step=cap[9]-1;
+ for(let pos=0;pos<bytes.length;pos+=step){await request(3,[pos&255,pos>>8,...bytes.slice(pos,pos+step)]);progress(Math.min(pos+step,bytes.length)*100/bytes.length);}
+ await request(4,[1]);
+ const after=await personalRead();
+ if(key!==deviceKey()||after.bytes.length!==bytes.length||after.bytes.some((x,i)=>x!==bytes[i]))throw Error('Chưa kiểm tra được nội dung đã lưu.');
+ return after;
+}
+async function sharedInstall(old,bytes,key){
+ const desired=resourceLanguage,prev=languageOverride;
+ try{
+  languageOverride=desired;resourceLanguage=1-desired;
+  const other=clockBundle();resourceLanguage=desired;
+  if(Math.max(bytes.length,other.length)>57072)throw Error('Bộ ngôn ngữ vượt dung lượng.');
+  let data=await personalRead(true);
+  if(!data&&old){
+   setupStatus('Đang giữ lại nội dung cá nhân…');
+   data=await personalWrite(extractPrivate(old),null);
+  }
+  if(!old||old.length!==other.length||crc32(old)!==crc32(other)){
+   setupStatus('Đang cài ngôn ngữ thứ nhất. Giữ kết nối đến khi hoàn tất.');
+   await uploadBytes(other);await verifyInstalled(other);
+  }
+  if(!data)data=await personalWrite(extractPrivate(other),null);
+  if(key!==deviceKey()||!shared())throw Error('Thiết bị đã đổi.');
+  setupStatus('Đang hoàn tất hai ngôn ngữ. Vui lòng giữ kết nối.');
+  await uploadBytes(bytes,true);await verifyInstalled(bytes);
+  const check=await personalRead();
+  if(!dualPaired||check.a!==data.a||crc32(check.bytes)!==crc32(data.bytes))throw Error('Chưa xác nhận được bộ ngôn ngữ và dữ liệu cá nhân.');
+ }finally{languageOverride=prev;resourceLanguage=desired;}
+}
+
+function dual(){return shared()||typeof nrf52ReportedFirmwareVersion==='number' && [560,561,562,563][nrf52FirmwareVersion-370]===nrf52ReportedFirmwareVersion && resourceProfile()===(nrf52FirmwareVersion<372?33:41);}
 async function probe(options={}){
  const started=Date.now(),token=operation.current();
  for(;;){
@@ -146,7 +222,9 @@ async function probe(options={}){
    await operation.wait(new Promise(resolve=>setTimeout(resolve,500)),token);
   }
  }
-if(cap.length!==14||![1,2,3,4,5,6,7,8].includes(cap[6])||cap[9]<14)throw Error('Đồng hồ chưa hỗ trợ chức năng này. Chưa gửi thay đổi.');
+dualPaired=dual()&&cap[7]===3;
+ if(dualPaired)cap[7]=1;
+ if(cap.length!==14||![1,2,3,4,5,6,7,8].includes(cap[6])||cap[9]<14)throw Error('Đồng hồ chưa hỗ trợ chức năng này. Chưa gửi thay đổi.');
  if(options.language!==false&&languageSupported()&&cap[7]&&!cap[8]&&languageOverride===null){
   let at=new DataView(cap.buffer,cap.byteOffset).getUint32(10,true)+528;resourceLanguage=0;
   const bankEnd=at-528+65536;
@@ -180,20 +258,20 @@ async function action(fn,setup=false){if(work)return;
  try{await runWork(fn,null,setup);}catch(e){(setup?setupStatus:status)('Chưa hoàn tất: '+e.message);if(!setup&&typeof addLog==='function')addLog('Việc cần làm: '+e.message);}
 }
 async function loadConfig(){const r=await probe();if(!r[7]){status('Chưa cài dữ liệu. Bấm Đi tới Cài đặt đồng hồ, rồi bấm Cài đặt đồng hồ.');return;}
- const base=new DataView(r.buffer,r.byteOffset).getUint32(10,true),b=await read(base+16,512);
+ const base=new DataView(r.buffer,r.byteOffset).getUint32(10,true),b=await read((shared()?await personalAddress()||base:base)+16,512);
  $('vn-enable').checked=!!b[1];$('vn-title').value=dec.decode(b.slice(4,4+b[3]));
  const list=TodoScheduleCodec.decode(b);if(b[0]===2){$('vn-show-count').value=list.max;$('vn-lead').value=list.lead;$('vn-keep').value=list.keep;}
  for(let i=0;i<8;i++){const row=list.rows[i];$('vn-text-'+i).value=row?.text||'';$('vn-done-'+i).checked=!!(row?.flags&1);$('vn-red-'+i).checked=!!(row?.flags&2);$('vn-always-'+i).checked=row?.always??true;$('vn-start-'+i).value=TodoScheduleCodec.date(row?.start);$('vn-due-'+i).value=TodoScheduleCodec.date(row?.due);}
 
  render();status('Đã đọc nội dung lưu trong đồng hồ.');
 }
-async function uploadBytes(bytes) {
+async function uploadBytes(bytes,pair=false) {
  if(bytes.length>65520)throw Error("Nội dung vượt dung lượng đồng hồ. Hãy rút ngắn một số câu riêng rồi thử lại. Chưa ghi thay đổi.");
  if(languageTask)languageProgress('write',0);
  await request(2,[...u32(0xc0decafe),bytes.length&255,bytes.length>>8,...u32(crc32(bytes))]);
  const chunk=cap[9]-1;
  for(let pos=0;pos<bytes.length;pos+=chunk){await request(3,[pos&255,pos>>8,...bytes.slice(pos,pos+chunk)]);const percent=Math.min(pos+chunk,bytes.length)/bytes.length*100;progress(percent);if(setupWork)$('vn-setup-status').textContent='Đang cài đặt đồng hồ: '+Math.floor(percent)+'%. Không ngắt kết nối.';}
- await request(4,noDataSetup()?[1]:[]);
+ await request(4,pair?[2]:noDataSetup()?[1]:[]);
  if(languageTask)languageProgress('verify');
 }
 async function fontMatches(){
@@ -204,6 +282,13 @@ async function fontMatches(){
  return crc32(await read(base+16+512,defaultBytes.length-512))===crc32(defaultBytes.subarray(512));
 }
 async function uploadConfig(bytes,deferRedraw=false,preserveCalendar=true){
+ if(shared()){
+  const p=await personalRead(),cfg=bytes.slice(0,512);
+  if(preserveCalendar)cfg.set(p.config.slice(480),480);
+  await personalWrite(DailyQuotes.concat(cfg,p.quote,p.marks),p);
+  if(!deferRedraw)await request(10);
+  return;
+ }
  if(!await fontMatches())throw Error('Cần cài đặt đồng hồ ở mục Cập nhật phần mềm trước.');
  if(preserveCalendar&&[139,140,141,142,143,144,149,150,151,152,153,154,155,156,159,160,161,162,163,164,165,166,174,175,178,179,180,181,182,185,186,189,190,193,194,197,198,199,200,203,204,205,206,209,210,213,214,217,218,219,220,223,224,227,228,229,232,233,236,237,242,243,246,247,250,251,254,255,256,257,258,259,260,261,262,263,264,266,268,270,272,274,276,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,336,333,337,334,338,335,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373].includes(nrf52FirmwareVersion)&&(resourceProfile()===0x21||fullTodoSupported())){
   const base=new DataView(cap.buffer,cap.byteOffset).getUint32(10,true);
@@ -277,7 +362,7 @@ $('vn-check').onclick=()=>action(loadConfig);
 $('vn-go-setup').onclick=()=>navigate('tab-dfu');
 $('vn-go-connect').onclick=()=>navigate('tab-settings');
 /* Task navigation stays in its own tab. */
-$('vn-setup-check').onclick=()=>action(async()=>{await probe();if(cap[8])throw Error('Có lần cài đặt chưa hoàn tất. Mở Trợ giúp cài đặt để thử lại.');setupStatus(!cap[7]?'Chưa cài đặt. Bấm Cài đặt đồng hồ để bắt đầu.':eventSupport()&&!await bundleMatches(clockBundle())?'Có dữ liệu mới. Bấm Cài đặt đồng hồ để cập nhật.':'Dữ liệu đã sẵn sàng. Bạn có thể sử dụng đồng hồ.');},true);
+$('vn-setup-check').onclick=()=>action(async()=>{await probe();if(cap[8])throw Error('Có lần cài đặt chưa hoàn tất. Mở Trợ giúp cài đặt để thử lại.');setupStatus(!cap[7]?'Chưa cài đặt. Bấm Cài đặt đồng hồ để bắt đầu.':shared()&&!dualPaired?'Bấm Cài đặt đồng hồ để hoàn tất hai ngôn ngữ và giữ nội dung cá nhân.':eventSupport()&&!await bundleMatches(clockBundle())?'Có dữ liệu mới. Bấm Cài đặt đồng hồ để cập nhật.':'Dữ liệu đã sẵn sàng. Bạn có thể sử dụng đồng hồ.');},true);
 function needsInstallRecovery(){
  return (resourceProfile()===0x21&&nrf52FirmwareVersion===370)||
         (resourceProfile()===0x29&&nrf52FirmwareVersion===372);
@@ -311,7 +396,7 @@ async function recoverClock(){
  if(r[10]&1)throw Error('Bộ nhớ vẫn đang bận. Chưa xóa dữ liệu. Chờ rồi thử lại.');
  await probe();same();
  // A valid legacy font bank is not necessarily enough to draw this firmware.
- const complete=cap[7]&&await bundleMatches(clockBundle());same();
+ const complete=cap[7]&&(!dual()||dualPaired)&&await bundleMatches(clockBundle());same();
  if(r[8]&&complete){
   await activateResources();same();await loadConfig();same();
   setupStatus('Đã khôi phục và mở lại đồng hồ. Không phải cài lại dữ liệu; ảnh và nội dung đã lưu được giữ nguyên. Hãy cài giờ hiện tại nếu vừa thay pin.');return;
@@ -402,7 +487,7 @@ window.DHResourceSetup=async(onProgress,beforeActivation)=>runWork(async()=>{
  return {verified:true,profile:resourceProfile(),synced};
 },onProgress,true);
 
-window.VNTransport={
+window.VNTransport={shared,personalRead,personalWrite,compactQuote,
  request,probe,probeBasic:()=>probe({language:false,readiness:true}),read,verify:verifyRange,key:deviceKey,crc32,recoverClock,recoverySupported,
  languageSupported,language:()=>languageSupported()?resourceLanguage:0,
  wait:operation.wait,
@@ -428,7 +513,7 @@ window.startVNCountdown=async(date,title)=>{
   if([...title].length>24||utf.length>72||width(title,0)>titleWidth())throw Error('Tiêu đề quá dài; tối đa 24 ký tự và phải vừa một dòng.');
   for(const c of title)if(!fonts[0].has(c.codePointAt(0)))throw Error('Chưa hỗ trợ ký tự: '+c);
   const base=new DataView(cap.buffer,cap.byteOffset).getUint32(10,true);
-  const config=await read(base+16,512),bytes=Uint8Array.from(defaultBytes);bytes.set(config);bytes.fill(0,4,78);bytes[3]=utf.length;bytes.set(utf,4);
+  const config=await read((shared()?await personalAddress()||base:base)+16,512),bytes=Uint8Array.from(defaultBytes);bytes.set(config);/* Title at 4..76 includes its NUL. Byte 77 is the scheduled task limit. */bytes.fill(0,4,77);bytes[3]=utf.length;bytes.set(utf,4);
   window.updateCountdownStatus?.('Đang lưu tiêu đề tiếng Việt vào đồng hồ…');
   await uploadConfig(bytes,true);$('vn-title').value=title;
   /* Only the legacy date configuration is sent through D6. Vietnamese UTF-8
@@ -460,12 +545,45 @@ function compactEnglish213(bytes){
  return b.slice(0,b.length-end+base+pos);
 }
 
-function compactPanel(){return typeof nrf52ReportedFirmwareVersion==='number'&&[553,556].includes(nrf52ReportedFirmwareVersion)&&resourceProfile()===33}
+function compactPanel(){return typeof nrf52ReportedFirmwareVersion==='number'&&[553,556,560,561,564,565,568,569,570,571,574,575].includes(nrf52ReportedFirmwareVersion)&&resourceProfile()===33}
+function fullMonthBundle(profile,language){
+ if(language===1&&compactPanel())return compactEnglish213(window.FullMonthFontBundles[33][1]);
+ const bundle=window.FullMonthFontBundles?.[profile]?.[language];
+ if(!bundle)throw Error('Thiếu bộ chữ Lịch tháng. Hãy tải lại trang.');
+ return bundle;
+}
+function inputFontEnd(bytes){
+ const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ let at=512;
+ for(let slot=0;slot<2;slot++){
+  if(at+16>bytes.length||bytes[at]!==slot)throw Error('Thiếu dữ liệu font nhập liệu.');
+  const size=v.getUint32(at+4,true),count=v.getUint16(at+2,true);
+  if(!count||size<16+count*12||at+size>bytes.length)throw Error('Dữ liệu font nhập liệu chưa hợp lệ.');
+  at+=size;
+ }
+ return at;
+}
+function digital213(){
+ return typeof nrf52ReportedFirmwareVersion==='number'&&[570,571,574,575].includes(nrf52ReportedFirmwareVersion)&&resourceProfile()===33;
+}
+function digitalNumbers(b){
+ // Keep indexed glyphs and trailing bitmap data at their original relative positions.
+ const at=inputFontEnd(b),v=new DataView(b.buffer,b.byteOffset,b.length);
+ const raw=at+v.getUint32(at+8,true),size=v.getUint32(at+4,true);
+ if(v.getUint32(at+12,true)!==0x31574152||raw+918>at+size||crc32(b.subarray(raw,raw+918))!==0xca0ace6e)throw Error('Hãy tải lại trang để nhận đúng bộ chữ.');
+ const out=new Uint8Array(b.length-389);
+ out.set(b.subarray(0,raw+529));out.set(b.subarray(raw+918),raw+529);
+ new DataView(out.buffer).setUint32(at+4,size-389,true);
+ return out;
+}
 function clockBundle(){
  if([318,319,320,321,332,336,333,337,334,338,335,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373].includes(nrf52FirmwareVersion)){
   const bundle=window.FullMonthFontBundles?.[resourceProfile()]?.[resourceLanguage];
   if(!bundle)throw Error('Thiếu bộ chữ Lịch tháng. Hãy tải lại trang.');
-  return DailyQuotes.defaults(resourceLanguage===1&&compactPanel()?compactEnglish213(bundle):bundle);
+{
+  const b=fullMonthBundle(resourceProfile(),resourceLanguage);
+  return DailyQuotes.defaults(digital213()?digitalNumbers(b):b);
+ }
  }
 
  if([285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,336,333,337,334,338,335,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373].includes(nrf52FirmwareVersion))return DailyQuotes.defaults(window.BoldPortraitBundles[resourceProfile()][resourceLanguage]);
@@ -528,6 +646,7 @@ function marksTail(bytes){
 }
 async function bundleMatches(bytes,installing=false){
  if(await matchesExact(bytes))return true;
+ if(digital213()&&await matchesExact(DailyQuotes.defaults(fullMonthBundle(33,resourceLanguage))))return true;
  if(!installing&&resourceLanguage===1&&compactPanel())return matchesExact(DailyQuotes.defaults(window.FullMonthFontBundles[33][1]));
  return false;
 }
@@ -546,11 +665,12 @@ async function matchesExact(bytes){
  if(cap[6]>=3){const n=bytes.length-512,r=await request(8,[...u32(base+528),n&255,n>>8]);if(r.length!==10)throw Error('Chưa nhận đủ kết quả kiểm tra.');return new DataView(r.buffer,r.byteOffset).getUint32(6,true)===expected;}
  return crc32(await read(base+528,bytes.length-512))===expected;
 }
+function personalBundle(bytes,old){if(old){bytes.set(old.subarray(0,512));if(window.DailyQuotes?.supported())bytes=window.DailyQuotes.rebase(bytes,old);const tail=marksTail(old);if(tail){const merged=new Uint8Array(bytes.length+256);merged.set(bytes);merged.set(tail,bytes.length);bytes=merged;}}return bytes;}
 async function installUnified(force=false){
  connection();if(!eventSupport())return install(force);
  await probe();if(cap[8])throw Error('Có lần cài đặt chưa hoàn tất. Mở phần Trợ giúp cài đặt để thử lại.');
  let bytes=clockBundle();const key=deviceKey();
- if(!force&&await bundleMatches(bytes,true)){await activateResources();setupStatus('Đồng hồ đã có đầy đủ dữ liệu mới nhất. Bạn có thể sử dụng ngay.');return;}
+ if(!force&&(!dual()||dualPaired)&&await bundleMatches(bytes,true)){await activateResources();setupStatus('Đồng hồ đã có đầy đủ dữ liệu mới nhất. Bạn có thể sử dụng ngay.');return;}
  let old=null,base=0,header=null,blank=false;
  if(cap[7]){
   base=bankAddress();header=await read(base,16);const v=new DataView(header.buffer),size=v.getUint32(8,true);
@@ -562,11 +682,28 @@ async function installUnified(force=false){
 
  }
  await probe();if(key!==deviceKey()||cap[8])throw Error('Kết nối hoặc trạng thái đã thay đổi. Hãy kiểm tra rồi thử lại.');
- if(old){if(!cap[7]||bankAddress()!==base||crc32(await read(base,16))!==crc32(header))throw Error('Dữ liệu đã thay đổi. Chưa ghi bản mới.');bytes.set(old.subarray(0,512));if(window.DailyQuotes?.supported())bytes=window.DailyQuotes.rebase(bytes,old);const tail=marksTail(old);if(tail){const merged=new Uint8Array(bytes.length+256);merged.set(bytes);merged.set(tail,bytes.length);bytes=merged;}}
+ if(old){if(!cap[7]||bankAddress()!==base||crc32(await read(base,16))!==crc32(header))throw Error('Dữ liệu đã thay đổi. Chưa ghi bản mới.');if(!shared())bytes=personalBundle(bytes,old);}
  else if(cap[7])throw Error('Đồng hồ đã có dữ liệu mới. Bấm cài đặt lại để kiểm tra trước.');
  else if(blank){const r=await request(11);if(r.length!==7||r[6]!==1)throw Error('Vùng cài đặt đã thay đổi. Chưa ghi dữ liệu.');}
  setupStatus('Đang cài chữ tiếng Việt, giao diện và các ngày nhắc. Không ngắt kết nối.');
- await uploadBytes(bytes);setupStatus('Đang kiểm tra dữ liệu đã cài…');await verifyInstalled(bytes);await activateResources();await loadConfig();
+ if(shared()){await sharedInstall(old,bytes,key);}else if(dual()){
+  const desired=resourceLanguage,prev=languageOverride;
+  try{
+   languageOverride=desired;
+   resourceLanguage=1-desired;
+   const backup=personalBundle(clockBundle(),old);
+   resourceLanguage=desired;
+   if(Math.max(bytes.length,backup.length)>61424)throw Error('Chưa đủ chỗ cho cả hai ngôn ngữ. Chưa ghi dữ liệu.');
+   if(!old||old.length!==backup.length||crc32(old)!==crc32(backup)){
+    setupStatus('Đang cài ngôn ngữ thứ nhất. Vui lòng giữ kết nối.');
+    await uploadBytes(backup);await verifyInstalled(backup);
+   }
+   if(key!==deviceKey()||!dual())throw Error('Thiết bị đã đổi.');
+   setupStatus('Đang hoàn tất bộ tiếng Việt và tiếng Anh. Vui lòng giữ kết nối.');
+   await uploadBytes(bytes,true);await verifyInstalled(bytes);
+   if(!dualPaired)throw Error('Chưa xác nhận đủ hai ngôn ngữ.');
+  }finally{resourceLanguage=desired;languageOverride=prev;}
+ }else{await uploadBytes(bytes);setupStatus('Đang kiểm tra dữ liệu đã cài…');await verifyInstalled(bytes);}await activateResources();await loadConfig();
  setupStatus('Cài đặt hoàn tất. Hãy cài giờ hiện tại rồi chọn kiểu đồng hồ bạn muốn xem.');
 }
 
@@ -591,7 +728,7 @@ $('clock-language-apply').onclick=()=>action(async()=>{
  try {
   await probe();if(cap[8])throw Error('Có lần truyền chưa hoàn tất. Hãy dừng truyền trước.');
   resourceLanguage=selected;languageOverride=selected;
-  await installUnified(false);if(key!==deviceKey())throw Error('Thiết bị đã đổi.');languageOverride=null;await probe();if(resourceLanguage!==selected)throw Error('Đã hủy hoặc chưa xác nhận ngôn ngữ mới.');
+  if(dual()&&dualPaired){if(key!==deviceKey())throw Error('Thiết bị đã đổi.');await request(10,[selected]);}else await installUnified(false);if(key!==deviceKey())throw Error('Thiết bị đã đổi.');languageOverride=null;await probe();if(resourceLanguage!==selected)throw Error('Đã hủy hoặc chưa xác nhận ngôn ngữ mới.');
   languageTask=false;languageProgress('done');languageStatus('Đã áp dụng / Applied: '+(selected?'English':'Tiếng Việt')+'. Nội dung cá nhân được giữ nguyên.');
  }
  catch(e){languageTask=false;languageProgress('error');languageStatus('Chưa hoàn tất / Not applied: '+e.message);throw e;}

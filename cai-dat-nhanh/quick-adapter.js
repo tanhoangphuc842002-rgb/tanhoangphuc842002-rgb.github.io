@@ -61,8 +61,8 @@
     async install(onProgress, expected, onTime) {
       const device = requireDevice(expected);
       const fw = typeof nrf52ReportedFirmwareVersion === 'undefined' ? 0 : nrf52ReportedFirmwareVersion;
-      const silent = onTime && ((device.profile === 33 && [520,521,524,525,528,529,532,533,540,541,545,549,553,556].includes(fw)) ||
-                                 (device.profile === 41 && [522,523,526,527,530,531,534,535,539,542,543,547,551,555,558].includes(fw)));
+      const silent = onTime && ((device.profile === 33 && [520,521,524,525,528,529,532,533,540,541,545,549,553,556,560,561,564,565,568,569,570,571,574,575].includes(fw)) ||
+                                 (device.profile === 41 && [522,523,526,527,530,531,534,535,539,542,543,547,551,555,558,562,563,566,567,572,573,576,577].includes(fw)));
       const result = await window.DHResourceSetup(onProgress, silent ? async () => {
         requireDevice(expected);
         onTime();

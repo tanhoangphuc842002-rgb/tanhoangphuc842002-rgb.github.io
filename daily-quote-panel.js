@@ -17,7 +17,7 @@ function draw(){
  for(const id of ['daily-quote-built-in','daily-quote-personal','daily-quote-save','daily-quote-discard'])$(id).disabled=busy||T.busy();
  $('daily-quote-mixed').disabled=busy||T.busy()||!known||!defaultsCount||!personalCount;
  $('daily-quote-mixed-hint').hidden=!!(known&&defaultsCount&&personalCount);
- $('daily-quote-current').textContent=known?'Đang dùng: '+names[mode]+'.':(busy?'Đang đọc lựa chọn trên đồng hồ…':'Chưa đọc được lựa chọn. Bấm Đọc lại dữ liệu để thử lại.');
+ $('daily-quote-current').textContent=known?'Đang dùng: '+names[mode]+'.':'Đang đọc lựa chọn trên đồng hồ…';
  $('daily-quote-editor').hidden=!editing;$('daily-quote-recover').hidden=!busy;$('daily-quote-recover').disabled=false;
 }
 async function action(fn,{quiet=false}={}){
@@ -36,21 +36,35 @@ async function ready(recover=false){
  if(!c[7]){c=await T.probe();if(!c[7])throw Error('Chưa đọc được bản dữ liệu đã lưu. Không xóa hoặc cài lại tự động; hãy kết nối lại rồi thử lại.');}
  T.guard(token);return c;
 }
-async function info(recover=false,checked=false){
- const token=T.current();
- if(!checked) await ready(recover);
- T.guard(token);
- const r=await T.request(14);if(r.length!==10)throw Error('Chưa đọc được lựa chọn.');
+async function info(recover=false){
+ const token=T.current();await ready(recover);T.guard(token);if(T.shared()){
+  const p=await T.personalRead(true);
+  if(p){mode=p.saved.mode;defaultsCount=100;personalCount=p.saved.custom.length;known=true;draw();return {mode,defaults:100,personal:personalCount};}
+ }const r=await T.request(14);if(r.length!==10)throw Error('Chưa đọc được lựa chọn.');
  const a=new DataView(r.buffer,r.byteOffset).getUint32(6,true);if(!((a>=0x60010&&a<=0x6fff0)||(a>=0x70010&&a<=0x7fff0)))throw Error('Chưa đọc được dữ liệu danh ngôn đã lưu. Chưa ghi thay đổi.');
  const h=await T.read(a,16),v=new DataView(h.buffer,h.byteOffset);if(v.getUint32(0,true)!==MAGIC||h[4]!==1||h[5]>3||h[6]>100||h[7]>50)throw Error('Dữ liệu danh ngôn chưa được xác nhận.');
  T.guard(token);mode=h[5];defaultsCount=h[6];personalCount=h[7];known=true;draw();return {mode,defaults:defaultsCount,personal:personalCount};
 }
 async function bank(){
+ if(T.shared()){
+  const cap=await ready(true),p=await T.personalRead();
+  const quote=Q.pack(p.saved.mode,p.saved.custom);
+  return {...p,cap,bytes:Q.concat(p.config,quote,p.marks),tail:{prefix:512,quote,marks:p.marks}};
+ }
  const key=T.key(),cap=await ready(true),a=new DataView(cap.buffer,cap.byteOffset).getUint32(10,true);if(a!==0x60000&&a!==0x70000)throw Error('Chưa xác nhận được vùng lưu.');
  const h=await T.read(a,16);if(cache&&cache.key===key&&cache.a===a&&same(h,cache.h))return {...cache,cap};
  const b=await Q.readBank();if(key!==T.key())throw Error('Kết nối đã thay đổi. Hãy thử lại.');if(!b.tail.quote)throw Error('Chưa đọc được bản danh ngôn đã lưu. Chưa ghi thay đổi.');cache={...b,key};return cache;
 }
 async function commit(b,bytes){
+ if(T.shared()){
+  const token=T.current(),n=bytes[520]+256*bytes[521],quote=bytes.slice(512,512+n);
+  const saved=Q.decode(quote);
+  const prev={...b,bytes:Q.concat(b.config,b.quote,b.marks)};
+  writeKey=T.key();
+  await T.personalWrite(Q.concat(b.config,T.compactQuote(quote),b.marks),prev);
+  T.guard(token);mode=saved.mode;defaultsCount=100;personalCount=saved.custom.length;known=true;writeKey=null;interruptedKey=null;cache=null;
+  await sendNrf52Mode(nrf52PanelProfile===0x29?11:10);T.guard(token);return saved;
+ }
  const key=T.key(),token=T.current();if(bytes.length>([213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,242,243,244,241,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,266,268,270,272,274,276,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,333,334,335,336,337,338,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373].includes(nrf52FirmwareVersion)?65520:61440))throw Error('Danh sách đã đầy vùng lưu. Hãy rút ngắn hoặc bỏ bớt câu.');
  if(key!==b.key||!same(await T.read(b.a,16),b.h))throw Error('Dữ liệu đã thay đổi. Hãy mở lại câu riêng để đọc bản mới.');
  const crc=T.crc32(bytes);if(!same(bytes,b.bytes)){
@@ -104,76 +118,10 @@ $('daily-quote-recover').onclick=()=>{
  if(busy){interruptedKey=T.key();writeKey=null;cache=null;synced=false;serial++;busy=false;T.cancel();draw();status('Đã dừng lưu; các câu đang nhập được giữ. Kết nối lại rồi chọn bộ câu muốn dùng, không cần cài lại dữ liệu.');return;}
  return action(async()=>{cache=null;await info(true);interruptedKey=null;status('Đã khôi phục bản dữ liệu đã lưu. Bạn có thể chọn nội dung ngay.');});
 };
-const checkPanel=$('clock-check'),retry=$('clock-check-retry');
-function checkStatus(message,canRetry=false){
- checkPanel.hidden=!message;
- $('clock-check-text').textContent=message;
- retry.hidden=!canRetry;
-}
-async function checkConnection(){
- const channel=epdCharacteristic,peer=bleDevice;
- const current=()=>channel===epdCharacteristic && peer===bleDevice && gattServer?.connected;
- checkStatus('Đang kiểm tra dữ liệu đồng hồ…');
- let checked=false;
- await action(async()=>{
-  const token=T.current();
-  token.checkingClock=true;
-  token.connectionCheck=true;
-  token.channel=channel;
-  try{
-   T.guard(token);
-   if(!current()) return;
-   const result=await T.probe({language:false});
-   T.guard(token);
-   if(!current()) return;
-   if(result[8]){
-    checkStatus('Có lần truyền chưa hoàn tất. Vào Cài đặt để khôi phục đồng hồ.',true);
-    return;
-   }
-   if(!result[7]){
-    checkStatus('Đồng hồ chưa có dữ liệu. Vào Cài đặt và bấm Cài đặt đồng hồ.',true);
-    return;
-   }
-   checked=true;
-   await info(false,true);
-   if(current()){
-    interruptedKey=null;
-    $('daily-quote-status').textContent='';
-    checkStatus('');
-   }
-  }catch(error){
-   if(current() && !token.cancelled){
-    checkStatus(checked?'Chưa đọc được danh ngôn. Bạn có thể dùng các chức năng khác.':
-      'Chưa đọc được dữ liệu. Thử đọc lại. Nếu màn hiện NO DATA, vào Cài đặt để cài hoặc khôi phục đồng hồ.',true);
-    status(error.message);
-   }
-  }
- },{quiet:true});
-}
-let initializedChannel=null;
-Q.connectionReady=channel=>{initializedChannel=channel;};
-Q.resetCheck=()=>{
- initializedChannel=null;
- if(T.current()?.connectionCheck) T.cancel('Đã đổi kết nối.',false);
- connection=null;
- checkStatus('');
-};
-retry.onclick=()=>{if(!busy&&!T.busy())checkConnection();};
 function refresh(sync=false){
- const ok=Q.supported()&&gattServer?.connected;
- $('daily-quote-controls').hidden=!ok;
- $('daily-quote-availability').textContent=ok?'Mỗi ngày một câu trên đồng hồ.':'Kết nối đồng hồ có hỗ trợ để sử dụng danh ngôn.';
- if(!ok){connection=null;checkStatus('');}
- if(ok&&(deviceKey!==T.key()||connection!==epdCharacteristic)){
-  deviceKey=T.key();connection=epdCharacteristic;synced=false;cache=null;known=false;personalCount=defaultsCount=0;
-  checkStatus('');
- }
- if(ok&&sync&&initializedChannel===epdCharacteristic&&!synced&&!busy&&!T.busy()&&!window.EpdDfuBusy?.()&&!window.countdownOperationBusy &&
-    !window.EpdDesigner?.busy && !window.EpdAutoUpdate?.busy?.() &&
-    (typeof bleConnectionBusy==='undefined'||!bleConnectionBusy)){
-  synced=true;
-  checkConnection();
- }
+ const ok=Q.supported()&&gattServer?.connected;$('daily-quote-controls').hidden=!ok;$('daily-quote-availability').textContent=ok?'Mỗi ngày một câu trên đồng hồ.':'Kết nối đồng hồ có hỗ trợ để sử dụng danh ngôn.';
+ if(ok&&(deviceKey!==T.key()||connection!==epdCharacteristic)){deviceKey=T.key();connection=epdCharacteristic;synced=false;cache=null;known=false;personalCount=defaultsCount=0;}
+ if(ok&&sync&&!synced&&!busy&&!T.busy()){synced=true;action(async()=>{const recovering=interruptedKey===T.key();await info(recovering);if(recovering){interruptedKey=null;status('Đã khôi phục bản dữ liệu đã lưu. Chọn bộ câu muốn dùng.');}},{quiet:true});}
  draw();
 }
 Object.assign(Q,{parseBulk,choose,save,refresh});preview();refresh();setInterval(()=>refresh(true),500);

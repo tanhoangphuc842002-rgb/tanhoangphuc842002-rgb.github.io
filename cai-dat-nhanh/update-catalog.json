@@ -3,42 +3,42 @@
   "products": [
     {
       "id": "ce213",
-      "label": "Đồng hồ 2.13 v20.72",
+      "label": "Đồng hồ 2.13 v20.77",
       "model": 529,
-      "version": 556,
-      "release": "v20.72",
-      "url": "updates/clock213-v20.72.zip",
-      "sha256": "75ab27a1e39c3b751b21be0d532cf3d207f0b51d7d9e1efaa10d589baf0a4856",
+      "version": 574,
+      "release": "v20.77",
+      "url": "updates/DH_CE_213_v20.77_DIGITAL_OTA574_encrypted.zip",
+      "sha256": "ff99d81685c1754ce4dafbb6cede2d53ddbb5492f002f1eeff138d32b10636e6",
       "resource_profile": 33
     },
     {
       "id": "noce213",
-      "label": "Đồng hồ 2.13 v19.89",
+      "label": "Đồng hồ 2.13 v19.94",
       "model": 530,
-      "version": 553,
-      "release": "v19.89",
-      "url": "updates/clock213-v19.89.zip",
-      "sha256": "24b8e77142f902c4d7f926ce34d06ba3cc19804357b2bfb6615a0689e77c077c",
+      "version": 575,
+      "release": "v19.94",
+      "url": "updates/DH_no_CE_213_v19.94_DIGITAL_OTA575_encrypted.zip",
+      "sha256": "d3ac1e907b8442d6aeb327d5ef8ac691422c2ea8f46a28dfd615f6f2e0c6015c",
       "resource_profile": 33
     },
     {
       "id": "ce290",
-      "label": "Đồng hồ 2.9 v19.54",
+      "label": "Đồng hồ 2.9 v19.58",
       "model": 657,
-      "version": 558,
-      "release": "v19.54",
-      "url": "updates/clock290-v19.54.zip",
-      "sha256": "a399baffd7e14ecd85c680be94447560768f6dde9bcb97c2ef7f6b015054bf5c",
+      "version": 576,
+      "release": "v19.58",
+      "url": "updates/DH_290_CE_v19.58_DIGITAL_OTA576_encrypted.zip",
+      "sha256": "cc8b76ae222d52d332cb7deb8e3d97dfcfca33dcc468f6c26cf513eb1a325d1d",
       "resource_profile": 41
     },
     {
       "id": "noce290",
-      "label": "Đồng hồ 2.9 v7.77",
+      "label": "Đồng hồ 2.9 v7.81",
       "model": 658,
-      "version": 555,
-      "release": "v7.77",
-      "url": "updates/clock290-v7.77.zip",
-      "sha256": "faaaa706b0b0850669965f1f727a59cf5b279ff68454d7ca78c80b06800fc181",
+      "version": 577,
+      "release": "v7.81",
+      "url": "updates/DH_290_no_CE_v7.81_DIGITAL_OTA577_encrypted.zip",
+      "sha256": "19d4a3321057f08aea12bef1721542dd64fe724c9e913bf52f9e683571d497c1",
       "resource_profile": 41
     }
   ]

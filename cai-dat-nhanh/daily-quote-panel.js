@@ -37,17 +37,34 @@ async function ready(recover=false){
  T.guard(token);return c;
 }
 async function info(recover=false){
- const token=T.current();await ready(recover);T.guard(token);const r=await T.request(14);if(r.length!==10)throw Error('Chưa đọc được lựa chọn.');
+ const token=T.current();await ready(recover);T.guard(token);if(T.shared()){
+  const p=await T.personalRead(true);
+  if(p){mode=p.saved.mode;defaultsCount=100;personalCount=p.saved.custom.length;known=true;draw();return {mode,defaults:100,personal:personalCount};}
+ }const r=await T.request(14);if(r.length!==10)throw Error('Chưa đọc được lựa chọn.');
  const a=new DataView(r.buffer,r.byteOffset).getUint32(6,true);if(!((a>=0x60010&&a<=0x6fff0)||(a>=0x70010&&a<=0x7fff0)))throw Error('Chưa đọc được dữ liệu danh ngôn đã lưu. Chưa ghi thay đổi.');
  const h=await T.read(a,16),v=new DataView(h.buffer,h.byteOffset);if(v.getUint32(0,true)!==MAGIC||h[4]!==1||h[5]>3||h[6]>100||h[7]>50)throw Error('Dữ liệu danh ngôn chưa được xác nhận.');
  T.guard(token);mode=h[5];defaultsCount=h[6];personalCount=h[7];known=true;draw();return {mode,defaults:defaultsCount,personal:personalCount};
 }
 async function bank(){
+ if(T.shared()){
+  const cap=await ready(true),p=await T.personalRead();
+  const quote=Q.pack(p.saved.mode,p.saved.custom);
+  return {...p,cap,bytes:Q.concat(p.config,quote,p.marks),tail:{prefix:512,quote,marks:p.marks}};
+ }
  const key=T.key(),cap=await ready(true),a=new DataView(cap.buffer,cap.byteOffset).getUint32(10,true);if(a!==0x60000&&a!==0x70000)throw Error('Chưa xác nhận được vùng lưu.');
  const h=await T.read(a,16);if(cache&&cache.key===key&&cache.a===a&&same(h,cache.h))return {...cache,cap};
  const b=await Q.readBank();if(key!==T.key())throw Error('Kết nối đã thay đổi. Hãy thử lại.');if(!b.tail.quote)throw Error('Chưa đọc được bản danh ngôn đã lưu. Chưa ghi thay đổi.');cache={...b,key};return cache;
 }
 async function commit(b,bytes){
+ if(T.shared()){
+  const token=T.current(),n=bytes[520]+256*bytes[521],quote=bytes.slice(512,512+n);
+  const saved=Q.decode(quote);
+  const prev={...b,bytes:Q.concat(b.config,b.quote,b.marks)};
+  writeKey=T.key();
+  await T.personalWrite(Q.concat(b.config,T.compactQuote(quote),b.marks),prev);
+  T.guard(token);mode=saved.mode;defaultsCount=100;personalCount=saved.custom.length;known=true;writeKey=null;interruptedKey=null;cache=null;
+  await sendNrf52Mode(nrf52PanelProfile===0x29?11:10);T.guard(token);return saved;
+ }
  const key=T.key(),token=T.current();if(bytes.length>([213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,242,243,244,241,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,266,268,270,272,274,276,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321].includes(nrf52FirmwareVersion)?65520:61440))throw Error('Danh sách đã đầy vùng lưu. Hãy rút ngắn hoặc bỏ bớt câu.');
  if(key!==b.key||!same(await T.read(b.a,16),b.h))throw Error('Dữ liệu đã thay đổi. Hãy mở lại câu riêng để đọc bản mới.');
  const crc=T.crc32(bytes);if(!same(bytes,b.bytes)){
@@ -107,6 +124,5 @@ function refresh(sync=false){
  if(ok&&sync&&!synced&&!busy&&!T.busy()){synced=true;action(async()=>{const recovering=interruptedKey===T.key();await info(recovering);if(recovering){interruptedKey=null;status('Đã khôi phục bản dữ liệu đã lưu. Chọn bộ câu muốn dùng.');}},{quiet:true});}
  draw();
 }
-Object.assign(Q,{parseBulk,choose,save,refresh});preview();refresh();// Quick setup uses its own connection and installation checks.
-
+Object.assign(Q,{parseBulk,choose,save,refresh});preview();refresh();setInterval(()=>refresh(true),500);
 })();
