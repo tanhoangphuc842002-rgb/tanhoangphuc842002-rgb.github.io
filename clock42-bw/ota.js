@@ -38,7 +38,7 @@
 
     function presetStatus() {
         if (!update || !gatt?.connected) return '';
-        if (!branchFor(firmware) || !branchFor(update.appVersion)) return 'Hãy kết nối đồng hồ 4.2 hai màu.';
+        if (!branchFor(firmware) || !branchFor(update.appVersion)) return 'Chỉ dùng cho đồng hồ 4.2 đen trắng.';
         if (firmware === update.appVersion) return 'Đồng hồ đã có bản '+clockRelease[firmware]+'.';
         if (firmware > update.appVersion) return 'Tệp đã chọn cũ hơn phần mềm trên đồng hồ.';
         return '';
@@ -82,7 +82,7 @@
             return;
         }
         if (awaitingVersion === version) {
-            report('Đã cập nhật thành công. Đồng hồ đang chạy phiên bản vừa cài.');
+            report('Đã cập nhật thành công. Vào Cài đặt → Cài chữ và mặt đồng hồ → Cài vào đồng hồ một lần, sau đó đồng bộ giờ.');
         } else {
             report('Đồng hồ vẫn chưa chạy phiên bản vừa gửi. Kiểm tra xem đã chọn đúng đồng hồ chưa.');
             retry = start;
@@ -109,10 +109,10 @@
                 file = new File([bytes], builtin.file, {type: 'application/zip'});
             }
             const candidate = await readOta420Package(file);
-            const bwHashes = {"233": "3e9cc0c0fe3b147cc17c3fc7b87acf2353a2f532136ab9714e5e5558bbb0acab", "234": "73b0356514d695918925b12f85550ca147b1087f13e651a138bc99e36ecbf4ed", "235": "5afcaa797d026d18dd88196dd7e1ac9b1c8613f1af57e5fd4c88844abcf30995", "236": "23d9e97d033b888de399418bf44e44dbc87c9628d68c3dcfbf45c6cb390e3674", "237": "21080c75a8751d82f0b08d5d13b5dac8edaed5a5aa373f1a6747acc7e407013e", "238": "51101030960efd1f17586d3e634bd1ebf6ba8c096e9d6dad5db2c15183b50a36", "239": "b42ca8c74cfd3919a382a381486e194087eca530df294b8cdac2e83a69c4f7d6", "240": "6c223a6883d96b26dfe89e3ebe5039f52e906d5f74e514ba1be35679237749f9"};
+            const bwHashes = {"233": "3e9cc0c0fe3b147cc17c3fc7b87acf2353a2f532136ab9714e5e5558bbb0acab", "234": "73b0356514d695918925b12f85550ca147b1087f13e651a138bc99e36ecbf4ed", "235": "5afcaa797d026d18dd88196dd7e1ac9b1c8613f1af57e5fd4c88844abcf30995", "236": "23d9e97d033b888de399418bf44e44dbc87c9628d68c3dcfbf45c6cb390e3674", "237": "21080c75a8751d82f0b08d5d13b5dac8edaed5a5aa373f1a6747acc7e407013e", "238": "51101030960efd1f17586d3e634bd1ebf6ba8c096e9d6dad5db2c15183b50a36", "239": "b42ca8c74cfd3919a382a381486e194087eca530df294b8cdac2e83a69c4f7d6", "240": "6c223a6883d96b26dfe89e3ebe5039f52e906d5f74e514ba1be35679237749f9", "241": "5b1e1148b2d6a6027af5b3e662de6a62de08bbaf35495ef12a0a616d7cd67b83", "242": "37c92df18730daa617a18c9540f8e4d1f7e3520bc59272f854241e81207154eb"};
             const digest = new Uint8Array(await crypto.subtle.digest('SHA-256',candidate.data));
             if (bwHashes[candidate.appVersion] !== Array.from(digest,b=>b.toString(16).padStart(2,'0')).join(''))
-                throw Error('Tệp này không phù hợp với đồng hồ 2 màu. Hãy dùng bản cập nhật có sẵn.');
+                throw Error('Hãy chọn tệp cập nhật phù hợp với đồng hồ 4.2 đen trắng.');
             if (request !== selection) return;
             if (builtin && candidate.appVersion !== builtin.appVersion)
                 throw Error('Bản cập nhật có sẵn không khớp. Hãy tải lại trang rồi thử lại.');
@@ -206,9 +206,9 @@
             if (presetStatus() || incompatibleBranch()) throw Error('Chọn đúng bản dành cho đồng hồ đang kết nối.');
             if (firmware > update.appVersion) throw Error('Tệp đã chọn cũ hơn phần mềm trên đồng hồ. Hãy chọn bản mới hơn.');
             const confirmation = preset
-                ? 'Cập nhật đồng hồ 4.2 lên '+preset.version+'? Không tháo pin cho đến khi hoàn tất.'
-                : 'Bắt đầu cập nhật phần mềm cho đồng hồ? Không tháo pin cho đến khi hoàn tất.';
-            if (!window.confirm(confirmation)) return;
+                ? 'Cập nhật đồng hồ 4.2 lên '+preset.version+'? Giữ nguyên pin cho tới khi hoàn tất.'
+                : 'Bắt đầu cập nhật phần mềm cho đồng hồ? Giữ nguyên pin cho tới khi hoàn tất.';
+            if (!siteConfirm(confirmation)) return;
             switching = true;
             controls();
             const peer = device;
@@ -283,7 +283,7 @@
         report('Đang kết nối với đồng hồ để cập nhật…');
         try {
             const transfer = await prepareTransfer(peer, update.initPacket);
-            report('Đang cập nhật phần mềm. Không tháo pin cho đến khi hoàn tất.');
+            report('Đang cập nhật phần mềm. Giữ nguyên pin cho tới khi hoàn tất.');
             await transfer.sendData(update.data, offset => {
                 progress.value = Math.min(99, Math.floor(100 * offset / update.data.length));
             });

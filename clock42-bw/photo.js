@@ -261,7 +261,7 @@ async function loadPhoto(file, selectedPreset) {
             button.setAttribute('aria-pressed', String(button === selectedPreset));
         $('photoProgress').value = 0;
         $('photoStatus').textContent = selectedPreset
-            ? 'Đã chọn ' + selectedPreset.textContent + '. Bấm ' + $('sendPhoto').textContent + ' để gửi lên đồng hồ.'
+            ? 'Đã chọn ' + siteOriginal(selectedPreset) + '. Bấm ' + siteOriginal($('sendPhoto')) + ' để gửi lên đồng hồ.'
             : 'Ảnh xem trước đã sẵn sàng.';
         renderPhoto();
     } catch (error) {
@@ -429,7 +429,7 @@ async function saveArtwork(restore = false) {
 async function saveAllDayScene() {
     if (firmware < 0xb6 || !cap?.ready) throw Error('Cập nhật phần mềm và cài chữ, mặt đồng hồ trước.');
     if (!photo || photoDecoding) throw Error('Chọn ảnh trước khi gửi.');
-    if (!window.confirm('Dùng ảnh này cả ngày? Ảnh sẽ thay ảnh đang dùng ở cả bốn khung giờ.')) return;
+    if (!siteConfirm('Dùng ảnh này cả ngày? Ảnh sẽ thay ảnh đang dùng ở cả bốn khung giờ.')) return;
     const token = session;
     const data = photoPlaneBytes();
     sceneSlotsSaved = 0;
@@ -529,7 +529,7 @@ function choosePhotoTarget() {
         : allDay
         ? 'Ảnh này sẽ thay cho cả bốn khung giờ.'
         : scene
-        ? 'Đồng hồ tự đổi cảnh theo giờ Việt Nam. Anh có thể phóng to chủ thể để nhìn rõ hơn trong khung nhỏ.'
+        ? 'Đồng hồ tự đổi cảnh theo giờ đã đồng bộ. Bạn có thể phóng to chủ thể để nhìn rõ hơn trong khung nhỏ.'
         : art
         ? 'Ảnh thay phần tranh ở nửa dưới. Giờ và âm lịch vẫn ở nửa trên.'
         : 'Ảnh thay cho mặt đang hiển thị. Để trở lại đồng hồ, chọn một mặt trong thư viện.';

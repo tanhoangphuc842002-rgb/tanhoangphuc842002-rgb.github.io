@@ -145,7 +145,7 @@ $('personalQuoteSave').onclick = () => personalQuoteAction(async () => {
         if (info.length > 1 && (personalQuoteSnapshot?.session !== session ||
             personalQuoteSnapshot.length !== info.length || personalQuoteSnapshot.crc !== info.crc))
             throw Error('Đồng hồ đã có câu riêng. Bấm Đọc câu đã lưu rồi chỉnh sửa danh sách.');
-        if (!count && info.length > 1 && !window.confirm('Xóa danh sách câu riêng và dùng lại câu mẫu?')) return;
+        if (!count && info.length > 1 && !siteConfirm('Xóa danh sách câu riêng và dùng lại câu mẫu?')) return;
         await writeSavedObject(57, data, personalQuoteProgress('Đang lưu danh sách'));
     }
     const saved = await personalQuoteInfo();

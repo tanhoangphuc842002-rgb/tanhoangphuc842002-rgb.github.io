@@ -16,7 +16,7 @@ function dailyControls() {
     else if (sleepReadSession !== session && $('sleep')?.hidden === false && !busy && !pending) {
         sleepReadSession = session;
         readSleepIntoForm();
-    } else if ($('sleepStatus').textContent.startsWith('Kết nối') || $('sleepStatus').textContent.startsWith('Cập nhật'))
+    } else if (siteOriginal($('sleepStatus')).startsWith('Kết nối') || siteOriginal($('sleepStatus')).startsWith('Cập nhật'))
         $('sleepStatus').textContent = 'Bấm Đọc hẹn giờ để xem thiết lập đang lưu.';
 }
 
@@ -80,11 +80,11 @@ function saveSleep(enable) {
         if (enable) {
             const start = sleepMinutes('sleepStart'), end = sleepMinutes('sleepEnd');
             if (start === end) throw Error('Giờ ngủ và giờ thức phải khác nhau.');
-            if (!window.confirm('Cho màn hình nghỉ hằng ngày từ ' + sleepInterval(start, end) +
+            if (!siteConfirm('Cho màn hình nghỉ hằng ngày từ ' + sleepInterval(start, end) +
                 '? Đồng hồ giữ nguyên hình và tự cập nhật khi đến giờ thức.')) return;
             word = (end << 16) | 0x8000 | start;
         } else {
-            if (!window.confirm('Tắt hẹn giờ ngủ hằng ngày?')) return;
+            if (!siteConfirm('Tắt hẹn giờ ngủ hằng ngày?')) return;
             previous = await readSleep();
             word = previous & ~0x8000;
         }
@@ -103,6 +103,7 @@ $('sleepSave').onclick = () => saveSleep(true);
 $('sleepDisable').onclick = () => saveSleep(false);
 
 function packQuotes() {
+    const english=[["Lost time is", "never found", "again."], ["Do not do to", "others what", "you dislike."], ["A long journey", "begins with", "one step."], ["Do not do", "wrong or speak", "falsely."], ["Do not call", "yourself a", "philosopher."], ["Live truly,", "and you will", "see truly."], ["We need the", "tonic of", "wildness."], ["Stars do not", "fear looking", "like fireflies."], ["Understanding", "is the key", "to progress."], ["As we delay,", "life hurries", "past."], ["Work is love", "made", "visible."], ["A true friend", "is a precious", "treasure."], ["Virtue is", "never alone."], ["Know others;", "understand", "yourself."], ["Do not be", "ashamed to", "accept help."], ["Do not boast", "of gifts not", "your own."], ["To be yourself,", "dare to be", "different."], ["Only the day", "we awaken", "truly dawns."], ["Birds dream of", "clouds; clouds,", "of birds."], ["Only time", "truly belongs", "to us."], ["Giving", "possessions is", "giving little."], ["Well done is", "better than", "well said."], ["Without", "foresight,", "trouble is near."], ["Mastering", "yourself is", "true strength."], ["What harms the", "hive harms the", "bee."], ["To improve,", "dare to seem", "foolish."], ["Only you can", "bring yourself", "peace."], ["Wealth is", "leaving many", "things alone."], ["Do not blame", "food for your", "full belly."], ["To be", "everywhere is", "to be nowhere."], ["Give of", "yourself to", "truly give."], ["No gain comes", "without", "effort."], ["Small impatience", "can ruin great", "plans."], ["Contentment", "is true", "wealth."], ["Do not live", "as if you", "had forever."], ["Be silent,", "or say what", "is needed."], ["My business", "is what I", "must do."], ["Give me truth,", "not wealth or", "fame."], ["We misread", "life, then", "call it false."], ["Stay close to", "those who make", "you better."], ["Beauty is", "eternity in", "a mirror."], ["Better to slip", "than speak", "carelessly."], ["A virtuous", "person", "speaks well."], ["Those who", "know do not", "boast."], ["Do each act", "as if it were", "your last."], ["Avoid making", "oaths if you", "can."], ["Do not", "underestimate", "the young."], ["Simplify,", "simplify."], ["Life is a gift;", "we receive by", "giving."], ["We suffer", "more in", "imagination."], ["Honesty", "stands above", "all else."], ["Smooth words", "seldom prove", "kindness."], ["A great tree", "starts as a", "tiny seed."], ["Stand", "upright, not", "propped up."], ["The sparrow", "pities the", "peacock's tail."], ["Learn how to", "feel joy."], ["Doing good to", "others helps", "yourself."], ["Learn", "tirelessly;", "teach patiently."], ["Do hard things", "while they are", "easy."], ["Anger hurts", "more than", "its cause."], ["Rest belongs", "to work, like", "lids to eyes."], ["Change your", "mind, not just", "your place."], ["Haste makes", "waste."], ["Seek harmony,", "not blind", "agreement."], ["Easy promises", "earn little", "trust."], ["Very little", "is needed for", "a happy life."], ["We do not choose", "the best; it", "finds us."], ["Be what you", "seem to be."], ["Seek the", "answer within", "yourself."], ["Great talents", "often mature", "late."], ["Look at the", "nature of", "each thing."], ["A waterfall", "sings as it", "finds freedom."], ["No good war,", "no bad", "peace."], ["Repay kindness", "kindly, wrong", "justly."], ["Know when to", "stop and", "stay safe."], ["Each beautiful", "thing is", "itself enough."], ["Error resists", "defeat; truth", "does not."], ["Self-love", "has no", "rival."], ["Value what is", "right, not", "just profit."], ["Contentment", "keeps disgrace", "away."], ["Look at the", "task before", "you."], ["Dust bears", "insults, then", "offers flowers."], ["Live with", "purpose: a human", "masterpiece."], ["Seeing the", "worthy, strive", "to match them."], ["The gentle", "overcomes", "the hard."], ["Roots are", "branches beneath", "the earth."], ["Do nothing", "you would", "need to hide."], ["Be slow to", "speak and", "quick to act."], ["Great things", "begin with", "small things."], ["We live in the", "world when we", "love it."], ["Who deceives", "you more than", "yourself?"], ["Kicking the", "earth raises", "only dust."], ["Wealth is", "enjoying,", "not owning."], ["Truth flows", "through streams", "of error."], ["Read much,", "but not too", "many books."], ["Light turns", "dark clouds", "into flowers."], ["Forewarned", "is", "forearmed."], ["Be honest", "with doctors", "and lawyers."], ["Many small", "things make", "something great."], ["Self-control", "is wiser than", "book learning."]];
     const catalogue = window.DailyQuoteCatalogue;
     if (!Array.isArray(catalogue) || catalogue.length !== 100) throw Error('Chưa mở được bộ 100 câu danh ngôn.');
     const data = new Uint8Array(catalogue.length * 128), encoder = new TextEncoder();
@@ -112,11 +113,18 @@ function packQuotes() {
         if (!first || !quote.author || quote.lines.length > 3 || record.length > 128)
             throw Error('Câu danh ngôn số ' + (i + 1) + ' chưa vừa bố cục.');
         data.set(record, i * 128);
+        if(firmware>=241){
+            const lines=english[i];
+            const en=encoder.encode([lines[0],lines[1]||'',lines[2]||'','',''].join('\0'));
+            if(record.length>82||en.length>45)throw Error('Câu danh ngôn quá dài.');
+            data.set(en,i*128+82);
+            data[i*128+127]=42;
+        }
     }
     return data;
 }
 
-async function openQuoteClock() {
+async function ensureQuotes() {
     const data = packQuotes();
     const checksum = crc32(data);
     const installed = async () => {
@@ -132,6 +140,9 @@ async function openQuoteClock() {
         });
         if (!await installed()) throw Error('Đồng hồ chưa xác nhận bộ danh ngôn.');
     }
+}
+async function openQuoteClock(){
+    await ensureQuotes();
     await sync(13);
     status('Đã mở Đồng hồ danh ngôn. Câu mới hiển thị mỗi ngày.');
 }

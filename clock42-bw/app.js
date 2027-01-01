@@ -9,18 +9,48 @@ let weekStart = null, weekStartPending = null;
 const calendarModes = new Set([1, 2, 6, 8, 11, 17, 18]);
 const weekStartLabel = value => value === 1 ? 'Thứ 2' : 'Chủ Nhật';
 const weekStartStatus = message => $('weekStartStatus').textContent = message;
-const weekStartReplySupported = () => firmware >= 213 && firmware <= 240;
+const weekStartReplySupported = () => firmware >= 213 && firmware <= 242;
 const clockRelease = {
     206:'v1.42 no CE',207:'v1.43 no CE',208:'v1.44 no CE',209:'v1.45 no CE',
     210:'v1.46 no CE',211:'v1.47 no CE',212:'v1.48 no CE',213:'v1.42.1 CE',
     214:'v1.49 no CE',215:'v1.42.2 CE',216:'v1.50 no CE',217:'v1.42.3 CE',
     218:'v1.42.4 CE',219:'v1.42.5 CE',220:'v1.42.6 CE',221:'v1.42.7 CE',
-    222:'v1.42.8 CE',223:'v1.51 no CE',224:'v1.42.9 CE',225:'v1.52 no CE',226:'v1.42.10 CE',227:'v1.53 no CE',228:'v1.42.11 CE',229:'v1.54 no CE',230:'v1.42.12 CE',231:'v1.55 no CE',232:'v1.00',233:'v1.01',234:'v1.02',235:'v1.03',236:'v1.04',237:'v1.05',238:'v1.06',239:'v1.07',240:'v1.08'
+    222:'v1.42.8 CE',223:'v1.51 no CE',224:'v1.42.9 CE',225:'v1.52 no CE',226:'v1.42.10 CE',227:'v1.53 no CE',228:'v1.42.11 CE',229:'v1.54 no CE',230:'v1.42.12 CE',231:'v1.55 no CE',232:'v1.00',233:'v1.01',234:'v1.02',235:'v1.03',236:'v1.04',237:'v1.05',238:'v1.06',239:'v1.07',240:'v1.08',241:'v1.09',242:'v1.10'
 };
 
 let device,gatt,ch,pending,seq=0,busy=false,cap=null,session=0,currentMode=null,firmware=0,actionId=0;
-const bytes=Uint8Array.from(atob(Font420Bundle.bytes),c=>c.charCodeAt(0));
-const errors=['','Đồng hồ hoặc dữ liệu chưa sẵn sàng.','Chưa ghi được bộ nhớ. Hãy kiểm tra pin và kết nối.','Đồng hồ chưa nhận đủ dữ liệu. Hãy thử lại.','Đồng hồ chưa xác nhận dữ liệu. Hãy thử lại.','Lệnh chưa hợp lệ.','Cần cập nhật phần mềm để lưu ảnh trên đồng hồ này.','Vùng lưu ảnh chưa sẵn sàng. Hãy mở bản web mới và gửi lại ảnh.','Chỗ lưu này đang có ảnh. Chọn chỗ trống hoặc xóa ảnh đã lưu.'];
+const languageBundle=window.Font420Bundle;
+let confirmedLang=null;
+function chooseData(version){
+    confirmedLang=null;
+    $('lang42').value='';
+    window.Font420Bundle=version===242?languageBundle:version===241?window.Previous420Bundle:window.Legacy420Bundle;
+    bytes=Uint8Array.from(atob(Font420Bundle.bytes),c=>c.charCodeAt(0));
+    window.Font420Test.crcExpected=Font420Bundle.crc32;
+}
+function languageControls(){
+    const online=!!gatt?.connected, available=online&&firmware>=241&&cap?.ready&&cap.crc===Font420Bundle.crc32;
+    $('lang42').disabled=!available||busy;
+    $('langApply').disabled=!available||busy||$('lang42').value==='';
+    $('langHint').textContent=!online?'Kết nối đồng hồ để đọc ngôn ngữ.':firmware<241?'Cập nhật lên v1.09 để chọn ngôn ngữ.':
+        !available?'Mở Cài đặt → Cài chữ và mặt đồng hồ → Cài vào đồng hồ một lần.':
+        confirmedLang===null?'Chọn ngôn ngữ rồi bấm Áp dụng ngôn ngữ.':'Đang dùng '+(confirmedLang?'English':'Tiếng Việt')+'. Nội dung anh/chị tự nhập được giữ nguyên.';
+}
+async function languageCommand(value){
+    if(firmware<241||!gatt?.connected)throw Error('Cần kết nối đồng hồ v1.09.');
+    const sessionId=session,reply=await exchangeWeekStart(value===undefined?Uint8Array.of(36):Uint8Array.of(36,value));
+    if(sessionId!==session||reply[1]||reply[2]>1||value!==undefined&&reply[2]!==value)throw Error('Chưa xác nhận được ngôn ngữ. Vui lòng kết nối lại.');
+    confirmedLang=reply[2];$('lang42').value=String(confirmedLang);
+    languageControls();
+}
+$('lang42').onchange=languageControls;
+$('langApply').onclick=()=>action(async()=>{
+    if(!cap?.ready||cap.crc!==Font420Bundle.crc32||$('lang42').value==='')throw Error('Kiểm tra bộ chữ và chọn ngôn ngữ.');
+    await languageCommand(+$('lang42').value);
+    status('Đã lưu ngôn ngữ. Chờ đồng hồ làm mới màn hình.');
+});
+let bytes=Uint8Array.from(atob(Font420Bundle.bytes),c=>c.charCodeAt(0));
+const errors=['','Đồng hồ hoặc dữ liệu chưa sẵn sàng.','Chưa ghi được bộ nhớ. Hãy kiểm tra pin và kết nối.','Đồng hồ chưa nhận đủ dữ liệu. Hãy thử lại.','Đồng hồ chưa xác nhận dữ liệu. Hãy thử lại.','Lệnh chưa hợp lệ.','Cần cập nhật phần mềm v1.24 để lưu ảnh trên đồng hồ này.','Vùng lưu ảnh chưa sẵn sàng. Hãy mở bản web mới và gửi lại ảnh.','Chỗ lưu này đang có ảnh. Chọn chỗ trống hoặc xóa ảnh đã lưu.'];
 function log(t){$('log').textContent+=new Date().toLocaleTimeString('vi-VN')+' — '+t+'\n';$('log').scrollTop=$('log').scrollHeight;}
 const serviceNotes = [];
 function serviceLog(message) {
@@ -37,7 +67,7 @@ function customerError(error) {
     return 'Kiểm tra kết nối với đồng hồ rồi thử lại.';
 }
 function status(t){$('status').textContent=t;log(t);}
-function controls(){window.zooControls?.();window.album42Controls?.();const ok=!!gatt?.connected&&!!cap;for(const id of ['install','check','calendar','bigClock','sync'])$(id).disabled=!ok||busy;$('bigClock').disabled=!ok||busy||firmware<0xa4;for(const id of ['art1','artCalendar','art2','common','pictureTear','readTasks','saveTasks','openTasks','taskView'])$(id).disabled=!ok||busy||firmware<0xac||!cap?.ready||cap.crc!==Font420Bundle.crc32;for(const id of ['countdown','saveCountdown','readCountdown']) $(id).disabled=!ok||busy||firmware<0xb1||!cap.ready||cap.crc!==Font420Bundle.crc32;$('connect').disabled=busy||!!gatt?.connected;
+function controls(){languageControls();window.zooControls?.();window.album42Controls?.();const ok=!!gatt?.connected&&!!cap;for(const id of ['install','check','calendar','bigClock','sync'])$(id).disabled=!ok||busy;$('bigClock').disabled=!ok||busy||firmware<0xa4;for(const id of ['art1','artCalendar','art2','common','pictureTear','readTasks','saveTasks','openTasks','taskView'])$(id).disabled=!ok||busy||firmware<0xac||!cap?.ready||cap.crc!==Font420Bundle.crc32;for(const id of ['countdown','saveCountdown','readCountdown']) $(id).disabled=!ok||busy||firmware<0xb1||!cap.ready||cap.crc!==Font420Bundle.crc32;$('connect').disabled=busy||!!gatt?.connected;
  $('format42').disabled=!ok||busy||!has420Hands();
  for(const id of ['analogMonth','analogPaper']) $(id).disabled=!ok||busy||!has420Hands()||!cap?.ready||cap.crc!==Font420Bundle.crc32;
  $('weekStart').disabled = !ok || busy;
@@ -55,12 +85,12 @@ function controls(){window.zooControls?.();window.album42Controls?.();const ok=!
   $(id).setAttribute('aria-current',String(mode===currentMode&&ok));$('stop').disabled=!gatt?.connected||window.ota42Switching?.()===true;}
 function u32(n){const b=new Uint8Array(4);new DataView(b.buffer).setUint32(0,n,true);return b;}
 function value32(b,at){return new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(at,true);}
-function has420Hands(){return firmware>=224&&firmware<=240;}
+function has420Hands(){return firmware>=224&&firmware<=242;}
 function show420Format(value, hint){
  $('format42').value=value||'';
  $('formatHint').textContent=hint||'Áp dụng cho các mặt đồng hồ số. Giờ hệ thống vẫn theo 24 giờ.';
 }
-function notice(event){if(event.target!==ch)return;const b=new Uint8Array(event.target.value.buffer,event.target.value.byteOffset,event.target.value.byteLength);if (b.length===3 && b[0]===0x23 && [12,24].includes(b[2])) {
+function notice(event){if(event.target!==ch)return;const b=new Uint8Array(event.target.value.buffer,event.target.value.byteOffset,event.target.value.byteLength);if(b.length===3&&b[0]===36&&weekStartPending?.opcode===36){weekStartPending.finish(null,b);return;}if (b.length===3 && b[0]===0x23 && [12,24].includes(b[2])) {
    if(weekStartPending?.opcode===0x23)weekStartPending.finish(null,b);
    return;
 }
@@ -69,7 +99,7 @@ if (weekStartPending?.opcode===0x21 && b.length === 3 && b[0] === 0x21 && b[1] <
     return;
 }
 if ([13, 28, 32].includes(b.length) && b[7] === 2 &&
-    (b[11] <= 9 || (b[11] >= 11 && b[11] <= (firmware===240?58:19))) && b[12] < 7) {
+    (b[11] <= 9 || (b[11] >= 11 && b[11] <= (firmware>=240?58:19))) && b[12] < 7) {
     currentMode = b[11];
     showWeekStart(b[12]);
     return;
@@ -95,21 +125,23 @@ async function request(op,payload=new Uint8Array()){
  });
 }
 function disconnected(event, preserveAction=false){if(event?.target&&event.target!==device)return;preserveAction ||= !!event && window.ota42Switching?.()===true;const wasBusy=busy;window.photoDisconnected?.();if(displayPending)displayPending.finish(Error('Kết nối đã ngắt trong lúc làm mới màn hình.'));session++;window.album42Disconnect?.();if(!preserveAction)actionId++;if(ch)ch.removeEventListener('characteristicvaluechanged',notice);weekStartPending?.finish(Error('Kết nối đã ngắt.'));device?.removeEventListener?.('gattserverdisconnected',disconnected);gatt=null;ch=null;cap=null;show420Format(null,'Kết nối đồng hồ để đọc định dạng giờ.');showWeekStart(null);if(pending)pending.finish(Error('Kết nối đã ngắt.'));if(!preserveAction)busy=false;$('state').textContent='Đã ngắt kết nối';controls();log('Đã ngắt kết nối.');if(wasBusy&&!preserveAction)status('Đã dừng do mất kết nối. Bấm Kết nối lại để tiếp tục.');}
-async function info(){const b=await request(0);if(b.length!==20)throw Error('Phản hồi nhận diện chưa hợp lệ.');cap={present:!!b[5],ready:!!b[6],id:Array.from(b.slice(7,10)),size:b[10]|b[11]<<8,crc:value32(b,12),voltage:(b[16]|b[17]<<8)/1000,safe:!!b[18],chunk:Math.max(1,Math.min(180,b[19]))};$('state').textContent=(device?.name||'Đồng hồ')+' · Pin '+cap.voltage.toFixed(2)+' V'+' · '+(cap.ready?(cap.crc===Font420Bundle.crc32?'Đã cài dữ liệu mặt đồng hồ':firmware===240?'Cần cài lại chữ và mặt đồng hồ':'Đã cài dữ liệu mặt đồng hồ'):'Chưa cài dữ liệu mặt đồng hồ');return cap;}
+async function info(){const b=await request(0);if(b.length!==20)throw Error('Phản hồi nhận diện chưa hợp lệ.');cap={present:!!b[5],ready:!!b[6],id:Array.from(b.slice(7,10)),size:b[10]|b[11]<<8,crc:value32(b,12),voltage:(b[16]|b[17]<<8)/1000,safe:!!b[18],chunk:Math.max(1,Math.min(180,b[19]))};$('state').textContent=(device?.name||'Đồng hồ')+' · Pin '+cap.voltage.toFixed(2)+' V'+' · '+(cap.ready?'Đã cài dữ liệu mặt đồng hồ':'Chưa cài dữ liệu mặt đồng hồ');return cap;}
 async function action(fn){if(busy)return;const id=++actionId;busy=true;controls();try{await fn();}catch(e){if(id===actionId)status('Chưa hoàn tất. '+customerError(e));}finally{if(id===actionId){busy=false;controls();}}}
 async function connect420(selected){
  device=selected;
  device.addEventListener('gattserverdisconnected',disconnected,{once:true});
  try {gatt=await device.gatt.connect();const service=await gatt.getPrimaryService(svc);const identity=await (await service.getCharacteristic(ver)).readValue();const version=new Uint8Array(identity.buffer,identity.byteOffset,identity.byteLength);
- if(version.length!==4||![232,233,234,235,236,237,238,239,240].includes(version[0])||version[1]!==4||version[2]!==0x32||version[3]!==1){disconnected(undefined,true);selected.gatt.disconnect();device=null;status('Trang này dành cho đồng hồ 4.2 chỉ có đen và trắng. Nếu màn có màu đỏ, hãy về Trang chính và chọn Đồng hồ 4.2 → 3 màu.');return;}
- firmware=version[0];currentMode=null;ch=await service.getCharacteristic(chr);ch.addEventListener('characteristicvaluechanged',notice);await ch.startNotifications();await request(4);await info();await diagnostics();if (weekStartReplySupported() && weekStart === null) {
+ if(version.length!==4||![232,233,234,235,236,237,238,239,240,241,242].includes(version[0])||version[1]!==4||version[2]!==0x32||version[3]!==1){disconnected(undefined,true);selected.gatt.disconnect();device=null;status('Hãy chọn đồng hồ 4.2 đen trắng tương thích.');return;}
+ firmware=version[0];chooseData(firmware);currentMode=null;ch=await service.getCharacteristic(chr);ch.addEventListener('characteristicvaluechanged',notice);await ch.startNotifications();await request(4);await info();await diagnostics();
+ if(firmware>=241){try{await languageCommand();}catch(e){log(e.message);}}
+ if (weekStartReplySupported() && weekStart === null) {
     try { const reply = await exchangeWeekStart(Uint8Array.of(0x21)); showWeekStart(reply[2]); }
     catch (error) { serviceLog('Chưa đọc được ngày đầu tuần: '+customerError(error)); }
  }
  if(has420Hands()){
    try{const r=await exchangeWeekStart(Uint8Array.of(0x23));show420Format(r[2]);}
    catch(e){show420Format(null,'Chưa đọc được định dạng giờ. Hãy kết nối lại.');}
- }else show420Format(null,'Hãy cập nhật phần mềm để chọn giờ 12/24 và dùng hai mặt đồng hồ kim.');
+ }else show420Format(null,'Cập nhật phần mềm để chọn định dạng giờ và dùng hai mặt kim.');
  status('Đã kết nối Đồng hồ 4.2 · Phần mềm '+(clockRelease[firmware] || (version[0]>0xc0?'#'+version[0]:version[0]===0xc0?'v1.28':version[0]===0xbf?'v1.27':version[0]===0xbe?'v1.26':version[0]===0xbd?'v1.25':version[0]===0xbc?'v1.24':version[0]===0xbb?'v1.23':version[0]===0xba?'v1.22':version[0]===0xb9?'v1.21':version[0]===0xb8?'v1.20':version[0]===0xb7?'v1.19':version[0]===0xb6?'v1.18':version[0]===0xb5?'v1.17.1':version[0]===0xb4?'v1.17':version[0]===0xb3?'v1.16':version[0]===0xb2?'v1.15':version[0]===0xb1?'v1.14':version[0]===0xb0?'v1.13':version[0]===0xaf?'v1.12':version[0]===0xae?'v1.11':version[0]===0xad?'v1.10':version[0]===0xac?'v1.9':version[0]===0xab?'v1.8.2':version[0]===0xaa?'v1.8.1':version[0]===0xa9?'v1.8':version[0]===0xa8?'v1.7':version[0]===0xa7?'v1.6':version[0]===0xa6?'v1.5.1':version[0]===0xa5?'v1.5':version[0]===0xa4?'v1.4':version[0]===0xa3?'v1.3':version[0]===0xa2?'v1.2':version[0]===0xa1?'v1.1':'v1.0'))+'.');
  window.ota42ApplicationReady?.(firmware);await window.album42Ready?.();
  } catch(error) {
@@ -143,13 +175,21 @@ $('stop').onclick=()=>{if(device?.gatt?.connected)device.gatt.disconnect();};
 $('check').onclick=()=>action(async()=>{await info();status(cap.ready?'Bộ chữ và dữ liệu mặt đồng hồ đã sẵn sàng.':'Chưa có dữ liệu mặt đồng hồ. Bấm Cài vào đồng hồ.');});
 async function install(){
  await request(4);const c=await info(),token=session;if(!c.safe)throw Error('Đồng hồ chưa thể lưu dữ liệu. Gửi nhật ký để được hỗ trợ.');if(!c.present)throw Error('Đồng hồ chưa đọc được bộ nhớ. Kết nối lại rồi thử cài lần nữa.');
+ if(firmware>=241){
+   await ensureQuotes();
+   if(token!==session)throw Error('Kết nối đã đổi.');
+ }
  if(c.ready&&c.size===bytes.length&&c.crc===Font420Bundle.crc32){$('progress').value=100;status('Đồng hồ đã có bộ dữ liệu mới nhất.');return;}
  status('Đang cài bộ chữ và dữ liệu ngày lễ. Không ngắt kết nối.');$('progress').value=0;await request(1,new Uint8Array([...u32(bytes.length),...u32(Font420Bundle.crc32)]));
  let last=0;for(let at=0;at<bytes.length;){if(token!==session)throw Error('Kết nối đã đổi.');const part=bytes.slice(at,at+c.chunk),r=await request(2,new Uint8Array([...u32(at),...part]));at+=part.length;if(value32(r,5)!==at)throw Error('Chưa xác nhận đủ dữ liệu.');const pc=Math.floor(at/bytes.length*100);$('progress').value=pc;if(pc-last>=10){last=pc;log('Đã truyền '+pc+'%.');}}
- status('Đang kiểm tra và hoàn tất…');await request(3);await info();if(!cap.ready||cap.crc!==Font420Bundle.crc32)throw Error('Chưa xác nhận được bộ cài.');currentMode=3;status('Cài đặt hoàn tất. Chọn mặt đồng hồ và đồng bộ giờ.');
+ status('Đang kiểm tra và hoàn tất…');await request(3);await info();if(!cap.ready||cap.crc!==Font420Bundle.crc32)throw Error('Chưa xác nhận được bộ cài.');currentMode=firmware>=241?1:3;status('Cài đặt hoàn tất. Chọn mặt đồng hồ và đồng bộ giờ.');
 }
 $('install').onclick=()=>action(install);
-async function sync(mode=currentMode, preserveMode=false){if(mode===0&&firmware<0xb2)mode=1;if(mode===null&&firmware===0xa0)throw Error('Hãy chọn Lịch tháng hoặc Đồng hồ trước khi đồng bộ giờ ở bản v1.0.');const sec=Math.floor(Date.now()/1000),p=new Uint8Array([0x20,sec>>>24,sec>>>16&255,sec>>>8&255,sec&255,7,...(mode===null||preserveMode?[]:[mode])]);if(firmware>=0xa5){
+async function sync(mode=currentMode, preserveMode=false){if(mode===0&&firmware<0xb2)mode=1;if(mode===null&&firmware===0xa0)throw Error('Hãy chọn Lịch tháng hoặc Đồng hồ trước khi đồng bộ giờ ở bản v1.0.');
+// Byte 5 carries signed whole hours. Fold any remaining minutes into the timestamp.
+const now=new Date(), minutes=-now.getTimezoneOffset(), hours=Math.trunc(minutes/60);
+const sec=Math.floor(now.getTime()/1000)+(minutes-hours*60)*60;
+const p=new Uint8Array([0x20,sec>>>24,sec>>>16&255,sec>>>8&255,sec&255,hours&255,...(mode===null||preserveMode?[]:[mode])]);if(firmware>=0xa5){
  let job;
  const complete=new Promise((resolve,reject)=>{
   job={finish(error){if(displayPending!==job)return;displayPending=null;clearTimeout(job.timer);error?reject(error):resolve();}};
@@ -160,7 +200,7 @@ async function sync(mode=currentMode, preserveMode=false){if(mode===0&&firmware<
  }else await ch.writeValueWithResponse(p);
  currentMode=mode;}
 $('bigClock').onclick=()=>action(async()=>{if(firmware<0xa4)throw Error('Cập nhật phần mềm để dùng Đồng hồ lớn.');if(!cap.ready||(firmware>=0xaf&&cap.crc!==Font420Bundle.crc32))throw Error('Vào Cài đặt, chọn Cài chữ và mặt đồng hồ trước.');await sync(4);status('Đã gửi yêu cầu mở Đồng hồ lớn.');});
-$('sync').onclick=()=>action(async()=>{await sync();status('Đã gửi ngày giờ hiện tại.');});
+$('sync').onclick=()=>action(async()=>{await sync();status('Đã đồng bộ ngày giờ theo điện thoại hoặc máy tính đang mở trang này.');});
 
 function showWeekStart(value) {
     weekStart = value;
@@ -238,7 +278,7 @@ for(const [id,mode]of [['art1',5],['artCalendar',6],['art2',7],['common',8],['pi
  if(!cap.ready||cap.crc!==Font420Bundle.crc32)throw Error('Vào Cài đặt, chọn Cài chữ và mặt đồng hồ.');
  if(mode===9&&firmware>=0xb6)await ensureSceneSamples();
  await sync(mode);
- status('Đã mở '+$(id).textContent.trim()+'.');
+ status('Đã mở '+siteOriginal($(id))+'.');
 });
 
 async function diagnostics(){
@@ -289,7 +329,7 @@ $('saveTasks').onclick=()=>action(async()=>{
 });
 $('openTasks').onclick=()=>action(async()=>{
  await sync(Number($('taskView').value));
- status('Đã mở '+$('taskView').selectedOptions[0].textContent+'.');
+ status('Đã mở '+siteOriginal($('taskView').selectedOptions[0])+'.');
 });
 
 const countdownMetrics=[{" ":[4,0,0],"!":[4,2,1],"\"":[7,5,1],"#":[7,7,0],"$":[8,6,1],"%":[13,11,1],"&":[11,9,1],"'":[4,2,1],"(":[5,3,1],")":[5,3,1],"*":[5,5,0],"+":[9,7,1],",":[4,2,1],"-":[5,4,1],".":[4,2,1],"/":[4,4,0],"0":[8,6,1],"1":[8,4,2],"2":[8,7,0],"3":[8,6,1],"4":[7,7,0],"5":[7,7,0],"6":[8,7,1],"7":[8,6,1],"8":[8,6,1],"9":[8,7,0],":":[4,2,1],";":[4,2,1],"<":[9,7,1],"=":[9,7,1],">":[9,7,1],"?":[9,7,1],"@":[12,12,0],"A":[10,10,0],"B":[10,8,1],"C":[10,8,1],"D":[10,8,1],"E":[9,7,1],"F":[8,7,1],"G":[11,9,1],"H":[10,8,1],"I":[4,2,1],"J":[7,6,0],"K":[10,8,1],"L":[8,7,1],"M":[12,10,1],"N":[10,8,1],"O":[12,10,1],"P":[10,8,1],"Q":[12,10,1],"R":[10,8,1],"S":[10,8,1],"T":[8,8,0],"U":[10,8,1],"V":[9,9,0],"W":[13,13,0],"X":[9,9,0],"Y":[10,8,1],"Z":[8,8,0],"[":[5,3,1],"\\":[4,4,0],"]":[5,4,0],"^":[8,6,1],"_":[8,8,0],"`":[5,2,1],"a":[7,6,0],"b":[8,7,1],"c":[8,6,1],"d":[9,7,1],"e":[7,7,0],"f":[4,4,0],"g":[9,7,1],"h":[9,7,1],"i":[4,2,1],"j":[4,4,-1],"k":[8,6,1],"l":[4,2,1],"m":[12,10,1],"n":[9,7,1],"o":[8,7,1],"p":[8,7,1],"q":[9,7,1],"r":[6,5,1],"s":[8,6,1],"t":[4,4,0],"u":[9,7,1],"v":[8,7,0],"w":[11,11,0],"x":[8,7,0],"y":[8,7,0],"z":[6,6,0],"{":[4,4,0],"|":[4,2,1],"}":[4,4,0],"~":[7,7,0],"À":[10,10,0],"Á":[10,10,0],"Â":[10,10,0],"Ã":[10,9,0],"È":[9,7,1],"É":[9,7,1],"Ê":[9,7,1],"Ì":[4,2,1],"Í":[4,2,1],"Ò":[12,10,1],"Ó":[12,10,1],"Ô":[12,10,1],"Õ":[12,10,1],"Ù":[10,8,1],"Ú":[10,8,1],"Ý":[10,8,1],"à":[7,6,0],"á":[7,6,0],"â":[7,6,0],"ã":[7,6,0],"è":[7,7,0],"é":[7,7,0],"ê":[7,7,0],"ì":[4,3,0],"í":[4,2,1],"ò":[8,7,1],"ó":[8,7,1],"ô":[8,7,1],"õ":[8,7,1],"ù":[9,7,1],"ú":[9,7,1],"ý":[8,7,0],"Ă":[10,10,0],"ă":[7,6,0],"Đ":[10,9,0],"đ":[9,8,1],"Ĩ":[4,5,0],"ĩ":[4,5,0],"Ũ":[10,8,1],"ũ":[9,7,1],"Ơ":[12,11,1],"ơ":[10,9,1],"Ư":[11,10,1],"ư":[10,9,1],"Ạ":[10,10,0],"ạ":[7,6,0],"Ả":[9,9,0],"ả":[7,6,0],"Ấ":[10,10,0],"ấ":[7,6,0],"Ầ":[10,10,0],"ầ":[7,6,0],"Ẩ":[10,9,0],"ẩ":[7,6,0],"Ẫ":[10,9,1],"ẫ":[7,6,0],"Ậ":[10,10,0],"ậ":[7,6,0],"Ắ":[10,10,0],"ắ":[7,6,0],"Ằ":[10,10,0],"ằ":[7,6,0],"Ẳ":[10,9,0],"ẳ":[7,6,0],"Ẵ":[10,9,1],"ẵ":[7,6,0],"Ặ":[10,10,0],"ặ":[7,6,0],"Ẹ":[9,7,1],"ẹ":[7,6,0],"Ẻ":[9,7,1],"ẻ":[7,7,0],"Ẽ":[9,7,1],"ẽ":[7,7,0],"Ế":[9,7,1],"ế":[7,7,0],"Ề":[9,7,1],"ề":[7,7,0],"Ể":[9,7,1],"ể":[7,7,0],"Ễ":[9,7,1],"ễ":[7,7,0],"Ệ":[9,7,1],"ệ":[7,6,0],"Ỉ":[4,3,1],"ỉ":[3,2,1],"Ị":[4,2,1],"ị":[4,2,1],"Ọ":[11,10,1],"ọ":[9,8,1],"Ỏ":[12,10,1],"ỏ":[9,7,1],"Ố":[12,10,1],"ố":[8,7,1],"Ồ":[12,10,1],"ồ":[8,7,1],"Ổ":[12,10,1],"ổ":[9,7,1],"Ỗ":[12,10,1],"ỗ":[8,7,1],"Ộ":[11,10,1],"ộ":[9,8,1],"Ớ":[12,11,1],"ớ":[10,9,1],"Ờ":[12,11,1],"ờ":[10,9,1],"Ở":[12,11,1],"ở":[10,9,1],"Ỡ":[12,11,1],"ỡ":[10,9,1],"Ợ":[12,11,1],"ợ":[10,9,1],"Ụ":[10,8,1],"ụ":[9,7,1],"Ủ":[10,8,1],"ủ":[9,7,1],"Ứ":[11,10,1],"ứ":[10,9,1],"Ừ":[11,10,1],"ừ":[10,9,1],"Ử":[11,10,1],"ử":[10,9,1],"Ữ":[11,10,1],"ữ":[10,9,1],"Ự":[11,10,1],"ự":[10,9,1],"Ỳ":[10,8,1],"ỳ":[8,7,0],"Ỵ":[10,8,1],"ỵ":[7,7,0],"Ỷ":[10,9,1],"ỷ":[7,7,0],"Ỹ":[9,8,0],"ỹ":[7,7,0]},{" ":[5,0,0],"!":[6,3,2],"\"":[8,7,1],"#":[10,10,0],"$":[10,9,1],"%":[16,15,1],"&":[13,12,1],"'":[4,3,1],"(":[6,4,1],")":[6,5,1],"*":[8,6,1],"+":[11,9,1],",":[5,2,2],"-":[6,5,1],".":[5,3,1],"/":[5,5,0],"0":[10,9,1],"1":[10,6,2],"2":[9,9,0],"3":[10,8,1],"4":[9,9,0],"5":[10,9,1],"6":[10,9,1],"7":[10,8,1],"8":[10,9,1],"9":[10,9,1],":":[6,3,2],";":[6,2,2],"<":[11,9,1],"=":[11,9,1],">":[11,9,1],"?":[11,9,1],"@":[18,17,1],"A":[13,13,0],"B":[12,11,1],"C":[13,11,1],"D":[12,11,1],"E":[12,10,1],"F":[11,9,1],"G":[14,12,1],"H":[12,10,1],"I":[5,3,1],"J":[9,8,0],"K":[13,11,1],"L":[11,9,1],"M":[15,13,1],"N":[12,10,1],"O":[14,13,1],"P":[12,10,1],"Q":[14,13,1],"R":[13,11,1],"S":[12,10,1],"T":[10,10,0],"U":[12,10,1],"V":[12,12,0],"W":[17,17,0],"X":[12,12,0],"Y":[12,11,1],"Z":[10,10,0],"[":[6,4,1],"\\":[5,5,0],"]":[6,5,0],"^":[11,8,1],"_":[10,10,0],"`":[6,3,1],"a":[10,8,1],"b":[11,9,1],"c":[10,9,1],"d":[11,9,1],"e":[10,9,1],"f":[6,7,0],"g":[11,9,1],"h":[11,9,1],"i":[5,3,1],"j":[5,5,-1],"k":[10,8,1],"l":[5,3,1],"m":[16,13,1],"n":[11,9,1],"o":[11,10,1],"p":[11,9,1],"q":[11,9,1],"r":[7,6,1],"s":[10,9,1],"t":[5,5,0],"u":[11,9,1],"v":[10,10,0],"w":[14,14,0],"x":[10,10,0],"y":[10,10,0],"z":[8,8,0],"{":[7,6,1],"|":[6,3,2],"}":[7,6,0],"~":[11,9,1],"À":[13,13,0],"Á":[13,13,0],"Â":[13,13,0],"Ã":[13,12,0],"È":[12,10,1],"É":[12,10,1],"Ê":[12,10,1],"Ì":[5,4,0],"Í":[5,3,1],"Ò":[14,13,1],"Ó":[14,13,1],"Ô":[14,13,1],"Õ":[14,13,1],"Ù":[12,10,1],"Ú":[12,10,1],"Ý":[12,11,1],"à":[10,8,1],"á":[10,8,1],"â":[10,8,1],"ã":[10,8,1],"è":[10,9,1],"é":[10,9,1],"ê":[10,9,1],"ì":[5,4,0],"í":[5,3,1],"ò":[11,10,1],"ó":[11,10,1],"ô":[11,10,1],"õ":[11,10,1],"ù":[11,9,1],"ú":[11,9,1],"ý":[10,10,0],"Ă":[13,13,0],"ă":[10,8,1],"Đ":[13,12,0],"đ":[11,10,1],"Ĩ":[6,6,0],"ĩ":[6,6,0],"Ũ":[12,10,1],"ũ":[11,9,1],"Ơ":[16,15,1],"ơ":[13,12,1],"Ư":[15,14,1],"ư":[13,12,1],"Ạ":[13,13,0],"ạ":[10,8,1],"Ả":[13,12,0],"ả":[10,8,1],"Ấ":[13,13,0],"ấ":[10,8,1],"Ầ":[13,13,0],"ầ":[10,8,1],"Ẩ":[13,13,0],"ẩ":[10,8,1],"Ẫ":[13,12,0],"ẫ":[10,8,1],"Ậ":[13,13,0],"ậ":[10,8,1],"Ắ":[13,13,0],"ắ":[10,8,1],"Ằ":[13,13,0],"ằ":[10,8,1],"Ẳ":[13,13,0],"ẳ":[10,8,1],"Ẵ":[13,13,0],"ẵ":[10,8,1],"Ặ":[13,13,0],"ặ":[10,8,1],"Ẹ":[12,10,1],"ẹ":[10,9,1],"Ẻ":[12,10,1],"ẻ":[10,9,1],"Ẽ":[12,10,1],"ẽ":[10,9,1],"Ế":[12,10,1],"ế":[10,9,1],"Ề":[12,10,1],"ề":[10,9,1],"Ể":[12,10,1],"ể":[10,9,1],"Ễ":[12,10,1],"ễ":[10,9,1],"Ệ":[12,10,1],"ệ":[10,9,1],"Ỉ":[4,3,1],"ỉ":[4,3,1],"Ị":[5,3,1],"ị":[5,3,1],"Ọ":[14,13,1],"ọ":[11,10,1],"Ỏ":[14,13,1],"ỏ":[11,9,1],"Ố":[14,13,1],"ố":[11,10,1],"Ồ":[14,13,1],"ồ":[11,10,1],"Ổ":[14,13,1],"ổ":[11,9,1],"Ỗ":[14,13,1],"ỗ":[11,10,1],"Ộ":[14,13,1],"ộ":[11,10,1],"Ớ":[16,15,1],"ớ":[13,12,1],"Ờ":[16,15,1],"ờ":[13,12,1],"Ở":[16,15,1],"ở":[13,12,1],"Ỡ":[16,15,1],"ỡ":[13,12,1],"Ợ":[16,15,1],"ợ":[13,12,1],"Ụ":[12,10,1],"ụ":[11,9,1],"Ủ":[12,10,1],"ủ":[11,9,1],"Ứ":[15,14,1],"ứ":[13,12,1],"Ừ":[15,14,1],"ừ":[13,12,1],"Ử":[15,14,1],"ử":[13,12,1],"Ữ":[15,14,1],"ữ":[13,12,1],"Ự":[15,14,1],"ự":[13,12,1],"Ỳ":[12,11,1],"ỳ":[10,10,0],"Ỵ":[12,11,1],"ỵ":[10,10,0],"Ỷ":[12,11,1],"ỷ":[10,9,1],"Ỹ":[12,11,0],"ỹ":[10,9,0]}];

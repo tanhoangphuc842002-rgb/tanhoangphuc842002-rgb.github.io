@@ -144,11 +144,11 @@
             message('Đang lưu ' + names[slot] + ' · ' + Math.floor(sent * 100 / total) + '%'));
         await readAlbum();
         if (!present(slot)) throw Error('Đồng hồ chưa xác nhận ảnh đã lưu.');
-        message('Đã lưu ' + names[slot] + '. Bạn có thể giữ ảnh này hoặc đặt giờ đổi ảnh.');
+        message('Đã lưu ' + names[slot] + '. Anh có thể giữ ảnh này hoặc đặt giờ đổi ảnh.');
     });
     $('albumDelete').onclick = () => {
         const slot = selected();
-        if (!confirm('Xóa ' + names[slot] + ' trên đồng hồ?')) return;
+        if (!siteConfirm('Xóa ' + names[slot] + ' trên đồng hồ?')) return;
         return albumAction(async () => {
             await request(slot === 3 ? 134 : slot === 4 ? 140 : 124 + 8 * (slot - 1));
             await readAlbum();

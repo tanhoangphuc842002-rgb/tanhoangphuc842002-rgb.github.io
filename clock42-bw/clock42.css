@@ -131,3 +131,10 @@ output { color: #495d72; font-variant-numeric: tabular-nums; }
 #bwGallery.scene12 .gallery img {width:100%;height:auto;aspect-ratio:240/152;object-fit:contain}
 #sceneExtra h3 {margin-top:18px}
 #sceneExtra[hidden] {display:none}
+
+.siteBar,#siteLang{display:flex;align-items:center;gap:4px}
+.siteBar{justify-content:space-between;flex-wrap:wrap;gap:8px}
+#siteLang{background:#e2eaf4;padding:3px;border-radius:12px}
+#siteLang button{font-size:14px;min-height:38px;padding:6px 12px;background:transparent;border:0;color:#184270;border-radius:9px}
+#siteLang button[aria-pressed=true]{background:#125cb7;color:white}
+html[lang=en] button{overflow-wrap:anywhere}
