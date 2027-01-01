@@ -86,13 +86,29 @@ if(typeof deviceProtocol==='undefined'||deviceProtocol!==PROTOCOL_NRF52||!gattSe
  }
  check.addEventListener('click',prepare);
  window.addEventListener('dh-ota-reset',e=>{pending=null;if(typeof e.detail==='string')say(e.detail);});
+ const setupAfterUpdate=(model,version)=>({529:574,530:575,657:576,658:577})[model]===version&&Number.isInteger(version);
+ function remindSetup(confirmed){
+  const en=(window.EpdWebsiteI18n?.current?.()||document.documentElement.lang)==='en';
+  const text=en
+   ? (confirmed?'Update confirmed. ':'Update sent. Wait for the clock to restart, then reconnect and check the version. ')+'Select “Set up clock” once and wait for setup to finish to use all features.'
+   : (confirmed?'Đồng hồ đã cập nhật thành công. ':'Đã gửi bản cập nhật. Chờ đồng hồ khởi động lại, rồi kết nối và kiểm tra phiên bản. ')+'Để sử dụng đầy đủ các chức năng, hãy bấm “Cài đặt đồng hồ” một lần và chờ thông báo hoàn tất.';
+  say(text);
+  const status=document.getElementById('dfu-status');
+  if(status)status.textContent=text;
+ }
  window.addEventListener('dh-ota-sent',e=>{
+  if(setupAfterUpdate(e.detail?.model,e.detail?.version)){
+   if(pending&&e.detail.model===pending.model&&e.detail.version===pending.target)pending.sent=true;
+   remindSetup(false);
+   return;
+  }
   if(pending&&e.detail?.model===pending.model&&e.detail?.version===pending.target){pending.sent=true;say([318,319,320,321,332,333,334,335,336,337,338,339].includes(pending.target)?'Đã gửi phần mềm. Khi đồng hồ khởi động lại, kết nối rồi bấm Cài đặt đồng hồ để nhận bộ số đậm của Lịch tháng.':'Đã gửi phần mềm. Chờ đồng hồ khởi động rồi kết nối lại. Dữ liệu tiếng Việt đã có sẽ được giữ; chỉ cần cài nếu màn hiện NO DATA.');}
  });
  setInterval(()=>{
   if(!pending?.sent||busy)return;const c=current();if(!c)return;
   if(c.device!==pending.device||c.id!==pending.id){say('Đang kết nối một đồng hồ khác. Hãy kết nối lại đồng hồ vừa cập nhật để kiểm tra.');return;}
   if(c.version!==pending.target){say('Chưa nhận được đúng bản mới từ đồng hồ. Kiểm tra kết nối và thử lại; chưa xác nhận cập nhật thành công.');return;}
+  if(setupAfterUpdate(c.model,c.version)){pending=null;remindSetup(true);return;}
   say('Đồng hồ đã chạy đúng phần mềm mới. Nếu màn hình hiện NO DATA, bấm Khôi phục đồng hồ bên dưới; chưa cần cài lại toàn bộ dữ liệu.');pending=null;
  },1500);
  window.EpdAutoUpdate={prepare,current,busy:()=>busy||!!window.Original75Auto?.busy()};
