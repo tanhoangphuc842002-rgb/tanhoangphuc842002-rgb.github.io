@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta name="epd-web-release" content="63.44">
+    <meta name="epd-web-release" content="63.45">
     <meta charset="utf-8">
     <meta http-equiv="content-type" content="text/html; charset=utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1038,7 +1038,7 @@
         }
     </style>
 
-    <!-- dithering.js not in repo -->
+    <script src="transfer-dither.js?v=63.45"></script>
     <!-- utils.js not in repo -->
 </head>
 
@@ -1819,11 +1819,33 @@
             </select>
         </details>
         <div class="button-group"><label for="clock-image-file">Chọn ảnh của tôi</label><input type="file" id="clock-image-file" accept=".png,.jpg,.bmp,.webp,.jpeg" onchange="loadClockImageFile()"></div>
-        <div id="clock-image-canvas-box" style="max-width:100%; overflow:auto;">
-            <canvas id="clock-image-canvas" width="400" height="480" style="border:1px solid #222; max-width:100%; height:auto;"></canvas>
+        <style>
+#tab-clock-image .image-color-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:12px;margin:10px 0}
+#tab-clock-image .image-color-grid input{width:100%;box-sizing:border-box;margin:10px 0 0}
+#tab-clock-image .image-color-grid output{float:right}
+#tab-clock-image .image-color-options{padding:10px;background:#f8fafc;color:#223140;border:1px solid #d8dde5;border-radius:8px}
+#tab-clock-image .clock-color-choice label{min-width:0}
+#tab-clock-image .clock-color-choice select{width:100%;margin:4px 0}
+#tab-clock-image button[aria-pressed=false][id^="clock-image-transfer"]{background:#f2f5f8;color:#23435c;border:1px solid #bbcbd6}
+#tab-clock-image #clock-image-canvas-box canvas{box-sizing:border-box;max-width:100%;height:auto}
+</style>
+<div class="button-group clock-color-choice"><label>Màu ảnh <select id="clock-image-transfer-palette"><option value="auto">Theo màn hình</option><option value="bw">Đen trắng</option></select></label>
+<label>Phối điểm <select id="clock-image-dithering"><option value="hybrid">★ Phối hợp</option><option value="sierraLite">Sierra Lite</option><option value="burkes">Burkes</option><option value="twoRowSierra">Sierra hai hàng</option><option value="ostromoukhov">Ostromoukhov</option><option value="linearLightSierra">Linear Light Sierra</option><option value="floydSteinberg">Floyd-Steinberg</option><option value="atkinson">Atkinson</option><option value="bayer">Bayer</option><option value="stucki">Stucki</option><option value="jarvis">Jarvis-Judice-Ninke</option><option value="blueNoise">Blue Noise</option><option value="riemersma">Riemersma (Hilbert)</option><option value="diagonal">Đường chéo 45°</option><option value="none">Không phối điểm</option></select></label>
+<label style="display:flex;align-items:center;gap:8px"><input style="margin:0;min-height:0;width:20px;height:20px" type="checkbox" id="clock-image-transfer-ink"> Màu đậm (thủy mặc)</label>
+</div>
+<div class="button-group"><button type="button" id="clock-image-transfer-before">Ảnh gốc · Kéo để căn</button><button type="button" id="clock-image-transfer-after" aria-pressed="true">Xem trước trên màn hình</button></div>
+
+<div id="clock-color-status" role="status"></div>
+<div id="clock-image-canvas-box" style="max-width:100%; overflow:auto;">
+            <canvas id="clock-original-preview" style="display:none;border:1px solid #222;touch-action:none;cursor:grab"></canvas>
+<canvas id="clock-image-canvas" width="400" height="480" style="border:1px solid #222; max-width:100%; height:auto;"></canvas>
         </div>
 
-        <section id="art-name-controls" hidden style="margin:10px 0;padding:12px;border:1px solid #cbd5e1;border-radius:8px">
+        <details open class="image-color-options"><summary>Chỉnh màu ảnh</summary>
+<div class="image-color-grid"><label for="clock-image-diffusion">Mức phối điểm <output id="clock-image-diffusionValue">1.0</output><input type="range" id="clock-image-diffusion" min="0" max="5" step="0.1" value="1.0"></label><label for="clock-image-contrast">Độ tương phản <output id="clock-image-contrastValue">1.2</output><input type="range" id="clock-image-contrast" min="0.5" max="2" step="0.1" value="1.2"></label><label for="clock-image-brightness">Độ sáng <output id="clock-image-brightnessValue">1.0</output><input type="range" id="clock-image-brightness" min="0.5" max="1.5" step="0.1" value="1.0"></label><label for="clock-image-saturation">Độ bão hòa <output id="clock-image-saturationValue">1.0</output><input type="range" id="clock-image-saturation" min="0.5" max="2" step="0.1" value="1.0"></label></div>
+<button type="button" id="clock-image-image-adjust-reset">Đặt lại màu ảnh</button>
+</details>
+<section id="art-name-controls" hidden style="margin:10px 0;padding:12px;border:1px solid #cbd5e1;border-radius:8px">
  <strong id="art-name-title">Tên riêng trên tranh</strong>
  <div class="art-name-grid">
   <label class="art-name-wide"><span id="art-name-text-label">Tên hoặc lời nhắn</span><input id="art-name-text" type="text" maxlength="96" autocomplete="off" placeholder="Ví dụ: Góc nhỏ của An" aria-describedby="art-name-help art-name-count"><small id="art-name-count">0/32</small></label>
@@ -1860,14 +1882,6 @@
             <button type="button" onclick="resetClockImageEditor()">Đặt lại ảnh</button>
             <button type="button" id="clock-image-clear">Xóa ảnh đã chọn</button>
         </div>
-        <details class="clock-image-color-options"><summary>Image Adjustment</summary>
-        <div class="button-group">
-            <label>Độ sáng <input id="clock-image-brightness" type="range" min="-100" max="100" value="0" oninput="renderClockImage()"></label>
-            <label>Tương phản <input id="clock-image-contrast" type="range" min="-100" max="100" value="0" oninput="renderClockImage()"></label>
-            <label>Ngưỡng đỏ <input id="clock-image-red-threshold" type="range" min="80" max="240" value="120" oninput="renderClockImage()"></label>
-            <label>Ngưỡng đen/trắng <input id="clock-image-bw-threshold" type="range" min="50" max="220" value="128" oninput="renderClockImage()"></label>
-        </div>
-        </details>
         </div>
         <div class="quick-editor-tools" aria-label="Công cụ chỉnh sửa ảnh đồng hồ">
             <div class="quick-tool-buttons">
@@ -2270,7 +2284,11 @@
     <div id="tab-image" class="tab-content">
         <style>
           #tab-image #canvas-box{max-width:100%;min-width:0}
-          #tab-image #canvas{min-width:min(100%,600px);max-width:min(100%,800px)!important;height:auto!important;box-sizing:border-box}
+          #tab-image #transfer-before[aria-pressed=false],#tab-image #transfer-after[aria-pressed=false]{background:#f2f5f8;color:#23435c;border:1px solid #bbcbd6}
+#tab-image .image-color-options{color:#223140}
+#tab-image #transfer-palette,#tab-image #dithering{margin:4px 0;max-width:100%;width:100%}
+#tab-image button[aria-pressed=true]{outline:2px solid #e69d23;outline-offset:1px}
+#tab-image #transfer-source,#tab-image #canvas{min-width:min(100%,600px);max-width:min(100%,800px)!important;height:auto!important;box-sizing:border-box}
           #tab-image .image-transform-toolbar{margin:10px 0;padding:10px;border:1px solid #d8dde5;border-radius:8px;background:#f8fafc}
           #tab-image .image-transform-toolbar .button-group{align-items:center;gap:6px;margin:0 0 8px}
           #tab-image .image-transform-toolbar .button-group:last-child{margin-bottom:0}
@@ -2329,37 +2347,28 @@
         </div>
 
         <div class="button-group">
-            Dithering Algorithm:
-            <select id="dithering" title="Dithering algorithm">
-                <optgroup label="Black/White/Red Tricolor">
-                    <option value="bwr_none">BWR No Dithering</option>
-                    <option value="bwr_floydsteinberg">BWR Floyd-Steinberg</option>
-                    <option value="bwr_atkinson">BWR Atkinson</option>
-                    <option value="bwr_bayer">BWR Bayer</option>
-                    <option value="bwr_stucki">BWR Stucki</option>
-                    <option value="bwr_jarvis">BWR Jarvis-Judice-Ninke</option>
-                </optgroup>
-                <optgroup label="Black & White">
-                    <option value="none">No Dithering</option>
-                    <option value="floydsteinberg">Floyd-Steinberg</option>
-                    <option value="atkinson">Atkinson</option>
-                    <option value="bayer">Bayer</option>
-                    <option value="stucki">Stucki</option>
-                    <option value="jarvis">Jarvis-Judice-Ninke</option>
-                </optgroup>
-            </select>
-        </div>
-
-
-           Rotation:<span id="rotationValue">0 deg</span><input type="range" id="rotationSlider" min="0" max="360" value="0" oninput="updateRotation(this.value)">
+<label>Màu ảnh <select id="transfer-palette"><option value="auto">Theo màn hình</option><option value="bw">Đen trắng</option></select></label>
+<label>Phối điểm <select id="dithering"><option value="hybrid">★ Phối hợp</option><option value="sierraLite">Sierra Lite</option><option value="burkes">Burkes</option><option value="twoRowSierra">Sierra hai hàng</option><option value="ostromoukhov">Ostromoukhov</option><option value="linearLightSierra">Linear Light Sierra</option><option value="floydSteinberg">Floyd-Steinberg</option><option value="atkinson">Atkinson</option><option value="bayer">Bayer</option><option value="stucki">Stucki</option><option value="jarvis">Jarvis-Judice-Ninke</option><option value="blueNoise">Blue Noise</option><option value="riemersma">Riemersma (Hilbert)</option><option value="diagonal">Đường chéo 45°</option><option value="none">Không phối điểm</option></select></label>
+<label style="display:flex;align-items:center;gap:8px"><input style="margin:0;min-height:0;width:20px;height:20px" type="checkbox" id="transfer-ink"> Màu đậm (thủy mặc)</label>
+</div>
+<div class="button-group"><button type="button" id="transfer-before">Ảnh gốc · Kéo để căn</button><button type="button" id="transfer-after" aria-pressed="true">Xem trước trên màn hình</button></div>
+<div id="transfer-status" role="status"></div>
+<div id="canvas-box">
+<canvas id="transfer-source" style="display:none;border:1px solid #888;touch-action:none;cursor:grab"></canvas>
+<canvas id="canvas" style="border: black solid 1px;"></canvas>
+</div>
+<details open class="image-color-options"><summary>Chỉnh màu ảnh</summary>
+<div class="image-color-grid"><label for="diffusion">Mức phối điểm <output id="diffusionValue">1.0</output><input type="range" id="diffusion" min="0" max="5" step="0.1" value="1.0"></label><label for="contrast">Độ tương phản <output id="contrastValue">1.2</output><input type="range" id="contrast" min="0.5" max="2" step="0.1" value="1.2"></label><label for="brightness">Độ sáng <output id="brightnessValue">1.0</output><input type="range" id="brightness" min="0.5" max="1.5" step="0.1" value="1.0"></label><label for="saturation">Độ bão hòa <output id="saturationValue">1.0</output><input type="range" id="saturation" min="0.5" max="2" step="0.1" value="1.0"></label></div>
+<button type="button" id="image-adjust-reset">Đặt lại màu ảnh</button>
+</details>
+<input type="hidden" id="threshold" value="128"><input type="hidden" id="image-red-threshold" value="120">
+Rotation:<span id="rotationValue">0 deg</span><input type="range" id="rotationSlider" min="0" max="360" value="0" oninput="updateRotation(this.value)">
         <label>Scale: <span id="scaleValue">100%</span></label>
         <input type="range" id="scaleSlider" min="10" max="500" value="100" oninput="updateScale(this.value)">
         
 
       
-        <div id="canvas-box">
-            <canvas id="canvas" style="border: black solid 1px;"></canvas>
-        </div>
+        
 
         <div class="image-transform-toolbar" aria-label="Quick image editing tools">
         <div class="button-group">
@@ -2465,18 +2474,8 @@
 
        
         <div class="image-adjustments">
-            <details open class="image-color-options"><summary>Image Adjustment</summary>
-            <div class="image-color-grid">
-                <label for="brightness">Brightness <output id="brightnessValue">0</output><input type="range" id="brightness" min="-100" max="100" value="0"></label>
-                <label for="contrast">Contrast <output id="contrastValue">0</output><input type="range" id="contrast" min="-100" max="100" value="0"></label>
-                <label for="image-red-threshold">Ngưỡng đỏ <output id="image-red-value">120</output><input type="range" id="image-red-threshold" min="80" max="240" value="120"></label>
-                <label for="threshold">Ngưỡng đen/trắng <output id="image-bw-value">128</output><input type="range" id="threshold" min="50" max="220" value="128"></label>
-            </div>
-            </details>
-            <input id="saturation" type="hidden" value="100"><input id="diffusion" type="hidden" value="100">
             <div class="button-group">
-                <button type="button" id="image-adjust-reset">Đặt lại màu ảnh</button>
-                <button onclick="upload_image()" style="font-weight: bold">Upload to Screen Now</button>
+            <button onclick="upload_image()" style="font-weight: bold">Upload to Screen Now</button>
             </div>
             <div class="button-group" id="nrf52-upload-progress-wrap">
                 <progress id="nrf52-upload-progress" max="100" value="0" style="width:min(100%, 800px);"></progress>
@@ -4349,15 +4348,19 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
 
         let clockImageFileToken=0;
         function loadClockImageFile() {
-            const token=++clockImageFileToken;
-            window.ArtClock?.invalidateImage();
+            
             const input = document.getElementById('clock-image-file');
             if (!input || !input.files || !input.files.length) return;
+            const token=++clockImageFileToken;
+            window.ArtClock?.invalidateImage();
+            const note=document.getElementById('clock-color-status');
+            clockPictureLoading=token;note.textContent='Đang mở ảnh…';
             const url = URL.createObjectURL(input.files[0]);
             const image = new Image();
             image.onload = () => {
                 URL.revokeObjectURL(url);
                 if(token!==clockImageFileToken)return;
+                clockPictureLoading=false;note.textContent='';clockPhotoView(false);
                 clockImageOriginal = image;
                 clockImageRotation = 0;
                 clockImageFill = false;
@@ -4367,13 +4370,15 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
                 resetClockQuickOverlay(true);
                 renderClockImage();
             };
-            image.onerror=()=>{URL.revokeObjectURL(url);};
+            image.onerror=()=>{URL.revokeObjectURL(url);if(token===clockImageFileToken){
+                clockPictureLoading=false;note.textContent='Không mở được ảnh. Vui lòng chọn ảnh khác.';
+            }};
             image.src = url;
         }
 
         function clearClockImageSelection() {
             if(clockImageUploadBusy||window.VNTransport?.busy()||window.PhotoAlbumShared?.busy()||window.EpdDfuBusy?.())return;
-            clockImageFileToken++;window.ArtClock?.invalidateImage();
+            clockImageFileToken++;clockPictureLoading=false;document.getElementById('clock-color-status').textContent='';window.ArtClock?.invalidateImage();
             clockImageOriginal=null;document.getElementById('clock-image-file').value='';
             resetClockQuickOverlay(true);resetClockImageEditor();window.SmallClockAlbum?.discardSelection();
             document.getElementById('clock-image-status').textContent=window.ArtClock?.wording('Đã xóa ảnh đang chọn. Ảnh đã lưu trên đồng hồ vẫn được giữ.','Selection cleared. Photos saved on the clock are retained.')||'Đã xóa ảnh đang chọn.';
@@ -4409,28 +4414,76 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
             clockImageScale = 1;
             clockImageOffsetX = 0;
             clockImageOffsetY = 0;
-            const brightness = document.getElementById('clock-image-brightness');
-            const contrast = document.getElementById('clock-image-contrast');
-            const redThreshold = document.getElementById('clock-image-red-threshold');
-            const bwThreshold = document.getElementById('clock-image-bw-threshold');
-            if (brightness) brightness.value = 0;
-            if (contrast) contrast.value = 0;
-            if (redThreshold) redThreshold.value = 120;
-            if (bwThreshold) bwThreshold.value = 128;
+            resetClockPalette();
             renderClockImage();
         }
 
         function quantizeClockImageCanvas(ctx, applyAdjustments) {
-            const canvas = ctx.canvas;
-            const brightness = applyAdjustments ? (parseInt(document.getElementById('clock-image-brightness').value, 10) || 0) : 0;
-            const contrastValue = applyAdjustments ? (parseInt(document.getElementById('clock-image-contrast').value, 10) || 0) : 0;
-            const redThreshold = parseInt(document.getElementById('clock-image-red-threshold').value, 10) || 120;
-            const bwThreshold = parseInt(document.getElementById('clock-image-bw-threshold').value, 10) || 128;
-            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            imageData.data.set(window.EpdClockImageProcessing.process(imageData.data, canvas.width, canvas.height,
-                {brightness, contrast:contrastValue, redThreshold, bwThreshold}, applyAdjustments && !window.ArtClock?.stacked?.(), applyAdjustments));
-            ctx.putImageData(imageData, 0, 0);
+            const {width,height}=ctx.canvas;
+            const img=ctx.getImageData(0,0,width,height);
+            if(!applyAdjustments){
+                // Snap only the antialiased edges of drawings and text. No second diffusion.
+                img.data.set(EpdClockImageProcessing.process(img.data,width,height,{},false,false));
+                ctx.putImageData(img,0,0);
+                return;
+            }
+            const raw=document.getElementById('clock-original-preview');
+            raw.width=width;raw.height=height;
+            raw.getContext('2d').putImageData(img,0,0);
+            const value=id=>document.getElementById('clock-image-'+id).value;
+            const mono=getClockImageTarget()?.transfer==='da14585-clock-image'||value('transfer-palette')==='bw';
+            const result=TransferDither.render(img,value('dithering'),+value('diffusion'),
+                mono?'blackWhiteColor':'threeColor',+value('brightness'),+value('contrast'),+value('saturation'),
+                document.getElementById('clock-image-transfer-ink').checked);
+            ctx.putImageData(result,0,0);
         }
+
+        function clockPhotoView(before){
+            before=!!before&&!!clockImageOriginal;
+            document.getElementById('clock-original-preview').style.display=before?'block':'none';
+            document.getElementById('clock-image-canvas').style.display=before?'none':'';
+            for(const k of ['before','after'])document.getElementById('clock-image-transfer-'+k).setAttribute('aria-pressed',String(before===(k==='before')));
+        }
+        function resetClockPalette(){
+            for(const k of ['brightness','contrast','saturation','diffusion']){
+                const el=document.getElementById('clock-image-'+k);
+                el.value=el.defaultValue;
+                document.getElementById(el.id+'Value').textContent=el.value;
+            }
+            document.getElementById('clock-image-transfer-ink').checked=false;
+            document.getElementById('clock-image-dithering').value='hybrid';
+            document.getElementById('clock-image-transfer-palette').value='auto';
+            clockPhotoView(false);
+        }
+        let clockPictureLoading=0;
+        (()=>{
+            const el=id=>document.getElementById('clock-image-'+id);
+            const source=document.getElementById('clock-original-preview');
+            const preview=()=>{clockPhotoView(false);renderClockImage();};
+            for(const id of ['brightness','contrast','saturation','diffusion']){
+                el(id).oninput=()=>{el(id+'Value').textContent=(+el(id).value).toFixed(1);preview();};
+            }
+            for(const id of ['transfer-palette','dithering','transfer-ink'])el(id).onchange=preview;
+            el('image-adjust-reset').onclick=()=>{resetClockPalette();renderClockImage();};
+            el('transfer-before').onclick=()=>clockImageOriginal?clockPhotoView(true):el('file').click();
+            el('transfer-after').onclick=()=>clockPhotoView(false);
+            for(const btn of [el('upload-button'),document.getElementById('clock-album-save')]){
+                btn.addEventListener('click',e=>{
+                    clockPhotoView(false);
+                    if(clockPictureLoading===clockImageFileToken && clockPictureLoading)e.stopImmediatePropagation();
+                },true);
+            }
+            let last;
+            source.onpointerdown=e=>{if(e.isPrimary){source.setPointerCapture(e.pointerId);last=e;}};
+            source.onpointermove=e=>{
+                if(!last||!source.hasPointerCapture(e.pointerId))return;
+                const box=source.getBoundingClientRect();
+                moveClockImage((e.clientX-last.clientX)*source.width/box.width,(e.clientY-last.clientY)*source.height/box.height);
+                last=e;
+            };
+            source.onlostpointercapture=()=>last=null;
+            document.querySelector('#tab-clock-image .quick-editor-tools').addEventListener('click',()=>clockPhotoView(false),true);
+        })();
 
         function renderClockImage() {
             const canvas = document.getElementById('clock-image-canvas');
@@ -5006,6 +5059,7 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
             addLog(`Canvas size updated to: ${width}x${height}`);
         }
         async function upload_image() {
+            if(!prepareTransfer())return;
             if (window.countdownOperationBusy) return;
             flushImageAdjustmentPreview();
             const canvas = document.getElementById('canvas');
@@ -5016,6 +5070,7 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
                 screenValue !== 'da14585_2.13_250x128' &&
                 screenValue !== 'da14585_4.2_400x300') {
                 selectDa14585ImageCanvas();
+                if(!prepareTransfer())return;
                 screenValue = document.getElementById('screen-size')?.value;
                 addLog(`> Đã tự động chọn cấu hình ảnh ${canvas.width}x${canvas.height} cho DA14585.`);
             }
@@ -5951,11 +6006,12 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
         let degrees1 = 0;
         function rotateImage(degrees) {
           if(degrees){
-            currentRotation = (currentRotation + degrees) % 360;}
+            currentRotation = (currentRotation + degrees + 360) % 360;}
             else {currentRotation =0;}
             degrees1 = currentRotation;
+            document.getElementById('rotationSlider').value=currentRotation;
+            document.getElementById('rotationValue').textContent=currentRotation+'°';
             if (currentImage) {
-                drawImageWithRotation(currentImage);
                 update_image();
             }
         }
@@ -5975,7 +6031,6 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
             imageOffsetY = 0;
             currentScale = 1.0;
             updateScaleDisplay();
-            drawImageWithRotation(currentImage);
             update_image();
         }
         function fitToCanvas() {
@@ -6000,7 +6055,6 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
             imageOffsetX = 0;
             imageOffsetY = 0;
             updateScaleDisplay();
-            drawImageWithRotation(currentImage);
             update_image();
         }
         function fillToCanvas() {
@@ -6049,7 +6103,6 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
             currentScale = value / 100;
             updateScaleDisplay();
             if (currentImage) {
-                drawImageWithRotation(currentImage);
                 update_image();
             }
         }
@@ -6061,50 +6114,51 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
             document.getElementById('scaleSlider').value = currentScale * 100;
         }
        let imageSource = null;
-        let imageSource1 = null;
-        async function update_image1() {
-            imageSource1=null;
-            resetImageTransform(false);
-            resetQuickEditorOverlay(true);
-            update_image();   
+        
+        let transferLoad=0,transferBusy=false,transferError=false;
+async function update_image1(){
+    const f=document.getElementById('image_file').files[0];
+    if(!f)return;
+    
+    await update_image(f);
+}
+async function update_image(source){
+    if(!source){
+        if(currentImage){
+            const c=transferEl('canvas'),raw=transferEl('transfer-source');
+            if((raw.width!==c.width||raw.height!==c.height)&&!imageAdjustmentFrame){
+                queueImageAdjustmentPreview();
+                fitToCanvas();
+            }else queueImageAdjustmentPreview();
         }
-        async function update_image(imageSource) {
-            const image_file = document.getElementById('image_file');
-            if(imageSource)imageSource1 =imageSource;
-             if (imageSource1){
-                const canvas = document.getElementById("canvas");
-                const ctx = canvas.getContext("2d");
-                const image = new Image();
-                image.src = imageSource1;
-                image.onload = function (event) {
-                    URL.revokeObjectURL(this.src);
-                    currentImage = image;
-                    drawImageWithRotation(image);
-                    applyImageAdjustments(canvas);
-                    convert_dithering();
-                }
-                    return;
-             } 
-            if (image_file.files.length > 0) {
-                const file = image_file.files[0];
-                const canvas = document.getElementById("canvas");
-                const ctx = canvas.getContext("2d");
-                const image = new Image();
-                image.src = URL.createObjectURL(file);
-                image.onload = function (event) {
-                    URL.revokeObjectURL(this.src);
-                    currentImage = image;
-                    drawImageWithRotation(image);
-                    applyImageAdjustments(canvas);
-                    convert_dithering();
-                }
-            }
-        }
+        return;
+    }
+    const token=++transferLoad, image=new Image(), local=source instanceof Blob;
+    const url=local?URL.createObjectURL(source):source;
+    transferBusy=true;
+    const status=document.getElementById('transfer-status');
+    status.textContent='Đang mở ảnh…';
+    try{
+        image.src=url;
+        await image.decode();
+        if(token!==transferLoad)return;
+        resetImageTransform(false);
+        resetQuickEditorOverlay(true);
+        currentImage=image;
+        transferView(false);
+        status.textContent='';
+        fitToCanvas();
+    }catch(e){
+        console.error(e.stack);if(token===transferLoad){transferError=true;status.textContent='Không mở được ảnh. Vui lòng chọn ảnh khác.';}
+    }finally{
+        if(local)URL.revokeObjectURL(url);
+        if(token===transferLoad)transferBusy=false;
+    }
+}
         function updateRotation(value) {
-            currentRotation = parseInt(value);
+            degrees1 = currentRotation = parseInt(value)%360;
             document.getElementById('rotationValue').textContent = value + ' deg';
             if (currentImage) {
-                drawImageWithRotation(currentImage);
                 update_image();
             }
         }
@@ -6531,10 +6585,24 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
             const ctx = canvas.getContext('2d');
             if (currentImage) {
                 drawImageWithRotation(currentImage);
-                applyImageAdjustments(canvas);
-                const mode = document.getElementById('dithering').value;
-                const threshold = parseInt(document.getElementById('threshold').value);
-                dithering(ctx, canvas.width, canvas.height, threshold, mode);
+                const el=id=>document.getElementById(id), raw=el('transfer-source');
+                raw.width=canvas.width;raw.height=canvas.height;
+                raw.getContext('2d').drawImage(canvas,0,0);
+                const screen=el('screen-size').value;
+                const mono=screen.startsWith('da14585_2.13_')||screen.endsWith('_bw1619')||el('transfer-palette').value==='bw';
+                try {
+                    const result=TransferDither.render(ctx.getImageData(0,0,canvas.width,canvas.height),
+                        el('dithering').value,+el('diffusion').value,mono?'blackWhiteColor':'threeColor',
+                        +el('brightness').value,+el('contrast').value,+el('saturation').value,el('transfer-ink').checked);
+                    ctx.putImageData(result,0,0);
+                    transferError=false;
+                    el('transfer-status').textContent='';
+                }catch(e){
+                    transferError=true;
+                    el('transfer-status').textContent='Chưa xử lý được ảnh. Vui lòng chọn cách phối điểm khác.';
+                    console.error(e);
+                    return;
+                }
             } else {
                 ctx.fillStyle = 'white';
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -6876,14 +6944,7 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
             updateQuickEditorHistoryButtons();
         }
 
-        function convert_dithering() {
-            const canvas = document.getElementById('canvas');
-            const ctx = canvas.getContext("2d");
-            const mode = document.getElementById('dithering').value;
-            const threshold = parseInt(document.getElementById('threshold').value);
-            dithering(ctx, canvas.width, canvas.height, threshold, mode);
-            compositeQuickEditorOverlay();
-        }
+        function convert_dithering(){redrawQuickEditorCanvas();}
         document.body.onload = () => {
             const weekStartSelector = document.getElementById('week-start-selector');
             if (weekStartSelector) {
@@ -6909,7 +6970,7 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
             const paint_color = document.getElementById('paint-color');
             const editor = document.getElementById('edit-font');
             const font = document.getElementById('font');
-            document.getElementById('dithering').value = 'bwr_floydsteinberg';
+            document.getElementById('dithering').value = 'hybrid';
             if (!image_mode || !paint_size || !paint_color || !editor || !font) return;
             image_mode.value = 'paint';
             paint_color.value = 'black';
@@ -7371,35 +7432,69 @@ document.querySelectorAll('.tab-button[data-tab]').forEach(function(btn) {
         });
     </script>
      <script>
-        let imageAdjustmentFrame = 0;
-        function refreshImageAdjustmentValues() {
-            for (const [input,output] of [['brightness','brightnessValue'],['contrast','contrastValue'],['image-red-threshold','image-red-value'],['threshold','image-bw-value']])
-                document.getElementById(output).textContent = document.getElementById(input).value;
-        }
-        function queueImageAdjustmentPreview() {
-            refreshImageAdjustmentValues();
-            if (imageAdjustmentFrame) cancelAnimationFrame(imageAdjustmentFrame);
-            imageAdjustmentFrame = requestAnimationFrame(() => {
-                imageAdjustmentFrame = 0;
-                if (currentImage) redrawQuickEditorCanvas();
-            });
-        }
-        function flushImageAdjustmentPreview() {
-            if (!imageAdjustmentFrame) return;
-            cancelAnimationFrame(imageAdjustmentFrame);
-            imageAdjustmentFrame = 0;
-            if (currentImage) redrawQuickEditorCanvas();
-        }
-        for (const id of ['brightness','contrast','image-red-threshold','threshold']) {
-            document.getElementById(id).addEventListener('input', queueImageAdjustmentPreview);
-            document.getElementById(id).addEventListener('change', flushImageAdjustmentPreview);
-        }
-        document.getElementById('dithering').addEventListener('change', queueImageAdjustmentPreview);
-        document.getElementById('image-adjust-reset').addEventListener('click', () => {
-            for (const [id,value] of [['brightness',0],['contrast',0],['image-red-threshold',120],['threshold',128]]) document.getElementById(id).value=value;
-            queueImageAdjustmentPreview();
-        });
-    </script>
+        let imageAdjustmentFrame=0;
+const transferEl=id=>document.getElementById(id);
+function queueImageAdjustmentPreview(){
+    if(!imageAdjustmentFrame)imageAdjustmentFrame=requestAnimationFrame(flushImageAdjustmentPreview);
+}
+function flushImageAdjustmentPreview(){
+    if(!imageAdjustmentFrame)return;
+    cancelAnimationFrame(imageAdjustmentFrame);
+    imageAdjustmentFrame=0;
+    if(currentImage)redrawQuickEditorCanvas();
+}
+function transferView(before){
+    flushImageAdjustmentPreview();
+    before=before&&!!currentImage;
+    transferEl('transfer-source').style.display=before?'block':'none';
+    transferEl('canvas').style.display=before?'none':'';
+    transferEl('transfer-before').setAttribute('aria-pressed',String(before));
+    transferEl('transfer-after').setAttribute('aria-pressed',String(!before));
+}
+function prepareTransfer(){
+    transferView(false);
+    if(transferBusy||transferError){alert('Vui lòng chờ ảnh xem trước hiển thị đúng rồi thử lại.');return false;}
+    return true;
+}
+(()=>{
+    const el=transferEl,source=el('transfer-source');
+    const sliders=['brightness','contrast','saturation','diffusion'];
+    function preview(){
+        for(const id of sliders)el(id+'Value').textContent=Number(el(id).value).toFixed(1);
+        if(source.style.display!=='none')transferView(false);
+        queueImageAdjustmentPreview();
+    }
+    for(const id of sliders)el(id).addEventListener('input',preview);
+    for(const id of ['transfer-ink','transfer-palette','dithering'])el(id).addEventListener('change',preview);
+    el('image-adjust-reset').onclick=()=>{
+        for(const id of sliders)el(id).value=el(id).defaultValue;
+        el('transfer-ink').checked=false;
+        el('dithering').value='hybrid';
+        el('transfer-palette').value='auto';
+        preview();
+    };
+    el('transfer-before').onclick=()=>{
+        if(!currentImage){el('image_file').click();return;}
+        transferView(true);
+    };
+    el('transfer-after').onclick=()=>transferView(false);
+    el('photo-save')?.addEventListener('click',ev=>{if(!prepareTransfer())ev.stopImmediatePropagation();},true);
+    let last;
+    source.onpointerdown=e=>{
+        if(!e.isPrimary)return;
+        source.setPointerCapture(e.pointerId);
+        last=e;
+    };
+    source.onpointermove=e=>{
+        if(!last||!source.hasPointerCapture(e.pointerId))return;
+        const box=source.getBoundingClientRect();
+        moveImage((e.clientX-last.clientX)*source.width/box.width,(e.clientY-last.clientY)*source.height/box.height);
+        last=e;
+    };
+    source.onlostpointercapture=()=>last=null;
+})();
+
+</script>
     
 
             <script>
