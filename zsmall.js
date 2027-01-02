@@ -8,7 +8,7 @@ function year(d=new Date()){
  if(!tet)throw Error('Hãy chọn năm âm lịch trong khoảng 2025–2035.');
  return y-((d.getMonth()+1)*100+d.getDate()<tet);
 }
-const active=()=>typeof nrf52ReportedFirmwareVersion==='number'&&((nrf52PanelProfile===33&&[524,525,528,529,532,533,540,541,545,549,553,556,560,561,564,565,568,569,570,571,574,575].includes(nrf52ReportedFirmwareVersion))||(nrf52PanelProfile===41&&[526,527,530,531,534,535,539,542,543,547,551,555,558,562,563,566,567,572,573,576,577].includes(nrf52ReportedFirmwareVersion)))&&!!gattServer?.connected&&nrf52ModelId===2;
+const active=()=>typeof nrf52ReportedFirmwareVersion==='number'&&((nrf52PanelProfile===33&&[524,525,528,529,532,533,540,541,545,549,553,556,560,561,564,565,568,569,570,571,574,575,596].includes(nrf52ReportedFirmwareVersion))||(nrf52PanelProfile===41&&[526,527,530,531,534,535,539,542,543,547,551,555,558,562,563,566,567,572,573,576,577,597].includes(nrf52ReportedFirmwareVersion)))&&!!gattServer?.connected&&nrf52ModelId===2;
 const wrap=$('zbox'),pick=$('zpick'),slot=$('zslot');
 for(let i=4;i<16;i++)pick.add(new Option(names[i%12],i%12));
 for(let i=0;i<8;i++)slot.add(new Option('Ô ảnh '+(i+1),i));

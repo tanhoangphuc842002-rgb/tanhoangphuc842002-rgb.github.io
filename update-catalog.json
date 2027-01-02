@@ -13,12 +13,12 @@
     },
     {
       "id": "noce213",
-      "label": "Đồng hồ 2.13 v19.94",
+      "label": "Đồng hồ 2.13 v19.104",
       "model": 530,
-      "version": 575,
-      "release": "v19.94",
-      "url": "updates/DH_no_CE_213_v19.94_DIGITAL_OTA575_encrypted.zip",
-      "sha256": "d3ac1e907b8442d6aeb327d5ef8ac691422c2ea8f46a28dfd615f6f2e0c6015c",
+      "version": 596,
+      "release": "v19.104",
+      "url": "updates/DH_no_CE_213_v19.104_OTA596_encrypted.zip",
+      "sha256": "117f9d2f8bcfcbcefda97a41310067cff1ecc7bbd98ce7a132b6b418ba5e1820",
       "resource_profile": 33
     },
     {
@@ -33,12 +33,12 @@
     },
     {
       "id": "noce290",
-      "label": "Đồng hồ 2.9 v7.81",
+      "label": "Đồng hồ 2.9 v7.91",
       "model": 658,
-      "version": 577,
-      "release": "v7.81",
-      "url": "updates/DH_290_no_CE_v7.81_DIGITAL_OTA577_encrypted.zip",
-      "sha256": "19d4a3321057f08aea12bef1721542dd64fe724c9e913bf52f9e683571d497c1",
+      "version": 597,
+      "release": "v7.91",
+      "url": "updates/DH_290_no_CE_v7.91_OTA597_encrypted.zip",
+      "sha256": "6c955b74fffe6d891132273737d27ad5208334bb44fad12897adaca3464dde46",
       "resource_profile": 41
     }
   ]

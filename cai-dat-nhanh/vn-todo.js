@@ -137,7 +137,7 @@ async function request(op,body=[],options={}) {
 }
 let dualPaired=false;
 function shared(){
- return typeof nrf52ReportedFirmwareVersion==='number'&&([574,575,576,577][nrf52FirmwareVersion-370]===nrf52ReportedFirmwareVersion||[570,571,572,573][nrf52FirmwareVersion-370]===nrf52ReportedFirmwareVersion||[564,565,566,567][nrf52FirmwareVersion-370]===nrf52ReportedFirmwareVersion||[568,569][nrf52FirmwareVersion-370]===nrf52ReportedFirmwareVersion)&&resourceProfile()===(nrf52FirmwareVersion<372?33:41);
+ return typeof nrf52ReportedFirmwareVersion==='number'&&([574,596,576,597][nrf52FirmwareVersion-370]===nrf52ReportedFirmwareVersion||[574,575,576,577][nrf52FirmwareVersion-370]===nrf52ReportedFirmwareVersion||[570,571,572,573][nrf52FirmwareVersion-370]===nrf52ReportedFirmwareVersion||[564,565,566,567][nrf52FirmwareVersion-370]===nrf52ReportedFirmwareVersion||[568,569][nrf52FirmwareVersion-370]===nrf52ReportedFirmwareVersion)&&resourceProfile()===(nrf52FirmwareVersion<372?33:41);
 }
 function numberAt(b,k){return new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(k,true)}
 async function personalAddress(){
@@ -545,7 +545,7 @@ function compactEnglish213(bytes){
  return b.slice(0,b.length-end+base+pos);
 }
 
-function compactPanel(){return typeof nrf52ReportedFirmwareVersion==='number'&&[553,556,560,561,564,565,568,569,570,571,574,575].includes(nrf52ReportedFirmwareVersion)&&resourceProfile()===33}
+function compactPanel(){return typeof nrf52ReportedFirmwareVersion==='number'&&[553,556,560,561,564,565,568,569,570,571,574,575,596].includes(nrf52ReportedFirmwareVersion)&&resourceProfile()===33}
 function fullMonthBundle(profile,language){
  if(language===1&&compactPanel())return compactEnglish213(window.FullMonthFontBundles[33][1]);
  const bundle=window.FullMonthFontBundles?.[profile]?.[language];
@@ -564,7 +564,7 @@ function inputFontEnd(bytes){
  return at;
 }
 function digital213(){
- return typeof nrf52ReportedFirmwareVersion==='number'&&[570,571,574,575].includes(nrf52ReportedFirmwareVersion)&&resourceProfile()===33;
+ return typeof nrf52ReportedFirmwareVersion==='number'&&[570,571,574,575,596].includes(nrf52ReportedFirmwareVersion)&&resourceProfile()===33;
 }
 function digitalNumbers(b){
  // Keep indexed glyphs and trailing bitmap data at their original relative positions.

@@ -86,7 +86,7 @@ if(typeof deviceProtocol==='undefined'||deviceProtocol!==PROTOCOL_NRF52||!gattSe
  }
  check.addEventListener('click',prepare);
  window.addEventListener('dh-ota-reset',e=>{pending=null;if(typeof e.detail==='string')say(e.detail);});
- const setupAfterUpdate=(model,version)=>({529:574,530:575,657:576,658:577})[model]===version&&Number.isInteger(version);
+ const setupAfterUpdate=(model,version)=>(({529:574,530:575,657:576,658:577})[model]===version||({530:596,658:597})[model]===version)&&Number.isInteger(version);
  function remindSetup(confirmed){
   const en=(window.EpdWebsiteI18n?.current?.()||document.documentElement.lang)==='en';
   const text=en

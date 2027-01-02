@@ -59,7 +59,7 @@ function compactEnglish213(bytes){
  return b.slice(0,b.length-end+base+pos);
 }
 
-function compactPanel(){return typeof nrf52ReportedFirmwareVersion==='number'&&[553,556,560,561,564,565,568,569,570,571,574,575].includes(nrf52ReportedFirmwareVersion)&&resourceProfile()===33}
+function compactPanel(){return typeof nrf52ReportedFirmwareVersion==='number'&&[553,556,560,561,564,565,568,569,570,571,574,575,596].includes(nrf52ReportedFirmwareVersion)&&resourceProfile()===33}
 function fullMonthBundle(profile,language){
  if(language===1&&compactPanel())return compactEnglish213(window.FullMonthFontBundles[33][1]);
  const bundle=window.FullMonthFontBundles?.[profile]?.[language];
@@ -193,7 +193,7 @@ async function request(op,body=[],options={}) {
 }
 let dualPaired=false;
 function shared(){
- return typeof nrf52ReportedFirmwareVersion==='number'&&([574,575,576,577][nrf52FirmwareVersion-370]===nrf52ReportedFirmwareVersion||[570,571,572,573][nrf52FirmwareVersion-370]===nrf52ReportedFirmwareVersion||[564,565,566,567][nrf52FirmwareVersion-370]===nrf52ReportedFirmwareVersion||[568,569][nrf52FirmwareVersion-370]===nrf52ReportedFirmwareVersion)&&resourceProfile()===(nrf52FirmwareVersion<372?33:41);
+ return typeof nrf52ReportedFirmwareVersion==='number'&&([574,596,576,597][nrf52FirmwareVersion-370]===nrf52ReportedFirmwareVersion||[574,575,576,577][nrf52FirmwareVersion-370]===nrf52ReportedFirmwareVersion||[570,571,572,573][nrf52FirmwareVersion-370]===nrf52ReportedFirmwareVersion||[564,565,566,567][nrf52FirmwareVersion-370]===nrf52ReportedFirmwareVersion||[568,569][nrf52FirmwareVersion-370]===nrf52ReportedFirmwareVersion)&&resourceProfile()===(nrf52FirmwareVersion<372?33:41);
 }
 function numberAt(b,k){return new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(k,true)}
 async function personalAddress(){
@@ -554,7 +554,7 @@ window.startVNCountdown=async(date,title)=>{
 };
 function eventSupport(){const p=resourceProfile();return (p===0x21&&[151,152,153,154,155,156,159,160,161,162,163,164,165,166,174,175,178,179,180,181,182,185,186,189,190,193,194,197,198,199,200,203,204,205,206,209,210,213,214,217,218,219,220,223,224,227,228,229,232,233,236,237,242,243,246,247,250,251,254,255,256,257,258,259,260,261,262,263,264,266,268,270,272,274,276,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,333,334,335,336,337,338,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373].includes(nrf52FirmwareVersion))||(p===0x29&&[157,158,167,168,170,171,172,173,176,177,183,184,187,188,191,192,195,196,207,208,211,212,215,216,221,222,225,226,230,231,234,235,238,239,244,241,245,248,249,252,253,254,255,256,257,258,259,260,261,262,263,264,266,268,270,272,274,276,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,318,319,320,321,332,333,334,335,336,337,338,339,354,355,356,357,358,359,360,361,362,363,364,365,370,371,372,373].includes(nrf52FirmwareVersion));}
 function digital213(){
- return typeof nrf52ReportedFirmwareVersion==='number'&&[570,571,574,575].includes(nrf52ReportedFirmwareVersion)&&resourceProfile()===33;
+ return typeof nrf52ReportedFirmwareVersion==='number'&&[570,571,574,575,596].includes(nrf52ReportedFirmwareVersion)&&resourceProfile()===33;
 }
 function digitalNumbers(b){
  // Keep indexed glyphs and trailing bitmap data at their original relative positions.
