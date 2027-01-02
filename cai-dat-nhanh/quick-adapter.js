@@ -63,7 +63,26 @@
       const fw = typeof nrf52ReportedFirmwareVersion === 'undefined' ? 0 : nrf52ReportedFirmwareVersion;
       const silent = onTime && ((device.profile === 33 && [520,521,524,525,528,529,532,533,540,541,545,549,553,556,560,561,564,565,568,569,570,571,574,575].includes(fw)) ||
                                  (device.profile === 41 && [522,523,526,527,530,531,534,535,539,542,543,547,551,555,558,562,563,566,567,572,573,576,577].includes(fw)));
+      let weekStatus = '';
+      async function setMonday() {
+        requireDevice(device.id);
+        if (deviceProtocol !== PROTOCOL_NRF52 || !nrf52WeekStartModelSupported()) {
+          weekStatus = 'Bỏ qua ngày đầu tuần: chưa xác định được hỗ trợ.';
+        } else if (nrf52WeekStartConfirmed === 1) {
+          weekStatus = 'Đồng hồ đã dùng Thứ Hai đầu tuần.';
+        } else {
+          const ack = nrf52WeekStartAckSupported();
+          const ok = await sendNrf52WeekStart(true, null, true);
+          requireDevice(device.id);
+          weekStatus = ok ? (ack ? 'Đã lưu Thứ Hai đầu tuần.' : 'Đã gửi Thứ Hai đầu tuần, không có xác nhận lưu.')
+                          : 'Chưa xác nhận được Thứ Hai đầu tuần. Hãy kiểm tra lại lịch.';
+          if (ok && !ack) await sleep(400);
+        }
+        addLog(weekStatus);
+        requireDevice(device.id);
+      }
       const result = await window.DHResourceSetup(onProgress, silent ? async () => {
+        await setMonday();
         requireDevice(expected);
         onTime();
         const now = new Date(), offset = -now.getTimezoneOffset();
@@ -76,7 +95,9 @@
         return {sent:true, at:now.toISOString(), timezone:offset};
       } : null);
       requireDevice(expected);
-      return result;
+      // Older firmware and resource-only installs have no pre-activation callback.
+      if (result?.verified && !weekStatus) await setMonday();
+      return {...result, weekStatus};
     },
     async sync(expected) {
       const device = requireDevice(expected);

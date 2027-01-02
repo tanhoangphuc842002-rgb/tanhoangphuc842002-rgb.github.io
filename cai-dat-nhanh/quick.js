@@ -89,6 +89,7 @@
         log('Tài nguyên đã xác minh. Đang gửi giờ trước khi vẽ màn hình.');
       } : null);
       if (result?.synced) run.verifiedSync = result.synced;
+      run.weekStatus = result?.weekStatus;
       guard(run);
       if (!result?.verified) throw Error('Chưa xác nhận được tài nguyên đã lưu.');
       $('q-progress').value = 100;
@@ -159,6 +160,7 @@
       } else {
         status('Hoàn tất thao tác', ({connect: 'Đã kết nối đồng hồ.', reconnect: 'Đã kết nối lại đồng hồ vừa chọn.', resources: 'Đã kiểm tra tài nguyên đã lưu.', time: 'Đã gửi ngày giờ hiện tại.', disconnect: 'Đã ngắt kết nối.'})[kind]);
       }
+      if (session.weekStatus) $('q-detail').textContent += ' ' + session.weekStatus;
       log($('q-detail').textContent);
       $('q-progress').value = 100;
     } catch (error) {
